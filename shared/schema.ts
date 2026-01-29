@@ -133,6 +133,7 @@ export const portfolio = pgTable("portfolio", {
   id: varchar("id").primaryKey(),
   balance: real("balance").notNull().default(10000),
   initialBalance: real("initial_balance").notNull().default(10000),
+  bustAt: timestamp("bust_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

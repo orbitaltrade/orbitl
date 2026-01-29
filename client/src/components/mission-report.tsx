@@ -1,4 +1,5 @@
-import { FileText, TrendingUp, TrendingDown, Trophy, Target, Wallet, RotateCcw } from "lucide-react";
+import { useState, useEffect } from "react";
+import { FileText, TrendingUp, TrendingDown, Trophy, Target, Wallet, RotateCcw, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ interface Portfolio {
   id: string;
   balance: number;
   initialBalance: number;
+  bustAt: string | null;
 }
 
 interface MissionReportProps {
@@ -18,13 +20,53 @@ interface MissionReportProps {
   isResetting?: boolean;
 }
 
+function formatCountdown(ms: number): string {
+  if (ms <= 0) return "00:00:00";
+  const hours = Math.floor(ms / (1000 * 60 * 60));
+  const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((ms % (1000 * 60)) / 1000);
+  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
 export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, isResetting }: MissionReportProps) {
+  const [countdown, setCountdown] = useState<string | null>(null);
+  const [canReset, setCanReset] = useState(true);
+
+  useEffect(() => {
+    if (!portfolio?.bustAt) {
+      setCountdown(null);
+      setCanReset(true);
+      return;
+    }
+
+    const bustTime = new Date(portfolio.bustAt).getTime();
+    const resetTime = bustTime + 24 * 60 * 60 * 1000;
+
+    const updateCountdown = () => {
+      const now = Date.now();
+      const remaining = resetTime - now;
+      
+      if (remaining <= 0) {
+        setCountdown(null);
+        setCanReset(true);
+      } else {
+        setCountdown(formatCountdown(remaining));
+        setCanReset(false);
+      }
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, [portfolio?.bustAt]);
+
   if (!isVisible) return null;
 
   const totalPnl = trades.reduce((sum, t) => sum + t.pnl, 0);
   const winningTrades = trades.filter(t => t.pnl > 0).length;
   const losingTrades = trades.filter(t => t.pnl < 0).length;
   const winRate = trades.length > 0 ? (winningTrades / trades.length) * 100 : 0;
+  const isBust = portfolio && portfolio.balance <= 0;
 
   return (
     <Card className="border-primary/30 bg-gradient-to-br from-card via-card to-primary/5 overflow-hidden">
@@ -40,7 +82,7 @@ export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, 
             <Badge variant="outline" className="border-primary/30 text-primary">
               {trades.length} Trades
             </Badge>
-            {onResetPortfolio && (
+            {onResetPortfolio && canReset && (
               <Button
                 size="sm"
                 variant="ghost"
@@ -57,14 +99,31 @@ export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, 
       </div>
 
       <div className="p-4 space-y-4">
+        {isBust && countdown && (
+          <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 p-4">
+            <div className="flex items-center gap-3">
+              <Clock className="h-6 w-6 text-rose-400" />
+              <div>
+                <p className="text-xs text-rose-400 uppercase tracking-wider font-semibold">Mission Failed - Cooldown Active</p>
+                <p className="font-mono text-2xl font-bold text-rose-400" data-testid="reset-countdown">
+                  {countdown}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Until you can reset your portfolio
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {portfolio && (
-          <div className="rounded-lg bg-primary/10 border border-primary/30 p-4">
+          <div className={`rounded-lg p-4 ${isBust ? 'bg-rose-500/10 border border-rose-500/30' : 'bg-primary/10 border border-primary/30'}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Wallet className="h-6 w-6 text-primary" />
+                <Wallet className={`h-6 w-6 ${isBust ? 'text-rose-400' : 'text-primary'}`} />
                 <div>
                   <p className="text-xs text-muted-foreground">Portfolio Balance</p>
-                  <p className="font-mono text-2xl font-bold text-foreground" data-testid="portfolio-balance">
+                  <p className={`font-mono text-2xl font-bold ${isBust ? 'text-rose-400' : 'text-foreground'}`} data-testid="portfolio-balance">
                     ${portfolio.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
                 </div>

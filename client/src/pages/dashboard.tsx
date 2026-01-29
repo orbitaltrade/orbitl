@@ -83,6 +83,7 @@ export default function Dashboard() {
     id: string;
     balance: number;
     initialBalance: number;
+    bustAt: string | null;
   }
 
   const { data: portfolio } = useQuery<Portfolio>({

@@ -138,7 +138,10 @@ export async function registerRoutes(
       }
       const portfolio = await storage.resetPortfolio(initialBalance);
       res.json(portfolio);
-    } catch (error) {
+    } catch (error: any) {
+      if (error.message === "Reset cooldown active") {
+        return res.status(400).json({ error: "Reset cooldown active. Wait 24 hours after going bust." });
+      }
       res.status(500).json({ error: "Failed to reset portfolio" });
     }
   });

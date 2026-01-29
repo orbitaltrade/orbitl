@@ -17,6 +17,7 @@ export interface Portfolio {
   id: string;
   balance: number;
   initialBalance: number;
+  bustAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -393,10 +394,16 @@ export class MemStorage implements IStorage {
     const proceeds = currentPrice * position.shares;
     const newBalance = portfolio.balance + proceeds;
     
-    await db.update(portfolioTable).set({ 
+    const updateData: { balance: number; updatedAt: Date; bustAt?: Date } = { 
       balance: newBalance,
       updatedAt: new Date()
-    }).where(eq(portfolioTable.id, portfolio.id));
+    };
+    
+    if (newBalance <= 0) {
+      updateData.bustAt = new Date();
+    }
+    
+    await db.update(portfolioTable).set(updateData).where(eq(portfolioTable.id, portfolio.id));
 
     return {
       id: tradeId,
@@ -500,6 +507,7 @@ export class MemStorage implements IStorage {
         id,
         balance: DEFAULT_BALANCE,
         initialBalance: DEFAULT_BALANCE,
+        bustAt: null,
         createdAt: now,
         updatedAt: now
       });
@@ -507,14 +515,30 @@ export class MemStorage implements IStorage {
         id,
         balance: DEFAULT_BALANCE,
         initialBalance: DEFAULT_BALANCE,
+        bustAt: null,
         createdAt: now,
         updatedAt: now
       };
     }
-    return rows[0];
+    return {
+      ...rows[0],
+      bustAt: rows[0].bustAt || null
+    };
   }
 
   async resetPortfolio(initialBalance: number = DEFAULT_BALANCE): Promise<Portfolio> {
+    const currentPortfolio = await this.getPortfolio();
+    
+    if (currentPortfolio.bustAt) {
+      const bustTime = new Date(currentPortfolio.bustAt).getTime();
+      const now = Date.now();
+      const hoursPassed = (now - bustTime) / (1000 * 60 * 60);
+      
+      if (hoursPassed < 24) {
+        throw new Error("Reset cooldown active");
+      }
+    }
+    
     await db.delete(positionsTable);
     await db.delete(tradesTable);
     await db.delete(portfolioTable);
@@ -525,6 +549,7 @@ export class MemStorage implements IStorage {
       id,
       balance: initialBalance,
       initialBalance: initialBalance,
+      bustAt: null,
       createdAt: now,
       updatedAt: now
     });
@@ -533,6 +558,7 @@ export class MemStorage implements IStorage {
       id,
       balance: initialBalance,
       initialBalance: initialBalance,
+      bustAt: null,
       createdAt: now,
       updatedAt: now
     };

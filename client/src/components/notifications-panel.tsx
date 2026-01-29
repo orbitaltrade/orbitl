@@ -17,10 +17,10 @@ interface PriceAlertWithStock extends PriceAlert {
 interface NotificationsPanelProps {
   isOpen: boolean;
   onClose: () => void;
-  stocks: Stock[];
+  watchlistStocks: Stock[];
 }
 
-export function NotificationsPanel({ isOpen, onClose, stocks }: NotificationsPanelProps) {
+export function NotificationsPanel({ isOpen, onClose, watchlistStocks }: NotificationsPanelProps) {
   const { isAuthenticated } = useAuth();
   const [selectedStockId, setSelectedStockId] = useState<string>("");
   const [targetPrice, setTargetPrice] = useState<string>("");
@@ -119,49 +119,60 @@ export function NotificationsPanel({ isOpen, onClose, stocks }: NotificationsPan
                   Create New Alert
                 </h3>
                 
-                <div className="grid grid-cols-2 gap-3">
-                  <Select value={selectedStockId} onValueChange={setSelectedStockId}>
-                    <SelectTrigger data-testid="select-stock">
-                      <SelectValue placeholder="Select stock" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {stocks.map(stock => (
-                        <SelectItem key={stock.id} value={stock.id}>
-                          {stock.symbol} - ${stock.price.toFixed(2)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  
-                  <Select value={direction} onValueChange={(v) => setDirection(v as "above" | "below")}>
-                    <SelectTrigger data-testid="select-direction">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="above">Goes Above</SelectItem>
-                      <SelectItem value="below">Goes Below</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                {watchlistStocks.length === 0 ? (
+                  <div className="text-center py-4 border border-dashed border-border/50 rounded-md">
+                    <AlertCircle className="h-8 w-8 mx-auto text-muted-foreground/30 mb-2" />
+                    <p className="text-sm text-muted-foreground">
+                      Add stocks to your watchlist first to create price alerts
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Select value={selectedStockId} onValueChange={setSelectedStockId}>
+                        <SelectTrigger data-testid="select-stock">
+                          <SelectValue placeholder="Select stock" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {watchlistStocks.map(stock => (
+                            <SelectItem key={stock.id} value={stock.id}>
+                              {stock.symbol} - ${stock.price.toFixed(2)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      
+                      <Select value={direction} onValueChange={(v) => setDirection(v as "above" | "below")}>
+                        <SelectTrigger data-testid="select-direction">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="above">Goes Above</SelectItem>
+                          <SelectItem value="below">Goes Below</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                 
-                <div className="flex gap-3">
-                  <Input
-                    type="number"
-                    placeholder="Target price"
-                    value={targetPrice}
-                    onChange={(e) => setTargetPrice(e.target.value)}
-                    className="flex-1"
-                    data-testid="input-target-price"
-                  />
-                  <Button
-                    onClick={handleCreateAlert}
-                    disabled={!selectedStockId || !targetPrice || createAlertMutation.isPending}
-                    data-testid="button-create-alert"
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Alert
-                  </Button>
-                </div>
+                    <div className="flex gap-3">
+                      <Input
+                        type="number"
+                        placeholder="Target price"
+                        value={targetPrice}
+                        onChange={(e) => setTargetPrice(e.target.value)}
+                        className="flex-1"
+                        data-testid="input-target-price"
+                      />
+                      <Button
+                        onClick={handleCreateAlert}
+                        disabled={!selectedStockId || !targetPrice || createAlertMutation.isPending}
+                        data-testid="button-create-alert"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Alert
+                      </Button>
+                    </div>
+                  </>
+                )}
               </div>
 
               {isLoading ? (

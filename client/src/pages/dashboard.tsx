@@ -339,7 +339,7 @@ export default function Dashboard() {
       <NotificationsPanel 
         isOpen={isNotificationsOpen} 
         onClose={() => setIsNotificationsOpen(false)}
-        stocks={allStocks}
+        watchlistStocks={watchlist.map(w => w.stock)}
       />
     </div>
   );

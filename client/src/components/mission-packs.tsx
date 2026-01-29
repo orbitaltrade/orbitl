@@ -58,7 +58,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
             <Card
               key={pack.id}
               onClick={() => onSelectPack(pack.id)}
-              className={`group cursor-pointer border transition-all duration-300 ${colors.border} ${colors.bg}`}
+              className={`group cursor-pointer border transition-all duration-300 ${isSelected ? 'border-primary' : colors.border} ${colors.bg}`}
               data-testid={`mission-pack-${pack.id}`}
             >
               <div className="p-4">
@@ -67,8 +67,8 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                     <Icon className={`h-5 w-5 ${colors.text}`} />
                   </div>
                   {isSelected && (
-                    <div className={`flex h-5 w-5 items-center justify-center rounded-full ${colors.text.replace('text-', 'bg-')}`}>
-                      <div className="h-2 w-2 rounded-full bg-black" />
+                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                      <div className="h-2 w-2 rounded-full bg-primary-foreground" />
                     </div>
                   )}
                 </div>

@@ -51,7 +51,7 @@ export interface WatchlistItem {
   addedAt: Date;
 }
 
-// Simulated trade
+// Simulated trade (closed positions)
 export interface SimulatedTrade {
   id: string;
   stockId: string;
@@ -63,6 +63,17 @@ export interface SimulatedTrade {
   pnl: number;
   pnlPercent: number;
   timestamp: Date;
+}
+
+// Open position
+export interface Position {
+  id: string;
+  stockId: string;
+  stock: Stock;
+  type: "long" | "short";
+  shares: number;
+  entryPrice: number;
+  openedAt: Date;
 }
 
 // AI insight
@@ -85,8 +96,15 @@ export const insertTradeSchema = z.object({
   shares: z.number().min(1),
 });
 
+export const insertPositionSchema = z.object({
+  stockId: z.string(),
+  type: z.enum(["long", "short"]),
+  shares: z.number().min(1),
+});
+
 export type InsertWatchlist = z.infer<typeof insertWatchlistSchema>;
 export type InsertTrade = z.infer<typeof insertTradeSchema>;
+export type InsertPosition = z.infer<typeof insertPositionSchema>;
 
 // Watchlist table for persistent storage
 export const watchlist = pgTable("watchlist", {
@@ -117,6 +135,18 @@ export const portfolio = pgTable("portfolio", {
   initialBalance: real("initial_balance").notNull().default(10000),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Positions table for open positions
+export const positions = pgTable("positions", {
+  id: varchar("id").primaryKey(),
+  stockId: varchar("stock_id").notNull(),
+  stockSymbol: varchar("stock_symbol").notNull(),
+  stockName: varchar("stock_name").notNull(),
+  type: varchar("type", { length: 5 }).notNull(),
+  shares: integer("shares").notNull(),
+  entryPrice: real("entry_price").notNull(),
+  openedAt: timestamp("opened_at").defaultNow().notNull(),
 });
 
 // Keep existing user schema for compatibility

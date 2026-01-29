@@ -1,12 +1,13 @@
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { watchlist as watchlistTable, trades as tradesTable, portfolio as portfolioTable } from "@shared/schema";
+import { watchlist as watchlistTable, trades as tradesTable, portfolio as portfolioTable, positions as positionsTable } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import type { 
   Stock, 
   MissionPack, 
   WatchlistItem, 
   SimulatedTrade,
+  Position,
   AiInsight,
   MarketStatus,
   MarketPhase
@@ -30,8 +31,11 @@ export interface IStorage {
   addToWatchlist(stockId: string): Promise<WatchlistItem>;
   removeFromWatchlist(id: string): Promise<void>;
   
+  getPositions(): Promise<Position[]>;
+  openPosition(stockId: string, type: "long" | "short", shares: number): Promise<Position>;
+  closePosition(id: string): Promise<SimulatedTrade>;
+  
   getTrades(): Promise<SimulatedTrade[]>;
-  createTrade(stockId: string, type: "buy" | "sell", shares: number): Promise<SimulatedTrade>;
   
   getPortfolio(): Promise<Portfolio>;
   resetPortfolio(initialBalance?: number): Promise<Portfolio>;
@@ -296,6 +300,118 @@ export class MemStorage implements IStorage {
     await db.delete(watchlistTable).where(eq(watchlistTable.id, id));
   }
 
+  async getPositions(): Promise<Position[]> {
+    const rows = await db.select().from(positionsTable).orderBy(desc(positionsTable.openedAt));
+    return rows.map(row => {
+      const stock = MOCK_STOCKS.find(s => s.id === row.stockId);
+      return {
+        id: row.id,
+        stockId: row.stockId,
+        stock: stock || { id: row.stockId, symbol: row.stockSymbol, name: row.stockName, price: row.entryPrice, change: 0, changePercent: 0, volume: 0, relativeVolume: 0, marketCap: 0 },
+        type: row.type as "long" | "short",
+        shares: row.shares,
+        entryPrice: row.entryPrice,
+        openedAt: row.openedAt
+      };
+    });
+  }
+
+  async openPosition(stockId: string, type: "long" | "short", shares: number): Promise<Position> {
+    const stock = MOCK_STOCKS.find(s => s.id === stockId);
+    if (!stock) throw new Error("Stock not found");
+
+    const portfolio = await this.getPortfolio();
+    const positionCost = stock.price * shares;
+    
+    if (portfolio.balance < positionCost) {
+      throw new Error("Insufficient balance");
+    }
+
+    const id = randomUUID();
+    const openedAt = new Date();
+
+    await db.insert(positionsTable).values({
+      id,
+      stockId,
+      stockSymbol: stock.symbol,
+      stockName: stock.name,
+      type,
+      shares,
+      entryPrice: stock.price,
+      openedAt
+    });
+
+    const newBalance = portfolio.balance - positionCost;
+    await db.update(portfolioTable).set({ 
+      balance: newBalance,
+      updatedAt: new Date()
+    }).where(eq(portfolioTable.id, portfolio.id));
+
+    return {
+      id,
+      stockId,
+      stock,
+      type,
+      shares,
+      entryPrice: stock.price,
+      openedAt
+    };
+  }
+
+  async closePosition(id: string): Promise<SimulatedTrade> {
+    const [position] = await db.select().from(positionsTable).where(eq(positionsTable.id, id));
+    if (!position) throw new Error("Position not found");
+
+    const stock = MOCK_STOCKS.find(s => s.id === position.stockId);
+    const currentPrice = stock ? stock.price : position.entryPrice;
+    
+    const pnl = position.type === "long"
+      ? (currentPrice - position.entryPrice) * position.shares
+      : (position.entryPrice - currentPrice) * position.shares;
+    const pnlPercent = (pnl / (position.entryPrice * position.shares)) * 100;
+
+    await db.delete(positionsTable).where(eq(positionsTable.id, id));
+
+    const tradeId = randomUUID();
+    const timestamp = new Date();
+
+    await db.insert(tradesTable).values({
+      id: tradeId,
+      stockId: position.stockId,
+      stockSymbol: position.stockSymbol,
+      stockName: position.stockName,
+      type: position.type === "long" ? "sell" : "buy",
+      shares: position.shares,
+      entryPrice: position.entryPrice,
+      currentPrice,
+      pnl,
+      pnlPercent,
+      timestamp
+    });
+
+    const portfolio = await this.getPortfolio();
+    const proceeds = currentPrice * position.shares;
+    const newBalance = portfolio.balance + proceeds;
+    
+    await db.update(portfolioTable).set({ 
+      balance: newBalance,
+      updatedAt: new Date()
+    }).where(eq(portfolioTable.id, portfolio.id));
+
+    return {
+      id: tradeId,
+      stockId: position.stockId,
+      stock: stock || { id: position.stockId, symbol: position.stockSymbol, name: position.stockName, price: currentPrice, change: 0, changePercent: 0, volume: 0, relativeVolume: 0, marketCap: 0 },
+      type: position.type === "long" ? "sell" : "buy",
+      shares: position.shares,
+      entryPrice: position.entryPrice,
+      currentPrice,
+      pnl,
+      pnlPercent,
+      timestamp
+    };
+  }
+
   async getTrades(): Promise<SimulatedTrade[]> {
     const rows = await db.select().from(tradesTable).orderBy(desc(tradesTable.timestamp));
     return rows.map(row => {
@@ -399,6 +515,7 @@ export class MemStorage implements IStorage {
   }
 
   async resetPortfolio(initialBalance: number = DEFAULT_BALANCE): Promise<Portfolio> {
+    await db.delete(positionsTable);
     await db.delete(tradesTable);
     await db.delete(portfolioTable);
     

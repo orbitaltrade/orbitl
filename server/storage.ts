@@ -247,12 +247,10 @@ export class MemStorage implements IStorage {
 
     switch (packId) {
       case "lotto": {
-        // Lotto: Strictly stocks under $5 with big moves
-        let lottoStocks = stocks.filter((s: Stock) => s.price < 5 && s.changePercent > 10);
-        if (lottoStocks.length === 0) {
-          // Fallback to mock penny stocks when no live stocks qualify
-          lottoStocks = MOCK_STOCKS.filter((s: Stock) => s.price < 5 && s.changePercent > 10);
-        }
+        // Lotto: Stocks under $5, prioritize those with big moves
+        // First try live stocks under $5
+        let lottoStocks = stocks.filter((s: Stock) => s.price < 5);
+        // Sort by highest % change
         return lottoStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 10);
       }
       case "bluechip": {

@@ -232,10 +232,11 @@ export async function registerRoutes(
     }
   });
 
+  // Internal endpoint for background alert checking - returns only count, not alert details
   app.post("/api/alerts/check", async (_req, res) => {
     try {
       const triggered = await storage.checkAndTriggerAlerts();
-      res.json({ triggered });
+      res.json({ triggeredCount: triggered.length });
     } catch (error) {
       res.status(500).json({ error: "Failed to check alerts" });
     }

@@ -49,9 +49,9 @@ export interface IStorage {
   getInsight(stockId: string): Promise<AiInsight>;
   
   // Price alerts
-  getPriceAlerts(userId?: string): Promise<PriceAlertWithStock[]>;
-  createPriceAlert(stockId: string, targetPrice: number, direction: "above" | "below", userId?: string): Promise<PriceAlert>;
-  deletePriceAlert(id: string): Promise<void>;
+  getPriceAlerts(userId: string): Promise<PriceAlertWithStock[]>;
+  createPriceAlert(stockId: string, targetPrice: number, direction: "above" | "below", userId: string): Promise<PriceAlert>;
+  deletePriceAlert(id: string, userId: string): Promise<void>;
   checkAndTriggerAlerts(): Promise<PriceAlert[]>;
 }
 
@@ -597,18 +597,10 @@ export class MemStorage implements IStorage {
     };
   }
 
-  async getPriceAlerts(userId?: string): Promise<PriceAlertWithStock[]> {
-    let query = db.select().from(priceAlertsTable).orderBy(desc(priceAlertsTable.createdAt));
-    
-    let alerts;
-    if (userId) {
-      alerts = await db.select().from(priceAlertsTable)
-        .where(eq(priceAlertsTable.userId, userId))
-        .orderBy(desc(priceAlertsTable.createdAt));
-    } else {
-      alerts = await db.select().from(priceAlertsTable)
-        .orderBy(desc(priceAlertsTable.createdAt));
-    }
+  async getPriceAlerts(userId: string): Promise<PriceAlertWithStock[]> {
+    const alerts = await db.select().from(priceAlertsTable)
+      .where(eq(priceAlertsTable.userId, userId))
+      .orderBy(desc(priceAlertsTable.createdAt));
     
     const alertsWithStock: PriceAlertWithStock[] = [];
     for (const alert of alerts) {
@@ -623,7 +615,7 @@ export class MemStorage implements IStorage {
     return alertsWithStock;
   }
 
-  async createPriceAlert(stockId: string, targetPrice: number, direction: "above" | "below", userId?: string): Promise<PriceAlert> {
+  async createPriceAlert(stockId: string, targetPrice: number, direction: "above" | "below", userId: string): Promise<PriceAlert> {
     const stock = MOCK_STOCKS.find((s: Stock) => s.id === stockId);
     if (!stock) {
       throw new Error("Stock not found");
@@ -632,7 +624,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const [alert] = await db.insert(priceAlertsTable).values({
       id,
-      userId: userId || null,
+      userId,
       stockId,
       stockSymbol: stock.symbol,
       stockName: stock.name,
@@ -644,14 +636,10 @@ export class MemStorage implements IStorage {
     return alert;
   }
 
-  async deletePriceAlert(id: string, userId?: string): Promise<void> {
-    if (userId) {
-      await db.delete(priceAlertsTable).where(
-        and(eq(priceAlertsTable.id, id), eq(priceAlertsTable.userId, userId))
-      );
-    } else {
-      await db.delete(priceAlertsTable).where(eq(priceAlertsTable.id, id));
-    }
+  async deletePriceAlert(id: string, userId: string): Promise<void> {
+    await db.delete(priceAlertsTable).where(
+      and(eq(priceAlertsTable.id, id), eq(priceAlertsTable.userId, userId))
+    );
   }
 
   async checkAndTriggerAlerts(): Promise<PriceAlert[]> {

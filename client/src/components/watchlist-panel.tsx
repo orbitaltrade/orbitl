@@ -53,7 +53,7 @@ export function WatchlistPanel({ items, onRemove, onSelect }: WatchlistPanelProp
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex flex-col min-w-0">
-                    <span className="font-semibold text-foreground">${item.stock.symbol}</span>
+                    <span className="font-semibold text-foreground">{item.stock.symbol}</span>
                     <span className="text-xs text-muted-foreground truncate">
                       {item.stock.name}
                     </span>

@@ -13,7 +13,7 @@ import type {
   MarketPhase,
   PriceAlert
 } from "@shared/schema";
-import { finvizService } from "./finviz";
+import { finnhubService } from "./finnhub";
 
 export interface Portfolio {
   id: string;
@@ -240,27 +240,27 @@ export class MemStorage implements IStorage {
   }
 
   async getStocks(packId: string | null): Promise<Stock[]> {
-    const liveStocks = await finvizService.fetchTopGainers();
+    const liveStocks = await finnhubService.getStocks();
     const stocks = liveStocks.length > 0 ? liveStocks : MOCK_STOCKS;
     
     if (!packId) return stocks.slice(0, 10);
 
     switch (packId) {
       case "lotto":
-        return stocks.filter(s => s.price < 5 && s.changePercent > 10)
-          .sort((a, b) => b.changePercent - a.changePercent)
+        return stocks.filter((s: Stock) => s.price < 5 && s.changePercent > 10)
+          .sort((a: Stock, b: Stock) => b.changePercent - a.changePercent)
           .slice(0, 10);
       case "bluechip":
-        return stocks.filter(s => s.marketCap > 200000000000 && s.relativeVolume > 1.5)
-          .sort((a, b) => b.relativeVolume - a.relativeVolume)
+        return stocks.filter((s: Stock) => s.marketCap > 200000000000 && s.relativeVolume > 1.5)
+          .sort((a: Stock, b: Stock) => b.relativeVolume - a.relativeVolume)
           .slice(0, 10);
       case "squeeze":
-        return stocks.filter(s => (s.shortFloat || 0) > 20)
-          .sort((a, b) => (b.shortFloat || 0) - (a.shortFloat || 0))
+        return stocks.filter((s: Stock) => (s.shortFloat || 0) > 20)
+          .sort((a: Stock, b: Stock) => (b.shortFloat || 0) - (a.shortFloat || 0))
           .slice(0, 10);
       case "safe":
-        return stocks.filter(s => (s.beta || 1) < 0.8)
-          .sort((a, b) => (a.beta || 1) - (b.beta || 1))
+        return stocks.filter((s: Stock) => (s.beta || 1) < 0.8)
+          .sort((a: Stock, b: Stock) => (a.beta || 1) - (b.beta || 1))
           .slice(0, 10);
       default:
         return stocks.slice(0, 10);
@@ -268,13 +268,13 @@ export class MemStorage implements IStorage {
   }
 
   async getStock(id: string): Promise<Stock | undefined> {
-    const liveStocks = await finvizService.fetchTopGainers();
+    const liveStocks = await finnhubService.getStocks();
     const stocks = liveStocks.length > 0 ? liveStocks : MOCK_STOCKS;
     return stocks.find(s => s.id === id) || stocks.find(s => s.symbol === id);
   }
 
   private async getStockList(): Promise<Stock[]> {
-    const liveStocks = await finvizService.fetchTopGainers();
+    const liveStocks = await finnhubService.getStocks();
     return liveStocks.length > 0 ? liveStocks : MOCK_STOCKS;
   }
 

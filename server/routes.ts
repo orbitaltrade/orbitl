@@ -3,6 +3,16 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertWatchlistSchema, insertTradeSchema, insertPositionSchema, insertPriceAlertSchema } from "@shared/schema";
 import { isAuthenticated } from "./replit_integrations/auth";
+import { finnhubService } from "./finnhub";
+
+// Initialize Finnhub API key from environment
+const finnhubApiKey = process.env.FINNHUB_API_KEY;
+if (finnhubApiKey) {
+  finnhubService.setApiKey(finnhubApiKey);
+  console.log("[Finnhub] API key loaded from environment");
+} else {
+  console.log("[Finnhub] No API key found - using mock data. Set FINNHUB_API_KEY for live data.");
+}
 
 export async function registerRoutes(
   httpServer: Server,

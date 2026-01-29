@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Rocket, TrendingUp, TrendingDown, AlertCircle, ExternalLink } from "lucide-react";
+import { Rocket, TrendingUp, TrendingDown, AlertCircle, BarChart3 } from "lucide-react";
+import chartPatternsImg from "@assets/n95tn2h9mlh71_1769713721350.webp";
 import {
   Dialog,
   DialogContent,
@@ -150,16 +151,20 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balanc
             </p>
           </div>
 
-          <a
-            href="https://www.tradingview.com/support/solutions/43000706927-all-chart-patterns/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 text-xs text-primary/70 hover:text-primary transition-colors"
-            data-testid="link-chart-patterns"
-          >
-            <ExternalLink className="h-3 w-3" />
-            Chart Pattern Cheat Sheet
-          </a>
+          <details className="group" data-testid="chart-patterns-section">
+            <summary className="flex items-center gap-2 text-xs text-primary/70 hover:text-primary transition-colors cursor-pointer list-none">
+              <BarChart3 className="h-3 w-3" />
+              Chart Pattern Cheat Sheet
+            </summary>
+            <div className="mt-3 rounded-lg overflow-hidden border border-border">
+              <img 
+                src={chartPatternsImg} 
+                alt="Chart Patterns Cheat Sheet" 
+                className="w-full h-auto"
+                data-testid="img-chart-patterns"
+              />
+            </div>
+          </details>
         </div>
 
         <DialogFooter>

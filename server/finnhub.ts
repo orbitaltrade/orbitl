@@ -38,8 +38,9 @@ class FinnhubService {
   private apiKey: string | null = null;
   private cachedStocks: Stock[] = [];
   private lastFetch: number = 0;
-  private cacheTimeout = 300000; // 5 minute cache to reduce API calls
-  private isFetching: boolean = false; // Prevent concurrent fetches
+  private cacheTimeout = 1800000; // 30 minute cache - refreshes at key market times
+  private isFetching: boolean = false;
+  private lastRefreshHour: number = -1;
 
   setApiKey(key: string) {
     this.apiKey = key;
@@ -50,6 +51,27 @@ class FinnhubService {
     return !!this.apiKey;
   }
 
+  // Check if we should refresh based on market schedule (ET timezone)
+  private shouldRefreshForMarketTime(): boolean {
+    const now = new Date();
+    const etOptions: Intl.DateTimeFormatOptions = { 
+      timeZone: 'America/New_York',
+      hour: 'numeric',
+      hour12: false
+    };
+    const etHour = parseInt(now.toLocaleString('en-US', etOptions));
+    
+    // Key refresh times: 9am (pre-market), 10am (after open), 12pm (midday), 2pm (afternoon)
+    const refreshHours = [9, 10, 12, 14];
+    
+    if (refreshHours.includes(etHour) && this.lastRefreshHour !== etHour) {
+      this.lastRefreshHour = etHour;
+      console.log(`[Finnhub] Market time refresh at ${etHour}:00 ET`);
+      return true;
+    }
+    return false;
+  }
+
   async getStocks(): Promise<Stock[]> {
     if (!this.apiKey) {
       console.log("[Finnhub] No API key set");
@@ -57,8 +79,11 @@ class FinnhubService {
     }
 
     const now = Date.now();
-    // Return cache if recent
-    if (this.cachedStocks.length > 0 && (now - this.lastFetch) < this.cacheTimeout) {
+    const cacheExpired = (now - this.lastFetch) >= this.cacheTimeout;
+    const marketTimeRefresh = this.shouldRefreshForMarketTime();
+    
+    // Return cache if still valid and no market time refresh needed
+    if (this.cachedStocks.length > 0 && !cacheExpired && !marketTimeRefresh) {
       return this.cachedStocks;
     }
 

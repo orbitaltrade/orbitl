@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Rocket, TrendingUp, TrendingDown, AlertCircle, BarChart3 } from "lucide-react";
+import { Rocket, TrendingUp, TrendingDown, AlertCircle, BarChart3, ExternalLink, Maximize2 } from "lucide-react";
 import chartPatternsImg from "@assets/n95tn2h9mlh71_1769713721350.webp";
 import {
   Dialog,
@@ -156,13 +156,42 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balanc
               <BarChart3 className="h-3 w-3" />
               Chart Pattern Cheat Sheet
             </summary>
-            <div className="mt-3 rounded-lg overflow-hidden border border-border">
-              <img 
-                src={chartPatternsImg} 
-                alt="Chart Patterns Cheat Sheet" 
-                className="w-full h-auto"
-                data-testid="img-chart-patterns"
-              />
+            <div className="mt-3 space-y-2">
+              <div className="flex items-center gap-3">
+                <a
+                  href={chartPatternsImg}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-xs text-primary/70 hover:text-primary transition-colors"
+                  data-testid="link-fullsize-patterns"
+                >
+                  <Maximize2 className="h-3 w-3" />
+                  Open Full Size
+                </a>
+                <a
+                  href="https://www.tradingview.com/chart-pattern/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-xs text-primary/70 hover:text-primary transition-colors"
+                  data-testid="link-live-patterns"
+                >
+                  <ExternalLink className="h-3 w-3" />
+                  Live Pattern Scanner
+                </a>
+              </div>
+              <a
+                href={chartPatternsImg}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-lg overflow-hidden border border-border hover:border-primary/50 transition-colors cursor-pointer"
+              >
+                <img 
+                  src={chartPatternsImg} 
+                  alt="Chart Patterns Cheat Sheet" 
+                  className="w-full h-auto"
+                  data-testid="img-chart-patterns"
+                />
+              </a>
             </div>
           </details>
         </div>

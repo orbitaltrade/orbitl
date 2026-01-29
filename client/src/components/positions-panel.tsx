@@ -1,9 +1,33 @@
-import { Crosshair, TrendingUp, TrendingDown, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Crosshair, TrendingUp, TrendingDown, X, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Position, Stock } from "@shared/schema";
+
+function formatHoldDuration(openedAt: string | Date): string {
+  const opened = new Date(openedAt).getTime();
+  const now = Date.now();
+  const diff = now - opened;
+  
+  if (diff < 0) return "0s";
+  
+  const seconds = Math.floor(diff / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  
+  if (days > 0) {
+    return `${days}d ${hours % 24}h`;
+  } else if (hours > 0) {
+    return `${hours}h ${minutes % 60}m`;
+  } else if (minutes > 0) {
+    return `${minutes}m ${seconds % 60}s`;
+  } else {
+    return `${seconds}s`;
+  }
+}
 
 interface PositionWithCurrentPrice extends Position {
   currentPrice: number;
@@ -19,6 +43,16 @@ interface PositionsPanelProps {
 }
 
 export function PositionsPanel({ positions, stocks, onClosePosition, isClosing }: PositionsPanelProps) {
+  const [, setTick] = useState(0);
+  
+  // Update every second to refresh hold durations
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTick(t => t + 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
   const positionsWithPnl: PositionWithCurrentPrice[] = positions.map(pos => {
     const currentStock = stocks.find(s => s.id === pos.stockId);
     const currentPrice = currentStock?.price || pos.entryPrice;
@@ -139,9 +173,17 @@ export function PositionsPanel({ positions, stocks, onClosePosition, isClosing }
                 </div>
 
                 <div className="mt-2 flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">
-                    Value: <span className="font-mono text-foreground">${(position.currentPrice * position.shares).toFixed(2)}</span>
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-muted-foreground">
+                      Value: <span className="font-mono text-foreground">${(position.currentPrice * position.shares).toFixed(2)}</span>
+                    </span>
+                    <span className="flex items-center gap-1 text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      <span className="font-mono text-foreground" data-testid={`hold-time-${position.stock.symbol}`}>
+                        {formatHoldDuration(position.openedAt)}
+                      </span>
+                    </span>
+                  </div>
                   <span className={`font-mono ${isProfit ? 'text-emerald-400' : 'text-rose-400'}`}>
                     {isProfit ? '+' : ''}{position.pnlPercent.toFixed(2)}%
                   </span>

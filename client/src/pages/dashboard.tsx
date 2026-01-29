@@ -12,6 +12,7 @@ import { MissionReport } from "@/components/mission-report";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
 import { NotificationsPanel } from "@/components/notifications-panel";
+import { TechnicalPlayModal } from "@/components/technical-play-modal";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -35,6 +36,7 @@ export default function Dashboard() {
   const { isAuthenticated } = useAuth();
   const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
   const [tradeStock, setTradeStock] = useState<Stock | null>(null);
+  const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -234,6 +236,10 @@ export default function Dashboard() {
     setTradeStock(stock);
   }, []);
 
+  const handleViewTechnicalPlay = useCallback((stock: Stock) => {
+    setTechnicalPlayStock(stock);
+  }, []);
+
   const handleOpenPosition = useCallback(
     (stockId: string, type: "long" | "short", shares: number) => {
       openPositionMutation.mutate({ stockId, type, shares });
@@ -291,6 +297,7 @@ export default function Dashboard() {
               watchlist={watchlistIds}
               onAddToWatchlist={handleAddToWatchlist}
               onSimulateTrade={handleSimulateTrade}
+              onViewTechnicalPlay={handleViewTechnicalPlay}
               isLoading={isStocksLoading}
             />
           </div>
@@ -340,6 +347,17 @@ export default function Dashboard() {
         isOpen={isNotificationsOpen} 
         onClose={() => setIsNotificationsOpen(false)}
         watchlistStocks={watchlist.map(w => w.stock)}
+      />
+
+      <TechnicalPlayModal
+        stock={technicalPlayStock}
+        isOpen={technicalPlayStock !== null}
+        onClose={() => setTechnicalPlayStock(null)}
+        onTrade={(stock) => {
+          setTechnicalPlayStock(null);
+          setTradeStock(stock);
+        }}
+        canTrade={status.phase === "liftoff" || status.phase === "orbit"}
       />
     </div>
   );

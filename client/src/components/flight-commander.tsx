@@ -5,9 +5,11 @@ import type { AiInsight } from "@shared/schema";
 interface FlightCommanderProps {
   insight: AiInsight | null;
   isLoading?: boolean;
+  noMissionsAvailable?: boolean;
+  selectedPackName?: string;
 }
 
-export function FlightCommander({ insight, isLoading }: FlightCommanderProps) {
+export function FlightCommander({ insight, isLoading, noMissionsAvailable, selectedPackName }: FlightCommanderProps) {
   const sentimentConfig = {
     bullish: {
       icon: TrendingUp,
@@ -53,6 +55,21 @@ export function FlightCommander({ insight, isLoading }: FlightCommanderProps) {
           <div className="space-y-2">
             <div className="h-4 w-3/4 rounded shimmer" />
             <div className="h-4 w-1/2 rounded shimmer" />
+          </div>
+        ) : noMissionsAvailable ? (
+          <div className="space-y-3">
+            <div className="flex items-start gap-2">
+              <span className="font-mono text-xs text-muted-foreground">{">"}</span>
+              <div className="flex-1">
+                <p className="font-mono text-sm leading-relaxed text-foreground">
+                  <span className="text-primary">Captain's Update:</span>{" "}
+                  <span className="text-slate-400">
+                    No available missions for {selectedPackName || "this pack"} at this time. 
+                    Market conditions don't currently meet our criteria. Stand by for new opportunities.
+                  </span>
+                </p>
+              </div>
+            </div>
           </div>
         ) : insight ? (
           <div className="space-y-3">

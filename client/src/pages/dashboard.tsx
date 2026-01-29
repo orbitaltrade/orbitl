@@ -119,8 +119,10 @@ export default function Dashboard() {
     queryKey: ["/api/portfolio"],
   });
 
-  // Flight Commander uses selected pack's top stock, or allStocks if no pack selected
-  const topStockForInsight = stocks.length > 0 ? stocks[0] : (allStocks.length > 0 ? allStocks[0] : null);
+  // Flight Commander uses selected pack's top stock
+  // If a pack is selected but has no stocks, show "no missions available"
+  const packHasNoStocks = selectedPack && stocks.length === 0;
+  const topStockForInsight = stocks.length > 0 ? stocks[0] : null;
   const topStockId = topStockForInsight?.id || null;
   
   const { data: insight, isLoading: isInsightLoading } = useQuery<AiInsight | null>({
@@ -131,7 +133,7 @@ export default function Dashboard() {
       if (!res.ok) return null;
       return res.json();
     },
-    enabled: !!topStockId,
+    enabled: !!topStockId && !packHasNoStocks,
   });
 
   const addToWatchlistMutation = useMutation({
@@ -291,7 +293,12 @@ export default function Dashboard() {
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
-            <FlightCommander insight={insight || null} isLoading={isInsightLoading} />
+            <FlightCommander 
+              insight={insight || null} 
+              isLoading={isInsightLoading}
+              noMissionsAvailable={!!packHasNoStocks}
+              selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+            />
             
             <StockTable
               stocks={stocks}

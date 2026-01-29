@@ -45,7 +45,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
         <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground" data-testid="text-mission-packs-header">
           Mission Packs
         </h3>
-        <span className="text-xs text-muted-foreground" data-testid="text-mission-packs-hint">Tap to load strategy</span>
+        <span className="text-xs text-muted-foreground" data-testid="text-mission-packs-hint">Choose Pack Below to Load Strategy</span>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

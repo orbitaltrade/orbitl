@@ -13,6 +13,7 @@ import type {
   MarketPhase,
   PriceAlert
 } from "@shared/schema";
+import { finvizService } from "./finviz";
 
 export interface Portfolio {
   id: string;
@@ -239,35 +240,50 @@ export class MemStorage implements IStorage {
   }
 
   async getStocks(packId: string | null): Promise<Stock[]> {
-    if (!packId) return MOCK_STOCKS.slice(0, 5);
+    const liveStocks = await finvizService.fetchTopGainers();
+    const stocks = liveStocks.length > 0 ? liveStocks : MOCK_STOCKS;
+    
+    if (!packId) return stocks.slice(0, 10);
 
     switch (packId) {
       case "lotto":
-        return MOCK_STOCKS.filter(s => s.price < 5 && s.changePercent > 10)
-          .sort((a, b) => b.changePercent - a.changePercent);
+        return stocks.filter(s => s.price < 5 && s.changePercent > 10)
+          .sort((a, b) => b.changePercent - a.changePercent)
+          .slice(0, 10);
       case "bluechip":
-        return MOCK_STOCKS.filter(s => s.marketCap > 200000000000 && s.relativeVolume > 1.5)
-          .sort((a, b) => b.relativeVolume - a.relativeVolume);
+        return stocks.filter(s => s.marketCap > 200000000000 && s.relativeVolume > 1.5)
+          .sort((a, b) => b.relativeVolume - a.relativeVolume)
+          .slice(0, 10);
       case "squeeze":
-        return MOCK_STOCKS.filter(s => (s.shortFloat || 0) > 20)
-          .sort((a, b) => (b.shortFloat || 0) - (a.shortFloat || 0));
+        return stocks.filter(s => (s.shortFloat || 0) > 20)
+          .sort((a, b) => (b.shortFloat || 0) - (a.shortFloat || 0))
+          .slice(0, 10);
       case "safe":
-        return MOCK_STOCKS.filter(s => (s.beta || 1) < 0.8)
-          .sort((a, b) => (a.beta || 1) - (b.beta || 1));
+        return stocks.filter(s => (s.beta || 1) < 0.8)
+          .sort((a, b) => (a.beta || 1) - (b.beta || 1))
+          .slice(0, 10);
       default:
-        return MOCK_STOCKS.slice(0, 5);
+        return stocks.slice(0, 10);
     }
   }
 
   async getStock(id: string): Promise<Stock | undefined> {
-    return MOCK_STOCKS.find(s => s.id === id);
+    const liveStocks = await finvizService.fetchTopGainers();
+    const stocks = liveStocks.length > 0 ? liveStocks : MOCK_STOCKS;
+    return stocks.find(s => s.id === id) || stocks.find(s => s.symbol === id);
+  }
+
+  private async getStockList(): Promise<Stock[]> {
+    const liveStocks = await finvizService.fetchTopGainers();
+    return liveStocks.length > 0 ? liveStocks : MOCK_STOCKS;
   }
 
   async getWatchlist(): Promise<WatchlistItem[]> {
     const rows = await db.select().from(watchlistTable);
+    const stocks = await this.getStockList();
     const items: WatchlistItem[] = [];
     for (const row of rows) {
-      const stock = MOCK_STOCKS.find(s => s.id === row.stockId);
+      const stock = stocks.find(s => s.id === row.stockId || s.symbol === row.stockId);
       if (stock) {
         items.push({
           id: row.id,
@@ -281,7 +297,8 @@ export class MemStorage implements IStorage {
   }
 
   async addToWatchlist(stockId: string): Promise<WatchlistItem> {
-    const stock = MOCK_STOCKS.find(s => s.id === stockId);
+    const stocks = await this.getStockList();
+    const stock = stocks.find(s => s.id === stockId || s.symbol === stockId);
     if (!stock) throw new Error("Stock not found");
 
     const existing = await db.select().from(watchlistTable).where(eq(watchlistTable.stockId, stockId));
@@ -314,8 +331,9 @@ export class MemStorage implements IStorage {
 
   async getPositions(): Promise<Position[]> {
     const rows = await db.select().from(positionsTable).orderBy(desc(positionsTable.openedAt));
+    const stocks = await this.getStockList();
     return rows.map(row => {
-      const stock = MOCK_STOCKS.find(s => s.id === row.stockId);
+      const stock = stocks.find(s => s.id === row.stockId || s.symbol === row.stockSymbol);
       return {
         id: row.id,
         stockId: row.stockId,
@@ -329,7 +347,8 @@ export class MemStorage implements IStorage {
   }
 
   async openPosition(stockId: string, type: "long" | "short", shares: number): Promise<Position> {
-    const stock = MOCK_STOCKS.find(s => s.id === stockId);
+    const stocks = await this.getStockList();
+    const stock = stocks.find(s => s.id === stockId || s.symbol === stockId);
     if (!stock) throw new Error("Stock not found");
 
     const portfolio = await this.getPortfolio();
@@ -374,7 +393,8 @@ export class MemStorage implements IStorage {
     const [position] = await db.select().from(positionsTable).where(eq(positionsTable.id, id));
     if (!position) throw new Error("Position not found");
 
-    const stock = MOCK_STOCKS.find(s => s.id === position.stockId);
+    const stocks = await this.getStockList();
+    const stock = stocks.find(s => s.id === position.stockId || s.symbol === position.stockSymbol);
     const currentPrice = stock ? stock.price : position.entryPrice;
     
     const pnl = position.type === "long"
@@ -432,8 +452,9 @@ export class MemStorage implements IStorage {
 
   async getTrades(): Promise<SimulatedTrade[]> {
     const rows = await db.select().from(tradesTable).orderBy(desc(tradesTable.timestamp));
+    const stocks = await this.getStockList();
     return rows.map(row => {
-      const stock = MOCK_STOCKS.find(s => s.id === row.stockId);
+      const stock = stocks.find(s => s.id === row.stockId || s.symbol === row.stockSymbol);
       return {
         id: row.id,
         stockId: row.stockId,
@@ -450,7 +471,8 @@ export class MemStorage implements IStorage {
   }
 
   async createTrade(stockId: string, type: "buy" | "sell", shares: number): Promise<SimulatedTrade> {
-    const stock = MOCK_STOCKS.find(s => s.id === stockId);
+    const stocks = await this.getStockList();
+    const stock = stocks.find(s => s.id === stockId || s.symbol === stockId);
     if (!stock) throw new Error("Stock not found");
 
     const portfolio = await this.getPortfolio();
@@ -579,7 +601,8 @@ export class MemStorage implements IStorage {
     const insight = AI_INSIGHTS[stockId];
     if (insight) return insight;
 
-    const stock = MOCK_STOCKS.find(s => s.id === stockId);
+    const stocks = await this.getStockList();
+    const stock = stocks.find(s => s.id === stockId || s.symbol === stockId);
     if (!stock) {
       return {
         stockSymbol: "N/A",
@@ -602,9 +625,10 @@ export class MemStorage implements IStorage {
       .where(eq(priceAlertsTable.userId, userId))
       .orderBy(desc(priceAlertsTable.createdAt));
     
+    const stocks = await this.getStockList();
     const alertsWithStock: PriceAlertWithStock[] = [];
     for (const alert of alerts) {
-      const stock = MOCK_STOCKS.find((s: Stock) => s.id === alert.stockId);
+      const stock = stocks.find((s: Stock) => s.id === alert.stockId || s.symbol === alert.stockSymbol);
       if (stock) {
         alertsWithStock.push({
           ...alert,
@@ -616,7 +640,8 @@ export class MemStorage implements IStorage {
   }
 
   async createPriceAlert(stockId: string, targetPrice: number, direction: "above" | "below", userId: string): Promise<PriceAlert> {
-    const stock = MOCK_STOCKS.find((s: Stock) => s.id === stockId);
+    const stocks = await this.getStockList();
+    const stock = stocks.find((s: Stock) => s.id === stockId || s.symbol === stockId);
     if (!stock) {
       throw new Error("Stock not found");
     }
@@ -644,10 +669,11 @@ export class MemStorage implements IStorage {
 
   async checkAndTriggerAlerts(): Promise<PriceAlert[]> {
     const alerts = await db.select().from(priceAlertsTable).where(eq(priceAlertsTable.triggered, false));
+    const stocks = await this.getStockList();
     const triggeredAlerts: PriceAlert[] = [];
 
     for (const alert of alerts) {
-      const stock = MOCK_STOCKS.find((s: Stock) => s.id === alert.stockId);
+      const stock = stocks.find((s: Stock) => s.id === alert.stockId || s.symbol === alert.stockSymbol);
       if (!stock) continue;
 
       const shouldTrigger = 

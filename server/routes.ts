@@ -77,7 +77,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/watchlist", async (req, res) => {
+  app.post("/api/watchlist", isAuthenticated, async (req, res) => {
     try {
       const result = insertWatchlistSchema.safeParse(req.body);
       if (!result.success) {
@@ -90,9 +90,9 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/watchlist/:id", async (req, res) => {
+  app.delete("/api/watchlist/:id", isAuthenticated, async (req, res) => {
     try {
-      await storage.removeFromWatchlist(req.params.id);
+      await storage.removeFromWatchlist(req.params.id as string);
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ error: "Failed to remove from watchlist" });
@@ -108,7 +108,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/trades", async (req, res) => {
+  app.post("/api/trades", isAuthenticated, async (req, res) => {
     try {
       const result = insertTradeSchema.safeParse(req.body);
       if (!result.success) {
@@ -138,7 +138,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/portfolio", async (_req, res) => {
+  app.get("/api/portfolio", isAuthenticated, async (_req, res) => {
     try {
       const portfolio = await storage.getPortfolio();
       res.json(portfolio);
@@ -147,7 +147,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/portfolio/reset", async (req, res) => {
+  app.post("/api/portfolio/reset", isAuthenticated, async (req, res) => {
     try {
       let initialBalance = req.body.initialBalance;
       if (initialBalance !== undefined) {
@@ -166,7 +166,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/positions", async (_req, res) => {
+  app.get("/api/positions", isAuthenticated, async (_req, res) => {
     try {
       const positions = await storage.getPositions();
       res.json(positions);
@@ -175,7 +175,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/positions", async (req, res) => {
+  app.post("/api/positions", isAuthenticated, async (req, res) => {
     try {
       const result = insertPositionSchema.safeParse(req.body);
       if (!result.success) {
@@ -195,9 +195,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/positions/:id/close", async (req, res) => {
+  app.post("/api/positions/:id/close", isAuthenticated, async (req, res) => {
     try {
-      const trade = await storage.closePosition(req.params.id);
+      const trade = await storage.closePosition(req.params.id as string);
       res.json(trade);
     } catch (error: any) {
       if (error.message === "Position not found") {

@@ -1,4 +1,5 @@
-import { Rocket, Fuel, CircleDot, Moon, Clock } from "lucide-react";
+import { Rocket, Fuel, CircleDot, Moon, Clock, Timer } from "lucide-react";
+import { useState, useEffect } from "react";
 import type { MarketStatus, MarketPhase } from "@shared/schema";
 
 interface ChronoTriggerProps {
@@ -42,9 +43,60 @@ const phaseConfig: Record<MarketPhase, {
   }
 };
 
+function getLiftoffCountdown(): { minutes: number; seconds: number } | null {
+  const now = new Date();
+  const etFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+    hour12: false
+  });
+  const etParts = etFormatter.formatToParts(now);
+  const hour = parseInt(etParts.find(p => p.type === 'hour')?.value || '0');
+  const minute = parseInt(etParts.find(p => p.type === 'minute')?.value || '0');
+  const second = parseInt(etParts.find(p => p.type === 'second')?.value || '0');
+  
+  // Market opens at 9:30 AM ET, pre-market starts at 8:30 AM ET
+  // Countdown during 8:30-9:30 AM ET (fueling phase)
+  if (hour === 8 && minute >= 30) {
+    // 8:30 AM - 8:59 AM: counting down to 9:30
+    const totalSecondsLeft = (60 - minute) * 60 + (60 - second) - 30 * 60;
+    if (totalSecondsLeft > 0) {
+      return {
+        minutes: Math.floor(totalSecondsLeft / 60),
+        seconds: totalSecondsLeft % 60
+      };
+    }
+  } else if (hour === 9 && minute < 30) {
+    // 9:00 AM - 9:29 AM: counting down to 9:30
+    const totalSecondsLeft = (30 - minute) * 60 - second;
+    if (totalSecondsLeft > 0) {
+      return {
+        minutes: Math.floor(totalSecondsLeft / 60),
+        seconds: totalSecondsLeft % 60
+      };
+    }
+  }
+  return null;
+}
+
 export function ChronoTrigger({ status }: ChronoTriggerProps) {
   const config = phaseConfig[status.phase];
   const Icon = config.icon;
+  const [countdown, setCountdown] = useState<{ minutes: number; seconds: number } | null>(null);
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      setCountdown(getLiftoffCountdown());
+    };
+    
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const showCountdown = status.phase === "fueling" && countdown !== null;
 
   return (
     <div 
@@ -79,6 +131,17 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
         </div>
 
         <div className="flex flex-col items-end gap-2">
+          {showCountdown && (
+            <div className="flex items-center gap-2 mb-1" data-testid="liftoff-countdown">
+              <Timer className="h-5 w-5 text-amber-400 animate-pulse" />
+              <div className="flex flex-col items-end">
+                <span className="text-[10px] uppercase tracking-widest text-amber-400/80">T-Minus Liftoff</span>
+                <span className="font-mono text-xl font-bold text-amber-400" data-testid="text-countdown">
+                  {String(countdown.minutes).padStart(2, '0')}:{String(countdown.seconds).padStart(2, '0')}
+                </span>
+              </div>
+            </div>
+          )}
           <div className="flex items-center gap-2 text-muted-foreground">
             <Clock className="h-4 w-4" />
             <span className="font-mono text-sm" data-testid="text-time-remaining">{status.timeRemaining}</span>

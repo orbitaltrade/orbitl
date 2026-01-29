@@ -620,11 +620,8 @@ export class MemStorage implements IStorage {
   }
 
   async getInsight(stockId: string): Promise<AiInsight> {
-    const insight = AI_INSIGHTS[stockId];
-    if (insight) return insight;
-
-    const stocks = await this.getStockList();
-    const stock = stocks.find(s => s.id === stockId || s.symbol === stockId);
+    // First find the actual stock to get the correct symbol
+    const stock = await this.getStock(stockId);
     if (!stock) {
       return {
         stockSymbol: "N/A",
@@ -634,11 +631,23 @@ export class MemStorage implements IStorage {
       };
     }
 
+    // Generate dynamic insight based on stock's current data
+    const sentiment = stock.changePercent > 3 ? "bullish" : stock.changePercent < -3 ? "bearish" : "neutral";
+    const volumeNote = stock.relativeVolume > 2 
+      ? `Unusual volume at ${stock.relativeVolume.toFixed(1)}x average signals institutional interest.`
+      : `Volume is at ${stock.relativeVolume.toFixed(1)}x normal levels.`;
+    
+    const priceAction = stock.changePercent > 0
+      ? `Up ${stock.changePercent.toFixed(2)}% today at $${stock.price.toFixed(2)}.`
+      : stock.changePercent < 0
+      ? `Down ${Math.abs(stock.changePercent).toFixed(2)}% today at $${stock.price.toFixed(2)}.`
+      : `Trading flat at $${stock.price.toFixed(2)}.`;
+
     return {
       stockSymbol: stock.symbol,
       stockName: stock.name,
-      message: `Currently trading at $${stock.price.toFixed(2)} with ${stock.changePercent > 0 ? 'positive' : 'negative'} momentum. Relative volume at ${stock.relativeVolume.toFixed(1)}x indicates ${stock.relativeVolume > 2 ? 'unusual' : 'normal'} activity.`,
-      sentiment: stock.changePercent > 5 ? "bullish" : stock.changePercent < -5 ? "bearish" : "neutral"
+      message: `${priceAction} ${volumeNote}`,
+      sentiment
     };
   }
 

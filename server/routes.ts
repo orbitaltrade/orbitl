@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertWatchlistSchema, insertTradeSchema } from "@shared/schema";
+import { insertWatchlistSchema, insertTradeSchema, insertPositionSchema } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -140,6 +140,47 @@ export async function registerRoutes(
       res.json(portfolio);
     } catch (error) {
       res.status(500).json({ error: "Failed to reset portfolio" });
+    }
+  });
+
+  app.get("/api/positions", async (_req, res) => {
+    try {
+      const positions = await storage.getPositions();
+      res.json(positions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get positions" });
+    }
+  });
+
+  app.post("/api/positions", async (req, res) => {
+    try {
+      const result = insertPositionSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid request body" });
+      }
+      const position = await storage.openPosition(
+        result.data.stockId,
+        result.data.type,
+        result.data.shares
+      );
+      res.status(201).json(position);
+    } catch (error: any) {
+      if (error.message === "Insufficient balance") {
+        return res.status(400).json({ error: "Insufficient balance to open position" });
+      }
+      res.status(500).json({ error: "Failed to open position" });
+    }
+  });
+
+  app.post("/api/positions/:id/close", async (req, res) => {
+    try {
+      const trade = await storage.closePosition(req.params.id);
+      res.json(trade);
+    } catch (error: any) {
+      if (error.message === "Position not found") {
+        return res.status(404).json({ error: "Position not found" });
+      }
+      res.status(500).json({ error: "Failed to close position" });
     }
   });
 

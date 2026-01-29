@@ -1,4 +1,6 @@
-import { TrendingUp, TrendingDown, Plus, ArrowUpDown, Volume2, BarChart3, LineChart, Eye } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { TrendingUp, TrendingDown, Plus, ArrowUpDown, Volume2, BarChart3, LineChart, Eye, Clock, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -47,6 +49,46 @@ function formatMarketCap(cap: number): string {
   return `$${cap.toLocaleString()}`;
 }
 
+function formatCountdown(seconds: number): string {
+  if (seconds <= 0) return "Refreshing...";
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+function RefreshCountdown() {
+  const [countdown, setCountdown] = useState<number>(0);
+  
+  const { data } = useQuery<{ secondsUntilRefresh: number }>({
+    queryKey: ["/api/data/refresh-countdown"],
+    refetchInterval: 30000, // Refresh the countdown info every 30 seconds
+  });
+
+  useEffect(() => {
+    if (data?.secondsUntilRefresh) {
+      setCountdown(data.secondsUntilRefresh);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const interval = setInterval(() => {
+      setCountdown(prev => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [countdown > 0]);
+
+  return (
+    <div className="flex items-center justify-center gap-2 mt-4 text-sm">
+      <RefreshCw className={`h-4 w-4 text-primary ${countdown <= 0 ? 'animate-spin' : ''}`} />
+      <span className="text-muted-foreground">Next scan in:</span>
+      <span className="font-mono text-primary font-semibold" data-testid="refresh-countdown">
+        {formatCountdown(countdown)}
+      </span>
+    </div>
+  );
+}
+
 export function StockTable({
   stocks,
   marketPhase,
@@ -81,8 +123,9 @@ export function StockTable({
         <BarChart3 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
         <h3 className="text-lg font-semibold text-foreground mb-2">No Stocks Found</h3>
         <p className="text-sm text-muted-foreground">
-          Select a mission pack or wait for market data to populate.
+          No stocks currently match this mission pack's criteria.
         </p>
+        <RefreshCountdown />
       </div>
     );
   }

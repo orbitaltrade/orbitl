@@ -28,6 +28,15 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/data/refresh-countdown", async (_req, res) => {
+    try {
+      const secondsUntilRefresh = finnhubService.getSecondsUntilRefresh();
+      res.json({ secondsUntilRefresh });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get refresh countdown" });
+    }
+  });
+
   app.get("/api/mission-packs", async (_req, res) => {
     try {
       const packs = await storage.getMissionPacks();

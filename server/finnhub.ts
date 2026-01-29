@@ -51,6 +51,20 @@ class FinnhubService {
     return !!this.apiKey;
   }
 
+  getNextRefreshTime(): number {
+    // Returns timestamp of next refresh
+    if (this.lastFetch === 0) {
+      return Date.now(); // Refresh immediately if never fetched
+    }
+    return this.lastFetch + this.cacheTimeout;
+  }
+
+  getSecondsUntilRefresh(): number {
+    const nextRefresh = this.getNextRefreshTime();
+    const remaining = Math.max(0, nextRefresh - Date.now());
+    return Math.ceil(remaining / 1000);
+  }
+
   // Check if we should refresh based on market schedule (ET timezone)
   private shouldRefreshForMarketTime(): boolean {
     const now = new Date();

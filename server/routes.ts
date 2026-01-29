@@ -118,5 +118,24 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/portfolio", async (_req, res) => {
+    try {
+      const portfolio = await storage.getPortfolio();
+      res.json(portfolio);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get portfolio" });
+    }
+  });
+
+  app.post("/api/portfolio/reset", async (req, res) => {
+    try {
+      const initialBalance = req.body.initialBalance;
+      const portfolio = await storage.resetPortfolio(initialBalance);
+      res.json(portfolio);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to reset portfolio" });
+    }
+  });
+
   return httpServer;
 }

@@ -95,6 +95,30 @@ export const watchlist = pgTable("watchlist", {
   addedAt: timestamp("added_at").defaultNow().notNull(),
 });
 
+// Trades table for persistent simulated trades
+export const trades = pgTable("trades", {
+  id: varchar("id").primaryKey(),
+  stockId: varchar("stock_id").notNull(),
+  stockSymbol: varchar("stock_symbol").notNull(),
+  stockName: varchar("stock_name").notNull(),
+  type: varchar("type", { length: 4 }).notNull(),
+  shares: integer("shares").notNull(),
+  entryPrice: real("entry_price").notNull(),
+  currentPrice: real("current_price").notNull(),
+  pnl: real("pnl").notNull(),
+  pnlPercent: real("pnl_percent").notNull(),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+// Portfolio table for user balance
+export const portfolio = pgTable("portfolio", {
+  id: varchar("id").primaryKey(),
+  balance: real("balance").notNull().default(10000),
+  initialBalance: real("initial_balance").notNull().default(10000),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Keep existing user schema for compatibility
 export const users = pgTable("users", {
   id: varchar("id").primaryKey(),

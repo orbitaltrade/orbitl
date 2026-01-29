@@ -2,208 +2,177 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE */
+/* LIGHT MODE - Luxury Dark Theme (Dark by default for trading app) */
 :root {
-  --button-outline: rgba(0,0,0, .10);
-  --badge-outline: rgba(0,0,0, .05);
+  --button-outline: rgba(255,255,255, .12);
+  --badge-outline: rgba(255,255,255, .08);
 
-  /* Automatic computation of border around primary / danger buttons */
-  --opaque-button-border-intensity: -8; /* In terms of percentages */
+  --opaque-button-border-intensity: 8;
 
-  /* Backgrounds applied on top of other backgrounds when hovered/active */
-  --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
+  --elevate-1: rgba(255,255,255, .04);
+  --elevate-2: rgba(255,255,255, .10);
 
-  --background: red; /*replace with H S L */
+  --background: 220 20% 6%;
+  --foreground: 45 30% 92%;
 
-  --foreground: red; /*replace with H S L */
+  --border: 220 15% 16%;
 
-  --border: red; /*replace with H S L */
+  --card: 220 18% 9%;
+  --card-foreground: 45 30% 92%;
+  --card-border: 220 15% 14%;
 
-  --card: red; /*replace with H S L */
+  --sidebar: 220 20% 7%;
+  --sidebar-foreground: 45 25% 85%;
+  --sidebar-border: 220 15% 14%;
+  --sidebar-primary: 45 85% 55%;
+  --sidebar-primary-foreground: 220 20% 6%;
+  --sidebar-accent: 220 15% 14%;
+  --sidebar-accent-foreground: 45 25% 90%;
+  --sidebar-ring: 45 85% 55%;
 
-  --card-foreground: red; /*replace with H S L */
+  --popover: 220 18% 10%;
+  --popover-foreground: 45 30% 92%;
+  --popover-border: 220 15% 18%;
 
-  --card-border: red; /*replace with H S L */
+  --primary: 45 85% 55%;
+  --primary-foreground: 220 20% 6%;
 
-  --sidebar: red; /*replace with H S L */
+  --secondary: 220 15% 16%;
+  --secondary-foreground: 45 25% 90%;
 
-  --sidebar-foreground: red; /*replace with H S L */
+  --muted: 220 15% 14%;
+  --muted-foreground: 220 10% 55%;
 
-  --sidebar-border: red; /*replace with H S L */
+  --accent: 220 15% 18%;
+  --accent-foreground: 45 25% 90%;
 
-  --sidebar-primary: red; /*replace with H S L */
+  --destructive: 0 72% 55%;
+  --destructive-foreground: 0 0% 100%;
 
-  --sidebar-primary-foreground: red; /*replace with H S L */
+  --input: 220 15% 20%;
+  --ring: 45 85% 55%;
+  
+  --chart-1: 45 85% 55%;
+  --chart-2: 142 70% 45%;
+  --chart-3: 0 72% 55%;
+  --chart-4: 200 80% 55%;
+  --chart-5: 280 70% 60%;
 
-  --sidebar-accent: red; /*replace with H S L */
-
-  --sidebar-accent-foreground: red; /*replace with H S L */
-
-  --sidebar-ring: red; /*replace with H S L */
-
-  --popover: red; /*replace with H S L */
-
-  --popover-foreground: red; /*replace with H S L */
-
-  --popover-border: red; /*replace with H S L */
-
-  --primary: red; /*replace with H S L */
-
-  --primary-foreground: red; /*replace with H S L */
-
-  --secondary: red; /*replace with H S L */
-
-  --secondary-foreground: red; /*replace with H S L */
-
-  --muted: red; /*replace with H S L */
-
-  --muted-foreground: red; /*replace with H S L */
-
-  --accent: red; /*replace with H S L */
-
-  --accent-foreground: red; /*replace with H S L */
-
-  --destructive: red; /*replace with H S L */
-
-  --destructive-foreground: red; /*replace with H S L */
-
-  --input: red; /*replace with H S L */
-  --ring: red; /*replace with H S L */
-  --chart-1: red; /*replace with H S L */
-  --chart-2: red; /*replace with H S L */
-  --chart-3: red; /*replace with H S L */
-  --chart-4: red; /*replace with H S L */
-  --chart-5: red; /*replace with H S L */
-
-  --font-sans: 'Inter', sans-serif;
+  --font-sans: 'Inter', 'SF Pro Display', system-ui, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
-  --radius: .5rem; /* 8px */
-  --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00); /*replace with H S L */
-  --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00); /*replace with H S L */
-  --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --radius: .5rem;
+  --shadow-2xs: 0px 2px 4px 0px rgba(0,0,0,0.4);
+  --shadow-xs: 0px 2px 6px 0px rgba(0,0,0,0.5);
+  --shadow-sm: 0px 2px 8px 0px rgba(0,0,0,0.5), 0px 1px 3px -1px rgba(0,0,0,0.4);
+  --shadow: 0px 4px 12px 0px rgba(0,0,0,0.5), 0px 2px 4px -1px rgba(0,0,0,0.4);
+  --shadow-md: 0px 6px 16px 0px rgba(0,0,0,0.5), 0px 3px 6px -1px rgba(0,0,0,0.4);
+  --shadow-lg: 0px 8px 24px 0px rgba(0,0,0,0.6), 0px 4px 8px -1px rgba(0,0,0,0.4);
+  --shadow-xl: 0px 12px 32px 0px rgba(0,0,0,0.6), 0px 8px 12px -1px rgba(0,0,0,0.4);
+  --shadow-2xl: 0px 16px 48px 0px rgba(0,0,0,0.7);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
-  /* Automatically computed borders - intensity can be controlled by the user by the --opaque-button-border-intensity setting */
-
-  /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
   --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 
-  /* Fallback for older browsers */
   --sidebar-accent-border: hsl(var(--sidebar-accent));
   --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 
-  /* Fallback for older browsers */
   --primary-border: hsl(var(--primary));
   --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 
-  /* Fallback for older browsers */
   --secondary-border: hsl(var(--secondary));
   --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 
-  /* Fallback for older browsers */
   --muted-border: hsl(var(--muted));
   --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 
-  /* Fallback for older browsers */
   --accent-border: hsl(var(--accent));
   --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 
-  /* Fallback for older browsers */
   --destructive-border: hsl(var(--destructive));
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Custom trading colors */
+  --gold: 45 85% 55%;
+  --gold-dim: 45 60% 40%;
+  --neon-green: 142 85% 50%;
+  --neon-green-dim: 142 60% 35%;
+  --cool-white: 210 20% 85%;
+  --market-closed: 220 10% 40%;
 }
 
 .dark {
-  --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
+  --button-outline: rgba(255,255,255, .12);
+  --badge-outline: rgba(255,255,255, .08);
 
-  --opaque-button-border-intensity: 9;  /* In terms of percentages */
+  --opaque-button-border-intensity: 8;
 
-  /* Backgrounds applied on top of other backgrounds when hovered/active */
   --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .09);
+  --elevate-2: rgba(255,255,255, .10);
 
-  --background: red; /*replace with H S L */
+  --background: 220 20% 6%;
+  --foreground: 45 30% 92%;
 
-  --foreground: red; /*replace with H S L */
+  --border: 220 15% 16%;
 
-  --border: red; /*replace with H S L */
+  --card: 220 18% 9%;
+  --card-foreground: 45 30% 92%;
+  --card-border: 220 15% 14%;
 
-  --card: red; /*replace with H S L */
+  --sidebar: 220 20% 7%;
+  --sidebar-foreground: 45 25% 85%;
+  --sidebar-border: 220 15% 14%;
+  --sidebar-primary: 45 85% 55%;
+  --sidebar-primary-foreground: 220 20% 6%;
+  --sidebar-accent: 220 15% 14%;
+  --sidebar-accent-foreground: 45 25% 90%;
+  --sidebar-ring: 45 85% 55%;
 
-  --card-foreground: red; /*replace with H S L */
+  --popover: 220 18% 10%;
+  --popover-foreground: 45 30% 92%;
+  --popover-border: 220 15% 18%;
 
-  --card-border: red; /*replace with H S L */
+  --primary: 45 85% 55%;
+  --primary-foreground: 220 20% 6%;
 
-  --sidebar: red; /*replace with H S L */
+  --secondary: 220 15% 16%;
+  --secondary-foreground: 45 25% 90%;
 
-  --sidebar-foreground: red; /*replace with H S L */
+  --muted: 220 15% 14%;
+  --muted-foreground: 220 10% 55%;
 
-  --sidebar-border: red; /*replace with H S L */
+  --accent: 220 15% 18%;
+  --accent-foreground: 45 25% 90%;
 
-  --sidebar-primary: red; /*replace with H S L */
+  --destructive: 0 72% 55%;
+  --destructive-foreground: 0 0% 100%;
 
-  --sidebar-primary-foreground: red; /*replace with H S L */
+  --input: 220 15% 20%;
+  --ring: 45 85% 55%;
+  
+  --chart-1: 45 85% 55%;
+  --chart-2: 142 70% 45%;
+  --chart-3: 0 72% 55%;
+  --chart-4: 200 80% 55%;
+  --chart-5: 280 70% 60%;
 
-  --sidebar-accent: red; /*replace with H S L */
+  --shadow-2xs: 0px 2px 4px 0px rgba(0,0,0,0.4);
+  --shadow-xs: 0px 2px 6px 0px rgba(0,0,0,0.5);
+  --shadow-sm: 0px 2px 8px 0px rgba(0,0,0,0.5), 0px 1px 3px -1px rgba(0,0,0,0.4);
+  --shadow: 0px 4px 12px 0px rgba(0,0,0,0.5), 0px 2px 4px -1px rgba(0,0,0,0.4);
+  --shadow-md: 0px 6px 16px 0px rgba(0,0,0,0.5), 0px 3px 6px -1px rgba(0,0,0,0.4);
+  --shadow-lg: 0px 8px 24px 0px rgba(0,0,0,0.6), 0px 4px 8px -1px rgba(0,0,0,0.4);
+  --shadow-xl: 0px 12px 32px 0px rgba(0,0,0,0.6), 0px 8px 12px -1px rgba(0,0,0,0.4);
+  --shadow-2xl: 0px 16px 48px 0px rgba(0,0,0,0.7);
 
-  --sidebar-accent-foreground: red; /*replace with H S L */
-
-  --sidebar-ring: red; /*replace with H S L */
-
-  --popover: red; /*replace with H S L */
-
-  --popover-foreground: red; /*replace with H S L */
-
-  --popover-border: red; /*replace with H S L */
-
-  --primary: red; /*replace with H S L */
-
-  --primary-foreground: red; /*replace with H S L */
-
-  --secondary: red; /*replace with H S L */
-
-  --secondary-foreground: red; /*replace with H S L */
-
-  --muted: red; /*replace with H S L */
-
-  --muted-foreground: red; /*replace with H S L */
-
-  --accent: red; /*replace with H S L */
-
-  --accent-foreground: red; /*replace with H S L */
-
-  --destructive: red; /*replace with H S L */
-
-  --destructive-foreground: red; /*replace with H S L */
-
-  /* Used as the border around inputs. Dark mode: Should be a border that is light enough to have high contrast when rendered on a --card background. More contrast than standard --border */
-  --input: red; /*replace with H S L */
-  --ring: red; /*replace with H S L */
-  --chart-1: red; /*replace with H S L */
-  --chart-2: red; /*replace with H S L */
-  --chart-3: red; /*replace with H S L */
-  --chart-4: red; /*replace with H S L */
-  --chart-5: red; /*replace with H S L */
-
-  --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
-
+  --gold: 45 85% 55%;
+  --gold-dim: 45 60% 40%;
+  --neon-green: 142 85% 50%;
+  --neon-green-dim: 142 60% 35%;
+  --cool-white: 210 20% 85%;
+  --market-closed: 220 10% 40%;
 }
 
 @layer base {
@@ -216,76 +185,39 @@
   }
 }
 
-/**
- * Using the elevate system.
- * Automatic contrast adjustment.
- *
- * <element className="hover-elevate" />
- * <element className="active-elevate-2" />
- *
- * // Using the tailwind utility when a data attribute is "on"
- * <element className="toggle-elevate data-[state=on]:toggle-elevated" />
- * // Or manually controlling the toggle state
- * <element className="toggle-elevate toggle-elevated" />
- *
- * Elevation systems have to handle many states.
- * - not-hovered, vs. hovered vs. active  (three mutually exclusive states)
- * - toggled or not
- * - focused or not (this is not handled with these utilities)
- *
- * Even without handling focused or not, this is six possible combinations that
- * need to be distinguished from eachother visually.
- */
+/* Custom utilities for trading app */
 @layer utilities {
-
-  /* Hide ugly search cancel button in Chrome until we can style it properly */
   input[type="search"]::-webkit-search-cancel-button {
     @apply hidden;
   }
 
-  /* Placeholder styling for contentEditable div */
   [contenteditable][data-placeholder]:empty::before {
     content: attr(data-placeholder);
     color: hsl(var(--muted-foreground));
     pointer-events: none;
   }
 
-  /* .no-default-hover-elevate/no-default-active-elevate is an escape hatch so consumers of
-   * buttons/badges can remove the automatic brightness adjustment on interactions
-   * and program their own. */
   .no-default-hover-elevate {}
-
   .no-default-active-elevate {}
 
-
-  /**
-   * Toggleable backgrounds go behind the content. Hoverable/active goes on top.
-   * This way they can stack/compound. Both will overlap the parent's borders!
-   * So borders will be automatically adjusted both on toggle, and hover/active,
-   * and they will be compounded.
-   */
   .toggle-elevate::before,
   .toggle-elevate-2::before {
     content: "";
     pointer-events: none;
     position: absolute;
     inset: 0px;
-    /*border-radius: inherit;   match rounded corners */
     border-radius: inherit;
     z-index: -1;
-    /* sits behind content but above backdrop */
   }
 
   .toggle-elevate.toggle-elevated::before {
     background-color: var(--elevate-2);
   }
 
-  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
   .border.toggle-elevate::before {
     inset: -1px;
   }
 
-  /* Does not work on elements with overflow:hidden! */
   .hover-elevate:not(.no-default-hover-elevate),
   .active-elevate:not(.no-default-active-elevate),
   .hover-elevate-2:not(.no-default-hover-elevate),
@@ -302,10 +234,8 @@
     pointer-events: none;
     position: absolute;
     inset: 0px;
-    /*border-radius: inherit;   match rounded corners */
     border-radius: inherit;
     z-index: 999;
-    /* sits in front of content */
   }
 
   .hover-elevate:hover:not(.no-default-hover-elevate)::after,
@@ -318,12 +248,95 @@
     background-color: var(--elevate-2);
   }
 
-  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
   .border.active-elevate:not(.no-active-interaction-elevate)::after,
   .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
   .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
+  }
+
+  /* Gold glow animation for phase indicator */
+  @keyframes gold-pulse {
+    0%, 100% {
+      box-shadow: 0 0 20px hsl(45 85% 55% / 0.3), 0 0 40px hsl(45 85% 55% / 0.1);
+    }
+    50% {
+      box-shadow: 0 0 30px hsl(45 85% 55% / 0.5), 0 0 60px hsl(45 85% 55% / 0.2);
+    }
+  }
+
+  @keyframes green-pulse {
+    0%, 100% {
+      box-shadow: 0 0 20px hsl(142 85% 50% / 0.3), 0 0 40px hsl(142 85% 50% / 0.1);
+    }
+    50% {
+      box-shadow: 0 0 30px hsl(142 85% 50% / 0.5), 0 0 60px hsl(142 85% 50% / 0.2);
+    }
+  }
+
+  .pulse-gold {
+    animation: gold-pulse 2s ease-in-out infinite;
+  }
+
+  .pulse-green {
+    animation: green-pulse 2s ease-in-out infinite;
+  }
+
+  /* Shimmer effect for loading */
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--accent)) 50%,
+      hsl(var(--muted)) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
+  /* Terminal text effect */
+  @keyframes terminal-blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  .terminal-cursor::after {
+    content: "_";
+    animation: terminal-blink 1s step-end infinite;
+  }
+
+  /* Stock ticker animation */
+  @keyframes ticker-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .ticker-scroll {
+    animation: ticker-scroll 30s linear infinite;
+  }
+
+  /* Gradient text for gold */
+  .text-gold-gradient {
+    background: linear-gradient(135deg, hsl(45 85% 65%) 0%, hsl(45 85% 50%) 50%, hsl(35 80% 45%) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Glass morphism effect */
+  .glass {
+    background: hsl(var(--card) / 0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--border) / 0.5);
   }
 }

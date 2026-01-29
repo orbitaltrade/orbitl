@@ -1,0 +1,211 @@
+import { useState, useEffect, useCallback } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Header } from "@/components/header";
+import { ChronoTrigger } from "@/components/chrono-trigger";
+import { MissionPacks } from "@/components/mission-packs";
+import { FlightCommander } from "@/components/flight-commander";
+import { StockTable } from "@/components/stock-table";
+import { WatchlistPanel } from "@/components/watchlist-panel";
+import { TradeModal } from "@/components/trade-modal";
+import { MissionReport } from "@/components/mission-report";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import type { 
+  MarketStatus, 
+  Stock, 
+  MissionPack, 
+  WatchlistItem, 
+  SimulatedTrade,
+  AiInsight 
+} from "@shared/schema";
+
+export default function Dashboard() {
+  const { toast } = useToast();
+  const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
+  const [tradeStock, setTradeStock] = useState<Stock | null>(null);
+  const [currentTime, setCurrentTime] = useState("");
+
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setCurrentTime(
+        now.toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        })
+      );
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const { data: marketStatus, isLoading: isStatusLoading } = useQuery<MarketStatus>({
+    queryKey: ["/api/market/status"],
+    refetchInterval: 30000,
+  });
+
+  const { data: missionPacks = [] } = useQuery<MissionPack[]>({
+    queryKey: ["/api/mission-packs"],
+  });
+
+  const { data: stocks = [], isLoading: isStocksLoading } = useQuery<Stock[]>({
+    queryKey: ["/api/stocks", selectedPack],
+    queryFn: async () => {
+      const url = selectedPack ? `/api/stocks?pack=${selectedPack}` : "/api/stocks";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch stocks");
+      return res.json();
+    },
+    enabled: !!selectedPack,
+  });
+
+  const { data: watchlist = [] } = useQuery<WatchlistItem[]>({
+    queryKey: ["/api/watchlist"],
+  });
+
+  const { data: trades = [] } = useQuery<SimulatedTrade[]>({
+    queryKey: ["/api/trades"],
+  });
+
+  const topStockId = stocks.length > 0 ? stocks[0].id : null;
+  
+  const { data: insight, isLoading: isInsightLoading } = useQuery<AiInsight | null>({
+    queryKey: ["/api/insight", topStockId],
+    queryFn: async () => {
+      if (!topStockId) return null;
+      const res = await fetch(`/api/insight?stockId=${topStockId}`, { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: !!topStockId,
+  });
+
+  const addToWatchlistMutation = useMutation({
+    mutationFn: async (stockId: string) => {
+      return apiRequest("POST", "/api/watchlist", { stockId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/watchlist"] });
+      toast({
+        title: "Added to Watchlist",
+        description: "Stock has been added to your watchlist.",
+      });
+    },
+  });
+
+  const removeFromWatchlistMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/watchlist/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/watchlist"] });
+      toast({
+        title: "Removed from Watchlist",
+        description: "Stock has been removed from your watchlist.",
+      });
+    },
+  });
+
+  const createTradeMutation = useMutation({
+    mutationFn: async (data: { stockId: string; type: "buy" | "sell"; shares: number }) => {
+      return apiRequest("POST", "/api/trades", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      setTradeStock(null);
+      toast({
+        title: "Trade Simulated",
+        description: "Your simulated trade has been recorded.",
+      });
+    },
+  });
+
+  const handleSelectPack = useCallback((packId: string) => {
+    setSelectedPack(packId);
+  }, []);
+
+  const handleAddToWatchlist = useCallback((stockId: string) => {
+    addToWatchlistMutation.mutate(stockId);
+  }, [addToWatchlistMutation]);
+
+  const handleRemoveFromWatchlist = useCallback((id: string) => {
+    removeFromWatchlistMutation.mutate(id);
+  }, [removeFromWatchlistMutation]);
+
+  const handleSimulateTrade = useCallback((stock: Stock) => {
+    setTradeStock(stock);
+  }, []);
+
+  const handleSubmitTrade = useCallback(
+    (stockId: string, type: "buy" | "sell", shares: number) => {
+      createTradeMutation.mutate({ stockId, type, shares });
+    },
+    [createTradeMutation]
+  );
+
+  const defaultStatus: MarketStatus = {
+    phase: "fueling",
+    statusText: "Scanning for Gaps",
+    description: "Loading market data...",
+    timeRemaining: "--:--:--",
+    actionsEnabled: { watchlist: true, trade: false },
+  };
+
+  const status = marketStatus || defaultStatus;
+  const watchlistIds = watchlist.map((w) => w.stockId);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header currentTime={currentTime} />
+
+      <main className="container mx-auto px-4 py-6 space-y-6 max-w-7xl">
+        <ChronoTrigger status={status} />
+
+        <MissionPacks
+          packs={missionPacks}
+          selectedPack={selectedPack}
+          onSelectPack={handleSelectPack}
+        />
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-6">
+            <FlightCommander insight={insight || null} isLoading={isInsightLoading} />
+            
+            <StockTable
+              stocks={stocks}
+              marketPhase={status.phase}
+              watchlist={watchlistIds}
+              onAddToWatchlist={handleAddToWatchlist}
+              onSimulateTrade={handleSimulateTrade}
+              isLoading={isStocksLoading}
+            />
+          </div>
+
+          <div className="space-y-6">
+            <WatchlistPanel
+              items={watchlist}
+              onRemove={handleRemoveFromWatchlist}
+              onSelect={(item) => handleSimulateTrade(item.stock)}
+            />
+
+            <MissionReport
+              trades={trades}
+              isVisible={status.phase === "closed" || trades.length > 0}
+            />
+          </div>
+        </div>
+      </main>
+
+      <TradeModal
+        stock={tradeStock}
+        isOpen={!!tradeStock}
+        onClose={() => setTradeStock(null)}
+        onSubmit={handleSubmitTrade}
+        isPending={createTradeMutation.isPending}
+      />
+    </div>
+  );
+}

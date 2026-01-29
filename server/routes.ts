@@ -1,16 +1,122 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertWatchlistSchema, insertTradeSchema } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  
+  app.get("/api/market/status", async (_req, res) => {
+    try {
+      const status = await storage.getMarketStatus();
+      res.json(status);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get market status" });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/mission-packs", async (_req, res) => {
+    try {
+      const packs = await storage.getMissionPacks();
+      res.json(packs);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get mission packs" });
+    }
+  });
+
+  app.get("/api/stocks", async (req, res) => {
+    try {
+      const packId = req.query.pack as string | null;
+      const stocks = await storage.getStocks(packId);
+      res.json(stocks);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get stocks" });
+    }
+  });
+
+  app.get("/api/stocks/:id", async (req, res) => {
+    try {
+      const stock = await storage.getStock(req.params.id);
+      if (!stock) {
+        return res.status(404).json({ error: "Stock not found" });
+      }
+      res.json(stock);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get stock" });
+    }
+  });
+
+  app.get("/api/watchlist", async (_req, res) => {
+    try {
+      const watchlist = await storage.getWatchlist();
+      res.json(watchlist);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get watchlist" });
+    }
+  });
+
+  app.post("/api/watchlist", async (req, res) => {
+    try {
+      const result = insertWatchlistSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid request body" });
+      }
+      const item = await storage.addToWatchlist(result.data.stockId);
+      res.status(201).json(item);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to add to watchlist" });
+    }
+  });
+
+  app.delete("/api/watchlist/:id", async (req, res) => {
+    try {
+      await storage.removeFromWatchlist(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to remove from watchlist" });
+    }
+  });
+
+  app.get("/api/trades", async (_req, res) => {
+    try {
+      const trades = await storage.getTrades();
+      res.json(trades);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get trades" });
+    }
+  });
+
+  app.post("/api/trades", async (req, res) => {
+    try {
+      const result = insertTradeSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid request body" });
+      }
+      const trade = await storage.createTrade(
+        result.data.stockId,
+        result.data.type,
+        result.data.shares
+      );
+      res.status(201).json(trade);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create trade" });
+    }
+  });
+
+  app.get("/api/insight", async (req, res) => {
+    try {
+      const stockId = req.query.stockId as string;
+      if (!stockId) {
+        return res.status(400).json({ error: "Stock ID required" });
+      }
+      const insight = await storage.getInsight(stockId);
+      res.json(insight);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get insight" });
+    }
+  });
 
   return httpServer;
 }

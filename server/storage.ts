@@ -1,37 +1,315 @@
-import { type User, type InsertUser } from "@shared/schema";
 import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import type { 
+  Stock, 
+  MissionPack, 
+  WatchlistItem, 
+  SimulatedTrade,
+  AiInsight,
+  MarketStatus,
+  MarketPhase
+} from "@shared/schema";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getMarketStatus(): Promise<MarketStatus>;
+  getMissionPacks(): Promise<MissionPack[]>;
+  getStocks(packId: string | null): Promise<Stock[]>;
+  getStock(id: string): Promise<Stock | undefined>;
+  
+  getWatchlist(): Promise<WatchlistItem[]>;
+  addToWatchlist(stockId: string): Promise<WatchlistItem>;
+  removeFromWatchlist(id: string): Promise<void>;
+  
+  getTrades(): Promise<SimulatedTrade[]>;
+  createTrade(stockId: string, type: "buy" | "sell", shares: number): Promise<SimulatedTrade>;
+  
+  getInsight(stockId: string): Promise<AiInsight>;
 }
 
+function getMarketPhase(): MarketPhase {
+  const now = new Date();
+  const etOptions: Intl.DateTimeFormatOptions = { 
+    timeZone: 'America/New_York',
+    hour: 'numeric',
+    minute: 'numeric',
+    hour12: false
+  };
+  const etTimeStr = now.toLocaleString('en-US', etOptions);
+  const [hours, minutes] = etTimeStr.split(':').map(Number);
+  const totalMinutes = hours * 60 + minutes;
+
+  const preMarketStart = 4 * 60;
+  const marketOpen = 9 * 60 + 30;
+  const midDay = 10 * 60 + 30;
+  const marketClose = 16 * 60;
+
+  if (totalMinutes >= preMarketStart && totalMinutes < marketOpen) {
+    return "fueling";
+  } else if (totalMinutes >= marketOpen && totalMinutes < midDay) {
+    return "liftoff";
+  } else if (totalMinutes >= midDay && totalMinutes < marketClose) {
+    return "orbit";
+  } else {
+    return "closed";
+  }
+}
+
+function getPhaseDetails(phase: MarketPhase): Omit<MarketStatus, "phase"> {
+  switch (phase) {
+    case "fueling":
+      return {
+        statusText: "Scanning for Gaps",
+        description: "Pre-market analysis in progress. Build your watchlist before the bell.",
+        timeRemaining: getTimeUntil(9, 30),
+        actionsEnabled: { watchlist: true, trade: false }
+      };
+    case "liftoff":
+      return {
+        statusText: "Volatility Live",
+        description: "Market is open! Catch the momentum with breakout plays.",
+        timeRemaining: getTimeUntil(10, 30),
+        actionsEnabled: { watchlist: true, trade: true }
+      };
+    case "orbit":
+      return {
+        statusText: "Stabilization",
+        description: "Mid-day trading. Look for trend followers and VWAP holds.",
+        timeRemaining: getTimeUntil(16, 0),
+        actionsEnabled: { watchlist: true, trade: true }
+      };
+    case "closed":
+      return {
+        statusText: "Market Closed",
+        description: "Review your mission report. Markets reopen at 9:30 AM ET.",
+        timeRemaining: getTimeUntil(9, 30, true),
+        actionsEnabled: { watchlist: false, trade: false }
+      };
+  }
+}
+
+function getTimeUntil(targetHour: number, targetMinute: number, nextDay = false): string {
+  const now = new Date();
+  const target = new Date(now);
+  target.setHours(targetHour, targetMinute, 0, 0);
+  
+  if (nextDay || target <= now) {
+    target.setDate(target.getDate() + 1);
+  }
+  
+  const diff = target.getTime() - now.getTime();
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+  
+  return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+}
+
+const MOCK_STOCKS: Stock[] = [
+  { id: "1", symbol: "TIRX", name: "Tiran Therapeutics", price: 4.87, change: 12.45, changePercent: 342.5, volume: 45000000, relativeVolume: 8.5, marketCap: 125000000, shortFloat: 35, news: "Merger announcement" },
+  { id: "2", symbol: "FEED", name: "AgriTech Foods Inc", price: 2.34, change: 1.89, changePercent: 423.8, volume: 78000000, relativeVolume: 12.3, marketCap: 89000000, shortFloat: 28, news: "FDA approval" },
+  { id: "3", symbol: "NVDA", name: "NVIDIA Corporation", price: 875.32, change: 45.67, changePercent: 5.5, volume: 52000000, relativeVolume: 2.8, marketCap: 2150000000000, beta: 1.7 },
+  { id: "4", symbol: "TSLA", name: "Tesla Inc", price: 245.89, change: 12.34, changePercent: 5.3, volume: 89000000, relativeVolume: 3.1, marketCap: 780000000000, beta: 2.0 },
+  { id: "5", symbol: "AAPL", name: "Apple Inc", price: 189.45, change: 2.34, changePercent: 1.25, volume: 67000000, relativeVolume: 1.5, marketCap: 2950000000000, beta: 1.2 },
+  { id: "6", symbol: "SPCE", name: "Virgin Galactic Holdings", price: 1.87, change: 0.45, changePercent: 31.7, volume: 35000000, relativeVolume: 5.2, marketCap: 450000000, shortFloat: 42 },
+  { id: "7", symbol: "GME", name: "GameStop Corp", price: 23.45, change: 4.56, changePercent: 24.1, volume: 28000000, relativeVolume: 6.8, marketCap: 7200000000, shortFloat: 25 },
+  { id: "8", symbol: "AMC", name: "AMC Entertainment", price: 5.67, change: 0.89, changePercent: 18.6, volume: 42000000, relativeVolume: 4.5, marketCap: 2800000000, shortFloat: 22 },
+  { id: "9", symbol: "PG", name: "Procter & Gamble", price: 162.34, change: 1.23, changePercent: 0.76, volume: 8000000, relativeVolume: 0.9, marketCap: 385000000000, beta: 0.4 },
+  { id: "10", symbol: "JNJ", name: "Johnson & Johnson", price: 156.78, change: 0.89, changePercent: 0.57, volume: 6500000, relativeVolume: 0.8, marketCap: 378000000000, beta: 0.5 },
+];
+
+const MISSION_PACKS: MissionPack[] = [
+  {
+    id: "lotto",
+    name: "Lotto Tickets",
+    subtitle: "Under $5",
+    description: "High-risk plays for traders with small accounts looking for massive percentage gains.",
+    algorithm: "Price < $5, Vol > 1M, Change > 10%",
+    icon: "ticket",
+    color: "amber"
+  },
+  {
+    id: "bluechip",
+    name: "Blue Chip Movers",
+    subtitle: "Big Tech",
+    description: "Safer trades on NVDA, TSLA, or AAPL when they are moving fast.",
+    algorithm: "Mkt Cap > 200B, Rel Vol > 2.0",
+    icon: "building",
+    color: "blue"
+  },
+  {
+    id: "squeeze",
+    name: "Short Squeeze",
+    subtitle: "High Float Rotation",
+    description: "Potential squeeze candidates with high short interest and increasing price.",
+    algorithm: "Short Float > 20%, Price increasing",
+    icon: "trending",
+    color: "rose"
+  },
+  {
+    id: "safe",
+    name: "Safe Zone",
+    subtitle: "Slow & Steady",
+    description: "Low volatility stocks with steady uptrends for risk-averse beginners.",
+    algorithm: "Low Beta, Steady uptrend",
+    icon: "shield",
+    color: "emerald"
+  }
+];
+
+const AI_INSIGHTS: Record<string, AiInsight> = {
+  "1": {
+    stockSymbol: "TIRX",
+    stockName: "Tiran Therapeutics",
+    message: "It is up 342% on news of a merger announcement with a major pharmaceutical company. Low float causing explosive moves.",
+    sentiment: "bullish",
+    warning: "Volume is fading, this may be nearing its peak. Consider taking profits."
+  },
+  "2": {
+    stockSymbol: "FEED",
+    stockName: "AgriTech Foods Inc",
+    message: "FDA fast-track approval announced this morning. This is a classic gap-and-go setup with massive relative volume.",
+    sentiment: "bullish",
+    warning: "Extended from VWAP. Wait for a pullback entry or manage risk tightly."
+  },
+  "3": {
+    stockSymbol: "NVDA",
+    stockName: "NVIDIA Corporation",
+    message: "Breaking out on AI chip demand news. Institutional buying pressure is strong with relative volume at 2.8x.",
+    sentiment: "bullish"
+  },
+  "4": {
+    stockSymbol: "TSLA",
+    stockName: "Tesla Inc",
+    message: "Strong momentum following production numbers beat. Watch the $250 resistance level for potential breakout.",
+    sentiment: "bullish"
+  },
+  "7": {
+    stockSymbol: "GME",
+    stockName: "GameStop Corp",
+    message: "High short interest with renewed retail interest. Classic squeeze setup forming with increasing volume.",
+    sentiment: "bullish",
+    warning: "Extremely volatile. Position size accordingly."
+  }
+};
+
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private watchlist: Map<string, WatchlistItem> = new Map();
+  private trades: Map<string, SimulatedTrade> = new Map();
 
-  constructor() {
-    this.users = new Map();
+  async getMarketStatus(): Promise<MarketStatus> {
+    const phase = getMarketPhase();
+    return {
+      phase,
+      ...getPhaseDetails(phase)
+    };
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getMissionPacks(): Promise<MissionPack[]> {
+    return MISSION_PACKS;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
+  async getStocks(packId: string | null): Promise<Stock[]> {
+    if (!packId) return MOCK_STOCKS.slice(0, 5);
+
+    switch (packId) {
+      case "lotto":
+        return MOCK_STOCKS.filter(s => s.price < 5 && s.changePercent > 10)
+          .sort((a, b) => b.changePercent - a.changePercent);
+      case "bluechip":
+        return MOCK_STOCKS.filter(s => s.marketCap > 200000000000 && s.relativeVolume > 1.5)
+          .sort((a, b) => b.relativeVolume - a.relativeVolume);
+      case "squeeze":
+        return MOCK_STOCKS.filter(s => (s.shortFloat || 0) > 20)
+          .sort((a, b) => (b.shortFloat || 0) - (a.shortFloat || 0));
+      case "safe":
+        return MOCK_STOCKS.filter(s => (s.beta || 1) < 0.8)
+          .sort((a, b) => (a.beta || 1) - (b.beta || 1));
+      default:
+        return MOCK_STOCKS.slice(0, 5);
+    }
+  }
+
+  async getStock(id: string): Promise<Stock | undefined> {
+    return MOCK_STOCKS.find(s => s.id === id);
+  }
+
+  async getWatchlist(): Promise<WatchlistItem[]> {
+    return Array.from(this.watchlist.values());
+  }
+
+  async addToWatchlist(stockId: string): Promise<WatchlistItem> {
+    const stock = MOCK_STOCKS.find(s => s.id === stockId);
+    if (!stock) throw new Error("Stock not found");
+
+    const existing = Array.from(this.watchlist.values()).find(w => w.stockId === stockId);
+    if (existing) return existing;
+
+    const item: WatchlistItem = {
+      id: randomUUID(),
+      stockId,
+      stock,
+      addedAt: new Date()
+    };
+    this.watchlist.set(item.id, item);
+    return item;
+  }
+
+  async removeFromWatchlist(id: string): Promise<void> {
+    this.watchlist.delete(id);
+  }
+
+  async getTrades(): Promise<SimulatedTrade[]> {
+    return Array.from(this.trades.values()).sort(
+      (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
     );
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async createTrade(stockId: string, type: "buy" | "sell", shares: number): Promise<SimulatedTrade> {
+    const stock = MOCK_STOCKS.find(s => s.id === stockId);
+    if (!stock) throw new Error("Stock not found");
+
+    const priceChange = (Math.random() - 0.5) * 2;
+    const currentPrice = stock.price * (1 + priceChange / 100);
+    const pnl = type === "buy" 
+      ? (currentPrice - stock.price) * shares
+      : (stock.price - currentPrice) * shares;
+
+    const trade: SimulatedTrade = {
+      id: randomUUID(),
+      stockId,
+      stock,
+      type,
+      shares,
+      entryPrice: stock.price,
+      currentPrice,
+      pnl,
+      pnlPercent: (pnl / (stock.price * shares)) * 100,
+      timestamp: new Date()
+    };
+
+    this.trades.set(trade.id, trade);
+    return trade;
+  }
+
+  async getInsight(stockId: string): Promise<AiInsight> {
+    const insight = AI_INSIGHTS[stockId];
+    if (insight) return insight;
+
+    const stock = MOCK_STOCKS.find(s => s.id === stockId);
+    if (!stock) {
+      return {
+        stockSymbol: "N/A",
+        stockName: "Unknown",
+        message: "No data available for this stock.",
+        sentiment: "neutral"
+      };
+    }
+
+    return {
+      stockSymbol: stock.symbol,
+      stockName: stock.name,
+      message: `Currently trading at $${stock.price.toFixed(2)} with ${stock.changePercent > 0 ? 'positive' : 'negative'} momentum. Relative volume at ${stock.relativeVolume.toFixed(1)}x indicates ${stock.relativeVolume > 2 ? 'unusual' : 'normal'} activity.`,
+      sentiment: stock.changePercent > 5 ? "bullish" : stock.changePercent < -5 ? "bearish" : "neutral"
+    };
   }
 }
 

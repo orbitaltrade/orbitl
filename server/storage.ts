@@ -262,14 +262,24 @@ export class MemStorage implements IStorage {
         return blueChips.sort((a: Stock, b: Stock) => b.relativeVolume - a.relativeVolume).slice(0, 10);
       }
       case "squeeze": {
-        // Squeeze: High short interest - use mock data as Finnhub doesn't provide short data
-        const squeezeStocks = MOCK_STOCKS.filter((s: Stock) => (s.shortFloat || 0) > 20);
-        return squeezeStocks.sort((a: Stock, b: Stock) => (b.shortFloat || 0) - (a.shortFloat || 0)).slice(0, 10);
+        // Squeeze: High volume + significant price movement (potential squeeze candidates)
+        // Stocks with high relative volume and positive movement
+        const squeezeStocks = stocks.filter((s: Stock) => 
+          s.relativeVolume > 2 && s.changePercent > 3
+        );
+        return squeezeStocks.sort((a: Stock, b: Stock) => 
+          (b.relativeVolume * b.changePercent) - (a.relativeVolume * a.changePercent)
+        ).slice(0, 10);
       }
       case "safe": {
-        // Safe: Low volatility - use mock data as Finnhub doesn't provide beta on free tier
-        const safeStocks = MOCK_STOCKS.filter((s: Stock) => (s.beta || 1) < 0.8);
-        return safeStocks.sort((a: Stock, b: Stock) => (a.beta || 1) - (b.beta || 1)).slice(0, 10);
+        // Safe: Large cap, low volatility stocks with small daily moves
+        // Big companies with stable prices (less than 2% daily movement)
+        const safeStocks = stocks.filter((s: Stock) => 
+          s.marketCap > 100000000000 && Math.abs(s.changePercent) < 2
+        );
+        return safeStocks.sort((a: Stock, b: Stock) => 
+          Math.abs(a.changePercent) - Math.abs(b.changePercent)
+        ).slice(0, 10);
       }
       default:
         return stocks.slice(0, 10);

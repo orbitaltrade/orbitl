@@ -62,7 +62,7 @@ export function FlightCommander({ insight, isLoading }: FlightCommanderProps) {
                 <p className="font-mono text-sm leading-relaxed text-foreground">
                   <span className="text-primary">Captain's Update:</span>{" "}
                   The primary target is{" "}
-                  <span className="font-semibold text-amber-400">${insight.stockSymbol}</span>.{" "}
+                  <span className="font-semibold text-amber-400">{insight.stockSymbol}</span>.{" "}
                   {insight.message}
                 </p>
               </div>

@@ -84,7 +84,7 @@ export function MissionReport({ trades, isVisible }: MissionReportProps) {
                       {trade.type.toUpperCase()}
                     </Badge>
                     <div>
-                      <span className="font-semibold text-foreground">${trade.stock.symbol}</span>
+                      <span className="font-semibold text-foreground">{trade.stock.symbol}</span>
                       <span className="text-xs text-muted-foreground ml-2">
                         {trade.shares} shares @ ${trade.entryPrice.toFixed(2)}
                       </span>

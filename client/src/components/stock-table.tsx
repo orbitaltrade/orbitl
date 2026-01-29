@@ -190,7 +190,7 @@ export function StockTable({
                         variant="ghost"
                         onClick={(e) => {
                           e.stopPropagation();
-                          window.open(`https://www.tradingview.com/chart/?symbol=${stock.symbol}`, '_blank');
+                          window.open(`https://finviz.com/quote.ashx?t=${stock.symbol}`, '_blank');
                         }}
                         title="Open Chart"
                         data-testid={`chart-btn-${stock.symbol}`}

@@ -247,9 +247,8 @@ export class MemStorage implements IStorage {
 
     switch (packId) {
       case "lotto": {
-        // Lotto: Stocks under $5, prioritize those with big moves
-        // First try live stocks under $5
-        let lottoStocks = stocks.filter((s: Stock) => s.price < 5);
+        // Lotto: Strictly stocks under $5 AND up 10%+ today
+        const lottoStocks = stocks.filter((s: Stock) => s.price < 5 && s.changePercent >= 10);
         // Sort by highest % change
         return lottoStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 10);
       }

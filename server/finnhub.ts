@@ -26,11 +26,14 @@ interface FinnhubProfile {
   finnhubIndustry: string;
 }
 
+// Mix of big movers, small caps, and volatile stocks for different mission packs
 const TOP_STOCKS = [
-  "NVDA", "TSLA", "AAPL", "AMD", "META", "GOOGL", "MSFT", "AMZN", 
-  "NFLX", "SPY", "QQQ", "PLTR", "COIN", "MARA", "RIOT", "SOFI",
-  "NIO", "LCID", "RIVN", "F", "GM", "BA", "DIS", "PYPL", "SQ",
-  "UBER", "ABNB", "SNAP", "PINS", "RBLX"
+  // Big Tech / Blue Chip (for Blue Chip Movers pack)
+  "NVDA", "TSLA", "AAPL", "AMD", "META", "GOOGL", "MSFT", "AMZN",
+  // Volatile small caps / meme stocks (potential for Lotto/Squeeze packs)  
+  "MARA", "RIOT", "SOFI", "NIO", "LCID", "RIVN", "PLUG", "FCEL",
+  // ETFs and defensive (for Safe Zone)
+  "SPY", "QQQ"
 ];
 
 class FinnhubService {

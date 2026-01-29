@@ -119,11 +119,12 @@ export default function Dashboard() {
     queryKey: ["/api/portfolio"],
   });
 
-  // Use allStocks for Flight Commander so it always has data
-  const topStockId = allStocks.length > 0 ? allStocks[0].id : null;
+  // Flight Commander uses selected pack's top stock, or allStocks if no pack selected
+  const topStockForInsight = stocks.length > 0 ? stocks[0] : (allStocks.length > 0 ? allStocks[0] : null);
+  const topStockId = topStockForInsight?.id || null;
   
   const { data: insight, isLoading: isInsightLoading } = useQuery<AiInsight | null>({
-    queryKey: ["/api/insight", topStockId],
+    queryKey: ["/api/insight", topStockId, selectedPack],
     queryFn: async () => {
       if (!topStockId) return null;
       const res = await fetch(`/api/insight?stockId=${topStockId}`, { credentials: "include" });

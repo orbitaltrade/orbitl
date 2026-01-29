@@ -246,22 +246,35 @@ export class MemStorage implements IStorage {
     if (!packId) return stocks.slice(0, 10);
 
     switch (packId) {
-      case "lotto":
-        return stocks.filter((s: Stock) => s.price < 5 && s.changePercent > 10)
-          .sort((a: Stock, b: Stock) => b.changePercent - a.changePercent)
-          .slice(0, 10);
-      case "bluechip":
-        return stocks.filter((s: Stock) => s.marketCap > 200000000000 && s.relativeVolume > 1.5)
-          .sort((a: Stock, b: Stock) => b.relativeVolume - a.relativeVolume)
-          .slice(0, 10);
-      case "squeeze":
-        return stocks.filter((s: Stock) => (s.shortFloat || 0) > 20)
-          .sort((a: Stock, b: Stock) => (b.shortFloat || 0) - (a.shortFloat || 0))
-          .slice(0, 10);
-      case "safe":
-        return stocks.filter((s: Stock) => (s.beta || 1) < 0.8)
-          .sort((a: Stock, b: Stock) => (a.beta || 1) - (b.beta || 1))
-          .slice(0, 10);
+      case "lotto": {
+        // Lotto: Low price stocks with big moves - fallback to best movers under $50
+        let lottoStocks = stocks.filter((s: Stock) => s.price < 5 && s.changePercent > 10);
+        if (lottoStocks.length === 0) {
+          // Fallback: stocks under $50 with highest % gains
+          lottoStocks = stocks.filter((s: Stock) => s.price < 50)
+            .sort((a: Stock, b: Stock) => b.changePercent - a.changePercent);
+        }
+        return lottoStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 10);
+      }
+      case "bluechip": {
+        // Blue Chip: Large cap stocks with volume
+        let blueChips = stocks.filter((s: Stock) => s.marketCap > 200000000000 && s.relativeVolume > 1.5);
+        if (blueChips.length === 0) {
+          // Fallback: largest market cap stocks
+          blueChips = stocks.filter((s: Stock) => s.marketCap > 100000000000);
+        }
+        return blueChips.sort((a: Stock, b: Stock) => b.relativeVolume - a.relativeVolume).slice(0, 10);
+      }
+      case "squeeze": {
+        // Squeeze: High short interest - use mock data as Finnhub doesn't provide short data
+        const squeezeStocks = MOCK_STOCKS.filter((s: Stock) => (s.shortFloat || 0) > 20);
+        return squeezeStocks.sort((a: Stock, b: Stock) => (b.shortFloat || 0) - (a.shortFloat || 0)).slice(0, 10);
+      }
+      case "safe": {
+        // Safe: Low volatility - use mock data as Finnhub doesn't provide beta on free tier
+        const safeStocks = MOCK_STOCKS.filter((s: Stock) => (s.beta || 1) < 0.8);
+        return safeStocks.sort((a: Stock, b: Stock) => (a.beta || 1) - (b.beta || 1)).slice(0, 10);
+      }
       default:
         return stocks.slice(0, 10);
     }

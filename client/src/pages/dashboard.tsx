@@ -71,6 +71,16 @@ export default function Dashboard() {
     queryKey: ["/api/trades"],
   });
 
+  interface Portfolio {
+    id: string;
+    balance: number;
+    initialBalance: number;
+  }
+
+  const { data: portfolio } = useQuery<Portfolio>({
+    queryKey: ["/api/portfolio"],
+  });
+
   const topStockId = stocks.length > 0 ? stocks[0].id : null;
   
   const { data: insight, isLoading: isInsightLoading } = useQuery<AiInsight | null>({
@@ -116,10 +126,25 @@ export default function Dashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
       setTradeStock(null);
       toast({
         title: "Trade Simulated",
         description: "Your simulated trade has been recorded.",
+      });
+    },
+  });
+
+  const resetPortfolioMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/portfolio/reset", {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
+      toast({
+        title: "Portfolio Reset",
+        description: "Your portfolio has been reset to $10,000.",
       });
     },
   });
@@ -146,6 +171,10 @@ export default function Dashboard() {
     },
     [createTradeMutation]
   );
+
+  const handleResetPortfolio = useCallback(() => {
+    resetPortfolioMutation.mutate();
+  }, [resetPortfolioMutation]);
 
   const defaultStatus: MarketStatus = {
     phase: "fueling",
@@ -194,7 +223,10 @@ export default function Dashboard() {
 
             <MissionReport
               trades={trades}
-              isVisible={status.phase === "closed" || trades.length > 0}
+              portfolio={portfolio || null}
+              isVisible={true}
+              onResetPortfolio={handleResetPortfolio}
+              isResetting={resetPortfolioMutation.isPending}
             />
           </div>
         </div>

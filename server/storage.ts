@@ -349,7 +349,13 @@ export class MemStorage implements IStorage {
       timestamp
     });
 
-    const newBalance = portfolio.balance + pnl;
+    let newBalance: number;
+    if (type === "buy") {
+      newBalance = portfolio.balance - tradeCost + pnl;
+    } else {
+      newBalance = portfolio.balance + (currentPrice * shares);
+    }
+    
     await db.update(portfolioTable).set({ 
       balance: newBalance,
       updatedAt: new Date()

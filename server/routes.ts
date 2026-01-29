@@ -129,7 +129,13 @@ export async function registerRoutes(
 
   app.post("/api/portfolio/reset", async (req, res) => {
     try {
-      const initialBalance = req.body.initialBalance;
+      let initialBalance = req.body.initialBalance;
+      if (initialBalance !== undefined) {
+        initialBalance = Number(initialBalance);
+        if (isNaN(initialBalance) || initialBalance <= 0) {
+          return res.status(400).json({ error: "Initial balance must be a positive number" });
+        }
+      }
       const portfolio = await storage.resetPortfolio(initialBalance);
       res.json(portfolio);
     } catch (error) {

@@ -1,15 +1,25 @@
-import { FileText, TrendingUp, TrendingDown, Trophy, Target } from "lucide-react";
+import { FileText, TrendingUp, TrendingDown, Trophy, Target, Wallet, RotateCcw } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { SimulatedTrade } from "@shared/schema";
+
+interface Portfolio {
+  id: string;
+  balance: number;
+  initialBalance: number;
+}
 
 interface MissionReportProps {
   trades: SimulatedTrade[];
+  portfolio: Portfolio | null;
   isVisible: boolean;
+  onResetPortfolio?: () => void;
+  isResetting?: boolean;
 }
 
-export function MissionReport({ trades, isVisible }: MissionReportProps) {
-  if (!isVisible || trades.length === 0) return null;
+export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, isResetting }: MissionReportProps) {
+  if (!isVisible) return null;
 
   const totalPnl = trades.reduce((sum, t) => sum + t.pnl, 0);
   const winningTrades = trades.filter(t => t.pnl > 0).length;
@@ -26,13 +36,49 @@ export function MissionReport({ trades, isVisible }: MissionReportProps) {
               Mission Report
             </span>
           </div>
-          <Badge variant="outline" className="border-primary/30 text-primary">
-            {trades.length} Trades
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="border-primary/30 text-primary">
+              {trades.length} Trades
+            </Badge>
+            {onResetPortfolio && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onResetPortfolio}
+                disabled={isResetting}
+                className="text-muted-foreground hover:text-foreground"
+                data-testid="reset-portfolio-btn"
+              >
+                <RotateCcw className={`h-4 w-4 ${isResetting ? 'animate-spin' : ''}`} />
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
       <div className="p-4 space-y-4">
+        {portfolio && (
+          <div className="rounded-lg bg-primary/10 border border-primary/30 p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Wallet className="h-6 w-6 text-primary" />
+                <div>
+                  <p className="text-xs text-muted-foreground">Portfolio Balance</p>
+                  <p className="font-mono text-2xl font-bold text-foreground" data-testid="portfolio-balance">
+                    ${portfolio.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-muted-foreground">Starting Balance</p>
+                <p className="font-mono text-sm text-muted-foreground">
+                  ${portfolio.initialBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-3 gap-4">
           <div className="rounded-lg bg-black/20 border border-border/30 p-4 text-center">
             <Trophy className={`h-6 w-6 mx-auto mb-2 ${totalPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`} />

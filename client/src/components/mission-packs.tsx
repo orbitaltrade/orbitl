@@ -15,30 +15,26 @@ const iconMap: Record<string, typeof Ticket> = {
   shield: Shield,
 };
 
-const colorMap: Record<string, { bg: string; border: string; text: string; glow: string }> = {
+const colorMap: Record<string, { bg: string; border: string; text: string }> = {
   amber: {
-    bg: "bg-gradient-to-br from-amber-500/10 to-amber-600/5",
-    border: "border-amber-500/30 hover:border-amber-400/50",
+    bg: "bg-amber-950/30",
+    border: "border-amber-800/40",
     text: "text-amber-400",
-    glow: "group-hover:shadow-amber-500/20"
   },
   blue: {
-    bg: "bg-gradient-to-br from-blue-500/10 to-blue-600/5",
-    border: "border-blue-500/30 hover:border-blue-400/50",
+    bg: "bg-blue-950/30",
+    border: "border-blue-800/40",
     text: "text-blue-400",
-    glow: "group-hover:shadow-blue-500/20"
   },
   rose: {
-    bg: "bg-gradient-to-br from-rose-500/10 to-rose-600/5",
-    border: "border-rose-500/30 hover:border-rose-400/50",
+    bg: "bg-rose-950/30",
+    border: "border-rose-800/40",
     text: "text-rose-400",
-    glow: "group-hover:shadow-rose-500/20"
   },
   emerald: {
-    bg: "bg-gradient-to-br from-emerald-500/10 to-emerald-600/5",
-    border: "border-emerald-500/30 hover:border-emerald-400/50",
+    bg: "bg-emerald-950/30",
+    border: "border-emerald-800/40",
     text: "text-emerald-400",
-    glow: "group-hover:shadow-emerald-500/20"
   },
 };
 
@@ -67,7 +63,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
             >
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-lg border ${colors.border} bg-black/40`}>
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${colors.bg}`}>
                     <Icon className={`h-5 w-5 ${colors.text}`} />
                   </div>
                   {isSelected && (

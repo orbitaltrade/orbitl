@@ -88,6 +88,13 @@ export const insertTradeSchema = z.object({
 export type InsertWatchlist = z.infer<typeof insertWatchlistSchema>;
 export type InsertTrade = z.infer<typeof insertTradeSchema>;
 
+// Watchlist table for persistent storage
+export const watchlist = pgTable("watchlist", {
+  id: varchar("id").primaryKey(),
+  stockId: varchar("stock_id").notNull(),
+  addedAt: timestamp("added_at").defaultNow().notNull(),
+});
+
 // Keep existing user schema for compatibility
 export const users = pgTable("users", {
   id: varchar("id").primaryKey(),

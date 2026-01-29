@@ -1,4 +1,7 @@
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { watchlist as watchlistTable } from "@shared/schema";
+import { eq } from "drizzle-orm";
 import type { 
   Stock, 
   MissionPack, 
@@ -233,28 +236,52 @@ export class MemStorage implements IStorage {
   }
 
   async getWatchlist(): Promise<WatchlistItem[]> {
-    return Array.from(this.watchlist.values());
+    const rows = await db.select().from(watchlistTable);
+    const items: WatchlistItem[] = [];
+    for (const row of rows) {
+      const stock = MOCK_STOCKS.find(s => s.id === row.stockId);
+      if (stock) {
+        items.push({
+          id: row.id,
+          stockId: row.stockId,
+          stock,
+          addedAt: row.addedAt
+        });
+      }
+    }
+    return items;
   }
 
   async addToWatchlist(stockId: string): Promise<WatchlistItem> {
     const stock = MOCK_STOCKS.find(s => s.id === stockId);
     if (!stock) throw new Error("Stock not found");
 
-    const existing = Array.from(this.watchlist.values()).find(w => w.stockId === stockId);
-    if (existing) return existing;
+    const existing = await db.select().from(watchlistTable).where(eq(watchlistTable.stockId, stockId));
+    if (existing.length > 0) {
+      return {
+        id: existing[0].id,
+        stockId: existing[0].stockId,
+        stock,
+        addedAt: existing[0].addedAt
+      };
+    }
 
-    const item: WatchlistItem = {
-      id: randomUUID(),
-      stockId,
+    const id = randomUUID();
+    const [inserted] = await db.insert(watchlistTable).values({
+      id,
+      stockId
+    }).returning();
+
+    return {
+      id: inserted.id,
+      stockId: inserted.stockId,
       stock,
-      addedAt: new Date()
+      addedAt: inserted.addedAt
     };
-    this.watchlist.set(item.id, item);
-    return item;
   }
 
   async removeFromWatchlist(id: string): Promise<void> {
-    this.watchlist.delete(id);
+    await db.delete(watchlistTable).where(eq(watchlistTable.id, id));
   }
 
   async getTrades(): Promise<SimulatedTrade[]> {

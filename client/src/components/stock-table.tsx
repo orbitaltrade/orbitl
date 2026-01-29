@@ -1,4 +1,4 @@
-import { TrendingUp, TrendingDown, Plus, ArrowUpDown, Volume2, BarChart3 } from "lucide-react";
+import { TrendingUp, TrendingDown, Plus, ArrowUpDown, Volume2, BarChart3, LineChart, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -147,7 +147,7 @@ export function StockTable({
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col">
-                      <span className="font-semibold text-foreground" data-testid={`text-symbol-${stock.symbol}`}>${stock.symbol}</span>
+                      <span className="font-semibold text-foreground" data-testid={`text-symbol-${stock.symbol}`}>{stock.symbol}</span>
                       <span className="text-xs text-muted-foreground truncate max-w-[120px]" data-testid={`text-name-${stock.symbol}`}>
                         {stock.name}
                       </span>
@@ -185,23 +185,40 @@ export function StockTable({
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
-                      {canWatch && !isInWatchlist && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(`https://www.tradingview.com/chart/?symbol=${stock.symbol}`, '_blank');
+                        }}
+                        title="Open Chart"
+                        data-testid={`chart-btn-${stock.symbol}`}
+                      >
+                        <LineChart className="h-4 w-4" />
+                      </Button>
+                      {!isInWatchlist ? (
                         <Button
-                          size="sm"
-                          variant="outline"
+                          size="icon"
+                          variant="ghost"
                           onClick={(e) => {
                             e.stopPropagation();
                             onAddToWatchlist(stock.id);
                           }}
+                          title="Add to Watchlist"
                           data-testid={`watchlist-add-${stock.symbol}`}
                         >
                           <Plus className="h-4 w-4" />
                         </Button>
-                      )}
-                      {isInWatchlist && (
-                        <Badge variant="secondary" className="text-xs" data-testid={`badge-watching-${stock.symbol}`}>
-                          Watching
-                        </Badge>
+                      ) : (
+                        <Button
+                          size="icon"
+                          variant="secondary"
+                          title="In Watchlist"
+                          data-testid={`badge-watching-${stock.symbol}`}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
                       )}
                       {canTrade && (
                         <Button

@@ -8,6 +8,7 @@ import { StockTable } from "@/components/stock-table";
 import { WatchlistPanel } from "@/components/watchlist-panel";
 import { TradeModal } from "@/components/trade-modal";
 import { MissionReport } from "@/components/mission-report";
+import { BreakingNews } from "@/components/breaking-news";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { 
@@ -161,7 +162,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-background">
       <Header currentTime={currentTime} />
 
-      <main className="container mx-auto px-4 py-6 space-y-6 max-w-7xl">
+      <main className="container mx-auto px-4 py-6 pb-16 space-y-6 max-w-7xl">
         <ChronoTrigger status={status} />
 
         <MissionPacks
@@ -206,6 +207,8 @@ export default function Dashboard() {
         onSubmit={handleSubmitTrade}
         isPending={createTradeMutation.isPending}
       />
+
+      <BreakingNews />
     </div>
   );
 }

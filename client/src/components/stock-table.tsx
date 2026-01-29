@@ -17,6 +17,7 @@ interface StockTableProps {
   watchlist: string[];
   onAddToWatchlist: (stockId: string) => void;
   onSimulateTrade: (stock: Stock) => void;
+  onViewTechnicalPlay: (stock: Stock) => void;
   isLoading?: boolean;
 }
 
@@ -52,6 +53,7 @@ export function StockTable({
   watchlist,
   onAddToWatchlist,
   onSimulateTrade,
+  onViewTechnicalPlay,
   isLoading,
 }: StockTableProps) {
   const canTrade = marketPhase === "liftoff" || marketPhase === "orbit";
@@ -135,6 +137,7 @@ export function StockTable({
                   key={stock.id} 
                   className="border-border hover-elevate cursor-pointer"
                   data-testid={`row-stock-${stock.symbol}`}
+                  onClick={() => onViewTechnicalPlay(stock)}
                 >
                   <TableCell className="font-mono text-sm">
                     <Badge 

@@ -241,17 +241,20 @@ export class MemStorage implements IStorage {
 
   async getStocks(packId: string | null): Promise<Stock[]> {
     const liveStocks = await finnhubService.getStocks();
+    
+    // For lotto, ONLY use live data - never show mock data with fake percentages
+    if (packId === "lotto") {
+      // Lotto: Strictly stocks under $5 AND up 10%+ today - live data only
+      const lottoStocks = liveStocks.filter((s: Stock) => s.price < 5 && s.changePercent >= 10);
+      // Sort by highest % change
+      return lottoStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 10);
+    }
+    
     const stocks = liveStocks.length > 0 ? liveStocks : MOCK_STOCKS;
     
     if (!packId) return stocks.slice(0, 10);
 
     switch (packId) {
-      case "lotto": {
-        // Lotto: Strictly stocks under $5 AND up 10%+ today
-        const lottoStocks = stocks.filter((s: Stock) => s.price < 5 && s.changePercent >= 10);
-        // Sort by highest % change
-        return lottoStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 10);
-      }
       case "bluechip": {
         // Blue Chip: Large cap stocks with volume
         let blueChips = stocks.filter((s: Stock) => s.marketCap > 200000000000 && s.relativeVolume > 1.5);

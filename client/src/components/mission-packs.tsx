@@ -62,7 +62,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
             <Card
               key={pack.id}
               onClick={() => onSelectPack(pack.id)}
-              className={`group relative cursor-pointer overflow-hidden border transition-all duration-300 ${colors.border} ${colors.bg} ${isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : ''} hover-elevate`}
+              className={`group relative cursor-pointer overflow-hidden border-2 transition-all duration-300 ${isSelected ? 'border-primary' : colors.border} ${colors.bg} hover-elevate`}
               data-testid={`mission-pack-${pack.id}`}
             >
               <div className={`absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100 ${colors.glow}`} style={{ boxShadow: `0 0 40px currentColor` }} />

@@ -119,7 +119,8 @@ export default function Dashboard() {
     queryKey: ["/api/portfolio"],
   });
 
-  const topStockId = stocks.length > 0 ? stocks[0].id : null;
+  // Use allStocks for Flight Commander so it always has data
+  const topStockId = allStocks.length > 0 ? allStocks[0].id : null;
   
   const { data: insight, isLoading: isInsightLoading } = useQuery<AiInsight | null>({
     queryKey: ["/api/insight", topStockId],

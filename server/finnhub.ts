@@ -37,7 +37,8 @@ class FinnhubService {
   private apiKey: string | null = null;
   private cachedStocks: Stock[] = [];
   private lastFetch: number = 0;
-  private cacheTimeout = 60000; // 1 minute cache
+  private cacheTimeout = 300000; // 5 minute cache to reduce API calls
+  private isFetching: boolean = false; // Prevent concurrent fetches
 
   setApiKey(key: string) {
     this.apiKey = key;
@@ -55,12 +56,21 @@ class FinnhubService {
     }
 
     const now = Date.now();
+    // Return cache if recent
     if (this.cachedStocks.length > 0 && (now - this.lastFetch) < this.cacheTimeout) {
       return this.cachedStocks;
     }
 
+    // Prevent concurrent fetches that cause rate limiting
+    if (this.isFetching) {
+      console.log("[Finnhub] Fetch already in progress, returning cache");
+      return this.cachedStocks;
+    }
+
+    this.isFetching = true;
     try {
-      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 15));
+      // Fetch only 10 stocks to stay within rate limits (2 calls per stock = 20 calls)
+      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 10));
       
       if (stocks.length > 0) {
         this.cachedStocks = stocks;
@@ -68,10 +78,12 @@ class FinnhubService {
         console.log(`[Finnhub] Fetched ${stocks.length} stocks`);
       }
       
-      return stocks;
+      return stocks.length > 0 ? stocks : this.cachedStocks;
     } catch (error) {
       console.error("[Finnhub] Error fetching stocks:", error);
       return this.cachedStocks;
+    } finally {
+      this.isFetching = false;
     }
   }
 
@@ -104,8 +116,9 @@ class FinnhubService {
         }
         
         // Rate limiting: Finnhub free tier allows 60 calls/minute
+        // Wait 1.5 seconds between stocks to stay well within limits
         if (i < symbols.length - 1) {
-          await this.delay(100);
+          await this.delay(1500);
         }
       } catch (error) {
         console.error(`[Finnhub] Error fetching ${symbol}:`, error);

@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { watchlist as watchlistTable, trades as tradesTable, portfolio as portfolioTable, positions as positionsTable } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { watchlist as watchlistTable, trades as tradesTable, portfolio as portfolioTable, positions as positionsTable, priceAlerts as priceAlertsTable } from "@shared/schema";
+import { eq, desc, and } from "drizzle-orm";
 import type { 
   Stock, 
   MissionPack, 
@@ -10,7 +10,8 @@ import type {
   Position,
   AiInsight,
   MarketStatus,
-  MarketPhase
+  MarketPhase,
+  PriceAlert
 } from "@shared/schema";
 
 export interface Portfolio {
@@ -20,6 +21,10 @@ export interface Portfolio {
   bustAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface PriceAlertWithStock extends PriceAlert {
+  stock: Stock;
 }
 
 export interface IStorage {
@@ -42,6 +47,12 @@ export interface IStorage {
   resetPortfolio(initialBalance?: number): Promise<Portfolio>;
   
   getInsight(stockId: string): Promise<AiInsight>;
+  
+  // Price alerts
+  getPriceAlerts(userId?: string): Promise<PriceAlertWithStock[]>;
+  createPriceAlert(stockId: string, targetPrice: number, direction: "above" | "below", userId?: string): Promise<PriceAlert>;
+  deletePriceAlert(id: string): Promise<void>;
+  checkAndTriggerAlerts(): Promise<PriceAlert[]>;
 }
 
 function getMarketPhase(): MarketPhase {
@@ -584,6 +595,87 @@ export class MemStorage implements IStorage {
       message: `Currently trading at $${stock.price.toFixed(2)} with ${stock.changePercent > 0 ? 'positive' : 'negative'} momentum. Relative volume at ${stock.relativeVolume.toFixed(1)}x indicates ${stock.relativeVolume > 2 ? 'unusual' : 'normal'} activity.`,
       sentiment: stock.changePercent > 5 ? "bullish" : stock.changePercent < -5 ? "bearish" : "neutral"
     };
+  }
+
+  async getPriceAlerts(userId?: string): Promise<PriceAlertWithStock[]> {
+    let query = db.select().from(priceAlertsTable).orderBy(desc(priceAlertsTable.createdAt));
+    
+    let alerts;
+    if (userId) {
+      alerts = await db.select().from(priceAlertsTable)
+        .where(eq(priceAlertsTable.userId, userId))
+        .orderBy(desc(priceAlertsTable.createdAt));
+    } else {
+      alerts = await db.select().from(priceAlertsTable)
+        .orderBy(desc(priceAlertsTable.createdAt));
+    }
+    
+    const alertsWithStock: PriceAlertWithStock[] = [];
+    for (const alert of alerts) {
+      const stock = MOCK_STOCKS.find((s: Stock) => s.id === alert.stockId);
+      if (stock) {
+        alertsWithStock.push({
+          ...alert,
+          stock
+        });
+      }
+    }
+    return alertsWithStock;
+  }
+
+  async createPriceAlert(stockId: string, targetPrice: number, direction: "above" | "below", userId?: string): Promise<PriceAlert> {
+    const stock = MOCK_STOCKS.find((s: Stock) => s.id === stockId);
+    if (!stock) {
+      throw new Error("Stock not found");
+    }
+
+    const id = randomUUID();
+    const [alert] = await db.insert(priceAlertsTable).values({
+      id,
+      userId: userId || null,
+      stockId,
+      stockSymbol: stock.symbol,
+      stockName: stock.name,
+      targetPrice,
+      direction,
+      triggered: false
+    }).returning();
+
+    return alert;
+  }
+
+  async deletePriceAlert(id: string, userId?: string): Promise<void> {
+    if (userId) {
+      await db.delete(priceAlertsTable).where(
+        and(eq(priceAlertsTable.id, id), eq(priceAlertsTable.userId, userId))
+      );
+    } else {
+      await db.delete(priceAlertsTable).where(eq(priceAlertsTable.id, id));
+    }
+  }
+
+  async checkAndTriggerAlerts(): Promise<PriceAlert[]> {
+    const alerts = await db.select().from(priceAlertsTable).where(eq(priceAlertsTable.triggered, false));
+    const triggeredAlerts: PriceAlert[] = [];
+
+    for (const alert of alerts) {
+      const stock = MOCK_STOCKS.find((s: Stock) => s.id === alert.stockId);
+      if (!stock) continue;
+
+      const shouldTrigger = 
+        (alert.direction === "above" && stock.price >= alert.targetPrice) ||
+        (alert.direction === "below" && stock.price <= alert.targetPrice);
+
+      if (shouldTrigger) {
+        const [updatedAlert] = await db.update(priceAlertsTable)
+          .set({ triggered: true, triggeredAt: new Date() })
+          .where(eq(priceAlertsTable.id, alert.id))
+          .returning();
+        triggeredAlerts.push(updatedAlert);
+      }
+    }
+
+    return triggeredAlerts;
   }
 }
 

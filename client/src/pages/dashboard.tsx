@@ -10,7 +10,10 @@ import { PositionsPanel } from "@/components/positions-panel";
 import { TradeModal } from "@/components/trade-modal";
 import { MissionReport } from "@/components/mission-report";
 import { BreakingNews } from "@/components/breaking-news";
+import { SettingsModal } from "@/components/settings-modal";
+import { NotificationsPanel } from "@/components/notifications-panel";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { 
   MarketStatus, 
@@ -19,14 +22,22 @@ import type {
   WatchlistItem, 
   SimulatedTrade,
   Position,
-  AiInsight 
+  AiInsight,
+  PriceAlert
 } from "@shared/schema";
+
+interface PriceAlertWithStock extends PriceAlert {
+  stock: Stock;
+}
 
 export default function Dashboard() {
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
   const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
   const [tradeStock, setTradeStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 
   useEffect(() => {
     const updateTime = () => {
@@ -65,6 +76,15 @@ export default function Dashboard() {
     enabled: !!selectedPack,
   });
 
+  const { data: allStocks = [] } = useQuery<Stock[]>({
+    queryKey: ["/api/stocks"],
+    queryFn: async () => {
+      const res = await fetch("/api/stocks", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch stocks");
+      return res.json();
+    },
+  });
+
   const { data: watchlist = [] } = useQuery<WatchlistItem[]>({
     queryKey: ["/api/watchlist"],
   });
@@ -76,6 +96,13 @@ export default function Dashboard() {
   const { data: positions = [] } = useQuery<Position[]>({
     queryKey: ["/api/positions"],
   });
+
+  const { data: alerts = [] } = useQuery<PriceAlertWithStock[]>({
+    queryKey: ["/api/alerts"],
+    enabled: isAuthenticated,
+  });
+
+  const activeAlertCount = alerts.filter(a => !a.triggered).length;
 
   const [closingPositionId, setClosingPositionId] = useState<string | null>(null);
 
@@ -238,7 +265,12 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header currentTime={currentTime} />
+      <Header 
+        currentTime={currentTime} 
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenNotifications={() => setIsNotificationsOpen(true)}
+        alertCount={activeAlertCount}
+      />
 
       <main className="container mx-auto px-4 py-6 pb-16 space-y-6 max-w-7xl">
         <ChronoTrigger status={status} />
@@ -298,6 +330,17 @@ export default function Dashboard() {
       />
 
       <BreakingNews />
+
+      <SettingsModal 
+        isOpen={isSettingsOpen} 
+        onClose={() => setIsSettingsOpen(false)} 
+      />
+
+      <NotificationsPanel 
+        isOpen={isNotificationsOpen} 
+        onClose={() => setIsNotificationsOpen(false)}
+        stocks={allStocks}
+      />
     </div>
   );
 }

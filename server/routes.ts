@@ -1,7 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertWatchlistSchema, insertTradeSchema, insertPositionSchema } from "@shared/schema";
+import { insertWatchlistSchema, insertTradeSchema, insertPositionSchema, insertPriceAlertSchema } from "@shared/schema";
+import { isAuthenticated } from "./replit_integrations/auth";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -184,6 +185,59 @@ export async function registerRoutes(
         return res.status(404).json({ error: "Position not found" });
       }
       res.status(500).json({ error: "Failed to close position" });
+    }
+  });
+
+  // Price alerts routes (require authentication)
+  app.get("/api/alerts", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const userId = user.claims?.sub;
+      const alerts = await storage.getPriceAlerts(userId);
+      res.json(alerts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get price alerts" });
+    }
+  });
+
+  app.post("/api/alerts", isAuthenticated, async (req, res) => {
+    try {
+      const parsed = insertPriceAlertSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: parsed.error.message });
+      }
+
+      const user = req.user as any;
+      const userId = user.claims?.sub;
+      const { stockId, targetPrice, direction } = parsed.data;
+      const alert = await storage.createPriceAlert(stockId, targetPrice, direction, userId);
+      res.status(201).json(alert);
+    } catch (error: any) {
+      if (error.message === "Stock not found") {
+        return res.status(404).json({ error: "Stock not found" });
+      }
+      res.status(500).json({ error: "Failed to create price alert" });
+    }
+  });
+
+  app.delete("/api/alerts/:id", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const userId = user.claims?.sub;
+      const alertId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      await storage.deletePriceAlert(alertId, userId);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete price alert" });
+    }
+  });
+
+  app.post("/api/alerts/check", async (_req, res) => {
+    try {
+      const triggered = await storage.checkAndTriggerAlerts();
+      res.json({ triggered });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to check alerts" });
     }
   });
 

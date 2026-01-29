@@ -1,12 +1,18 @@
-import { Rocket, Settings, Bell } from "lucide-react";
+import { Rocket, Settings, Bell, User, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/hooks/use-auth";
 
 interface HeaderProps {
   currentTime: string;
+  onOpenSettings: () => void;
+  onOpenNotifications: () => void;
+  alertCount?: number;
 }
 
-export function Header({ currentTime }: HeaderProps) {
+export function Header({ currentTime, onOpenSettings, onOpenNotifications, alertCount = 0 }: HeaderProps) {
+  const { user, isAuthenticated, isLoading } = useAuth();
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex h-16 items-center justify-between px-6">
@@ -31,12 +37,58 @@ export function Header({ currentTime }: HeaderProps) {
           </Badge>
           
           <div className="flex items-center gap-1">
-            <Button size="icon" variant="ghost" data-testid="button-notifications">
+            <Button 
+              size="icon" 
+              variant="ghost" 
+              onClick={onOpenNotifications}
+              className="relative"
+              data-testid="button-notifications"
+            >
               <Bell className="h-5 w-5" />
+              {alertCount > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center">
+                  {alertCount > 9 ? '9+' : alertCount}
+                </span>
+              )}
             </Button>
-            <Button size="icon" variant="ghost" data-testid="button-settings">
+            <Button 
+              size="icon" 
+              variant="ghost" 
+              onClick={onOpenSettings}
+              data-testid="button-settings"
+            >
               <Settings className="h-5 w-5" />
             </Button>
+            
+            {!isLoading && (
+              isAuthenticated && user ? (
+                <div className="flex items-center gap-2 ml-2 pl-2 border-l border-border">
+                  {user.profileImageUrl ? (
+                    <img 
+                      src={user.profileImageUrl} 
+                      alt="Profile" 
+                      className="h-8 w-8 rounded-full"
+                      data-testid="img-user-profile"
+                    />
+                  ) : (
+                    <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
+                      <User className="h-4 w-4 text-primary" />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="ml-2"
+                  onClick={() => window.location.href = "/api/login"}
+                  data-testid="button-header-login"
+                >
+                  <LogIn className="h-4 w-4 mr-2" />
+                  Sign In
+                </Button>
+              )
+            )}
           </div>
         </div>
       </div>

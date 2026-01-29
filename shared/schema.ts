@@ -2,6 +2,9 @@ import { pgTable, text, varchar, real, integer, boolean, timestamp } from "drizz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Export auth models
+export * from "./models/auth";
+
 // Market phase types
 export type MarketPhase = "fueling" | "liftoff" | "orbit" | "closed";
 
@@ -150,17 +153,25 @@ export const positions = pgTable("positions", {
   openedAt: timestamp("opened_at").defaultNow().notNull(),
 });
 
-// Keep existing user schema for compatibility
-export const users = pgTable("users", {
+// Price alerts table
+export const priceAlerts = pgTable("price_alerts", {
   id: varchar("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  userId: varchar("user_id"),
+  stockId: varchar("stock_id").notNull(),
+  stockSymbol: varchar("stock_symbol").notNull(),
+  stockName: varchar("stock_name").notNull(),
+  targetPrice: real("target_price").notNull(),
+  direction: varchar("direction", { length: 5 }).notNull(), // "above" or "below"
+  triggered: boolean("triggered").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  triggeredAt: timestamp("triggered_at"),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertPriceAlertSchema = z.object({
+  stockId: z.string(),
+  targetPrice: z.number().positive(),
+  direction: z.enum(["above", "below"]),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type InsertPriceAlert = z.infer<typeof insertPriceAlertSchema>;
+export type PriceAlert = typeof priceAlerts.$inferSelect;

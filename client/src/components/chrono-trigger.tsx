@@ -1,5 +1,6 @@
-import { Rocket, Fuel, CircleDot, Moon, Clock, Timer } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Rocket, Fuel, CircleDot, Moon, Clock, Timer, Bell, BellOff } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
 import type { MarketStatus, MarketPhase } from "@shared/schema";
 
 interface ChronoTriggerProps {
@@ -85,6 +86,64 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
   const config = phaseConfig[status.phase];
   const Icon = config.icon;
   const [countdown, setCountdown] = useState<{ minutes: number; seconds: number } | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    return localStorage.getItem('marketAlertSound') === 'true';
+  });
+  const hasPlayedRef = useRef(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Initialize audio element
+  useEffect(() => {
+    audioRef.current = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleQwAN5jhz7qTTAAetNbLrIxWJy+h1NSwiWQtNKvLw8KSbx8svdnCpYlTKF2PxNTRpHk0JX+42N7FmXMaKZHJy66PZEFSdbTl2bSTbjY1lcjT0qFzLz2I1dnXm3lRH2CuzOnRm3sqMn691trOhWQvZqjX2sm1i1YjOJjH3MW+m2A2N4zP09GicVQvdajC7MaYgjEiebvM3dCygFQYKZfP2MSqfmsZUKHb1cKzllodN4fa1by+omkeGpHR2cWogl8xIYLR3tqyhGMjMaPL5cmth14lHYvL3M6tf1odJZXP28uqemMjJpbQ28mnelM0L3bJ5M6niGMKJJHT09qyfHUqHmu519fXrXdZMCOI5tXFs5RXHyqNx9zMq5BRHiuLx97Lr4VPOC9xzNfUp4xdEimS2NjFoolQKCycydW8oX5YODFzyuXNoIBmMCSQyuDUpIJSJjSmz93SnH9XLSmZ0tnMqH1PNS+Jy+XPhV4uMZPU1NChf1k0KIrM3tOke1A0LYjT39aofU41IonU4M2pfU4tIpbV2dKmfVQ3KIjW3cykglc0MIrP2dCmfFAwMYjP4dKig1czMYjP3NWme0syNojO2tGke04wLZrP2NCngFQ0MInV1tGlfVQwLIbU4s+jfU8zL4XY2M+if04yOofT0dOnglI0M4XY4M6idlMzNIbQ1NOoglkxNIXY19KqgFQyMYTV2tGof1YxLojZ1s6of1AxMYvW1dKpf1kvM4fY1M+pf1YvL4bV19OqflcwL4PR2dWpgFMyL4vV09CrgFQyLoTV3tCpfE4xOoXM29mtgFIyMpHV1NCsgFEvMZTV2M6sg1AwLofV3tWpfFMxL4XT3dGogVEvLoXV19KpgFIxL4PQ3NKqgFMyLYjS29WphFQuLoHX3M2qgFkyLYvO2dergFQxL4bW2M+qgVExLoTR4NKoflIyLYLX3dCpgFIxMIPR29OqgVExL4LV2tOqflQxMYHY1c+rgFIxMYHY1c6rglIxLn/V3c+qgFIvNIbS2NKpfVQyL4bV2c+lgFQ0L4HV3dGnfVQxLoHS3tGpflQxMILU3NGpfVMxL4XR2NKoflQyL4TQ3dOlflQyMIHU3NGpfFMyL4TR2dKpfVMxL4TT2M+nf1UxLoLY1s+qfFMxL4TT2NCqfVMyLoPV2NCpfVQxLoPU19CpfFcyLYTU2M+pfVQxLYTV2M+pfVIyLoLU2dCpfVMxL4LS3dCqfVIxL4TU2M+pf1UxL4LU1dGoflQyLYPU19GofVMxLoPV2M+pflMxL4PU19GpflMxLoLU2NCpf1MxLoPU19CpfVQxLoLT2dCpfVMxLoLT2NCpfVMxLYLT2NGpf1MxLoPU19CpfVMxLoPT2dCpfVIxLoLU19CpflMxLoLT2NCpf1MxLoLU19CpfVMxLoPU2M+pf1MxLoPT19CpflMxLoLU19GpflMxLoPU2dCpfVMxLoPT2NCpfVMxLoLT2NGpfVMxLoPU19CpfVQxLoLU2NCpfVMxLoLU19CpfVMxLoPT2NCpflMxLoPU19CpfVMxLoLT19CpfVQxLoLU2NCpfVMxLoLU19CpfVMxLoLU19CpflMxLoLU19CpfVMxLoPU19CpfVMxLoLU19CpfVMxLoLU19CpflMxLoLU19CpfVMxLoLU2NCpfVMxLoLU19CpfVMx');
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // Check for 9:20 AM ET notification
+  useEffect(() => {
+    if (!soundEnabled) {
+      hasPlayedRef.current = false;
+      return;
+    }
+
+    const checkNotificationTime = () => {
+      const now = new Date();
+      const etFormatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        hour: 'numeric',
+        minute: 'numeric',
+        hour12: false
+      });
+      const etParts = etFormatter.formatToParts(now);
+      const hour = parseInt(etParts.find(p => p.type === 'hour')?.value || '0');
+      const minute = parseInt(etParts.find(p => p.type === 'minute')?.value || '0');
+
+      // 9:20 AM ET - 10 minutes before market opens
+      if (hour === 9 && minute === 20 && !hasPlayedRef.current) {
+        hasPlayedRef.current = true;
+        if (audioRef.current) {
+          audioRef.current.play().catch(() => {});
+        }
+      }
+      // Reset at 9:21 so it can play again next day
+      if (hour === 9 && minute === 21) {
+        hasPlayedRef.current = false;
+      }
+    };
+
+    const interval = setInterval(checkNotificationTime, 1000);
+    return () => clearInterval(interval);
+  }, [soundEnabled]);
+
+  const toggleSound = () => {
+    const newValue = !soundEnabled;
+    setSoundEnabled(newValue);
+    localStorage.setItem('marketAlertSound', String(newValue));
+  };
 
   useEffect(() => {
     const updateCountdown = () => {
@@ -148,6 +207,20 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
           </div>
           
           <div className="flex items-center gap-3">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={toggleSound}
+              className="h-7 w-7"
+              title={soundEnabled ? "Disable 9:20 AM alert" : "Enable 9:20 AM alert"}
+              data-testid="button-sound-toggle"
+            >
+              {soundEnabled ? (
+                <Bell className="h-4 w-4 text-amber-400" />
+              ) : (
+                <BellOff className="h-4 w-4 text-muted-foreground" />
+              )}
+            </Button>
             <div className="flex items-center gap-1.5">
               <div className={`h-2 w-2 rounded-full ${status.actionsEnabled.watchlist ? 'bg-emerald-500' : 'bg-slate-600'}`} />
               <span className="text-xs text-muted-foreground">Watchlist</span>

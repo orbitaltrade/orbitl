@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Rocket, TrendingUp, TrendingDown, AlertCircle } from "lucide-react";
+import { Rocket, TrendingUp, TrendingDown, AlertCircle, ExternalLink } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -17,23 +17,25 @@ interface TradeModalProps {
   stock: Stock | null;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (stockId: string, type: "buy" | "sell", shares: number) => void;
+  onSubmit: (stockId: string, type: "long" | "short", shares: number) => void;
   isPending?: boolean;
+  balance?: number;
 }
 
-export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending }: TradeModalProps) {
+export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balance }: TradeModalProps) {
   const [shares, setShares] = useState("100");
-  const [tradeType, setTradeType] = useState<"buy" | "sell">("buy");
+  const [positionType, setPositionType] = useState<"long" | "short">("long");
 
   if (!stock) return null;
 
   const shareCount = parseInt(shares) || 0;
   const totalValue = shareCount * stock.price;
   const isPositive = stock.changePercent >= 0;
+  const hasInsufficientBalance = balance !== undefined && totalValue > balance;
 
   const handleSubmit = () => {
-    if (shareCount > 0) {
-      onSubmit(stock.id, tradeType, shareCount);
+    if (shareCount > 0 && !hasInsufficientBalance) {
+      onSubmit(stock.id, positionType, shareCount);
       setShares("100");
     }
   };
@@ -47,9 +49,9 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending }: Trad
               <Rocket className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <DialogTitle className="text-xl">Simulate Trade</DialogTitle>
+              <DialogTitle className="text-xl">Open Position</DialogTitle>
               <DialogDescription className="text-muted-foreground">
-                Practice trading with simulated funds
+                Hold this position until you decide to close it
               </DialogDescription>
             </div>
           </div>
@@ -58,7 +60,7 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending }: Trad
         <div className="space-y-6 py-4">
           <div className="flex items-center justify-between rounded-lg border border-border bg-black/20 p-4">
             <div>
-              <h4 className="text-lg font-bold text-foreground">${stock.symbol}</h4>
+              <h4 className="text-lg font-bold text-foreground">{stock.symbol}</h4>
               <p className="text-sm text-muted-foreground">{stock.name}</p>
             </div>
             <div className="text-right">
@@ -80,23 +82,30 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending }: Trad
 
           <div className="grid grid-cols-2 gap-3">
             <Button
-              variant={tradeType === "buy" ? "default" : "outline"}
-              onClick={() => setTradeType("buy")}
-              className={tradeType === "buy" ? "toggle-elevate toggle-elevated" : ""}
-              data-testid="trade-type-buy"
+              variant={positionType === "long" ? "default" : "outline"}
+              onClick={() => setPositionType("long")}
+              className={positionType === "long" ? "toggle-elevate toggle-elevated" : ""}
+              data-testid="position-type-long"
             >
               <TrendingUp className="h-4 w-4 mr-2" />
-              Buy
+              Long
             </Button>
             <Button
-              variant={tradeType === "sell" ? "default" : "outline"}
-              onClick={() => setTradeType("sell")}
-              className={tradeType === "sell" ? "toggle-elevate toggle-elevated" : ""}
-              data-testid="trade-type-sell"
+              variant={positionType === "short" ? "default" : "outline"}
+              onClick={() => setPositionType("short")}
+              className={positionType === "short" ? "toggle-elevate toggle-elevated" : ""}
+              data-testid="position-type-short"
             >
               <TrendingDown className="h-4 w-4 mr-2" />
-              Sell
+              Short
             </Button>
+          </div>
+
+          <div className="text-xs text-muted-foreground bg-black/20 rounded-md p-2">
+            {positionType === "long" 
+              ? "Long: Profit when the price goes up"
+              : "Short: Profit when the price goes down"
+            }
           </div>
 
           <div className="space-y-2">
@@ -114,21 +123,43 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending }: Trad
             />
           </div>
 
-          <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
+          <div className={`rounded-lg border p-4 ${hasInsufficientBalance ? 'border-rose-500/50 bg-rose-500/10' : 'border-primary/30 bg-primary/5'}`}>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Estimated Value</span>
-              <span className="text-lg font-mono font-bold text-primary">
+              <span className="text-sm text-muted-foreground">Position Cost</span>
+              <span className={`text-lg font-mono font-bold ${hasInsufficientBalance ? 'text-rose-400' : 'text-primary'}`}>
                 ${totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
+            {balance !== undefined && (
+              <div className="flex items-center justify-between mt-1">
+                <span className="text-xs text-muted-foreground">Available Balance</span>
+                <span className="text-xs font-mono text-muted-foreground">
+                  ${balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+              </div>
+            )}
+            {hasInsufficientBalance && (
+              <p className="text-xs text-rose-400 mt-2">Insufficient balance for this position</p>
+            )}
           </div>
 
           <div className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2">
             <AlertCircle className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
             <p className="text-xs text-muted-foreground">
-              This is a simulated trade for educational purposes only. No real money is involved.
+              This is a simulated position. Your balance is deducted when opening and returned with P&L when closing.
             </p>
           </div>
+
+          <a
+            href="https://www.tradingview.com/support/solutions/43000621926-chart-patterns/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 text-xs text-primary/70 hover:text-primary transition-colors"
+            data-testid="link-chart-patterns"
+          >
+            <ExternalLink className="h-3 w-3" />
+            Chart Pattern Cheat Sheet
+          </a>
         </div>
 
         <DialogFooter>
@@ -137,10 +168,10 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending }: Trad
           </Button>
           <Button 
             onClick={handleSubmit} 
-            disabled={shareCount <= 0 || isPending}
+            disabled={shareCount <= 0 || isPending || hasInsufficientBalance}
             data-testid="button-submit-trade"
           >
-            {isPending ? "Processing..." : `${tradeType === "buy" ? "Buy" : "Sell"} ${shareCount} Shares`}
+            {isPending ? "Opening..." : `Open ${positionType === "long" ? "Long" : "Short"} Position`}
           </Button>
         </DialogFooter>
       </DialogContent>

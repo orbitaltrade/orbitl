@@ -6,6 +6,7 @@ import { MissionPacks } from "@/components/mission-packs";
 import { FlightCommander } from "@/components/flight-commander";
 import { StockTable } from "@/components/stock-table";
 import { WatchlistPanel } from "@/components/watchlist-panel";
+import { PositionsPanel } from "@/components/positions-panel";
 import { TradeModal } from "@/components/trade-modal";
 import { MissionReport } from "@/components/mission-report";
 import { BreakingNews } from "@/components/breaking-news";
@@ -17,6 +18,7 @@ import type {
   MissionPack, 
   WatchlistItem, 
   SimulatedTrade,
+  Position,
   AiInsight 
 } from "@shared/schema";
 
@@ -71,6 +73,12 @@ export default function Dashboard() {
     queryKey: ["/api/trades"],
   });
 
+  const { data: positions = [] } = useQuery<Position[]>({
+    queryKey: ["/api/positions"],
+  });
+
+  const [closingPositionId, setClosingPositionId] = useState<string | null>(null);
+
   interface Portfolio {
     id: string;
     balance: number;
@@ -120,17 +128,49 @@ export default function Dashboard() {
     },
   });
 
-  const createTradeMutation = useMutation({
-    mutationFn: async (data: { stockId: string; type: "buy" | "sell"; shares: number }) => {
-      return apiRequest("POST", "/api/trades", data);
+  const openPositionMutation = useMutation({
+    mutationFn: async (data: { stockId: string; type: "long" | "short"; shares: number }) => {
+      return apiRequest("POST", "/api/positions", data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/positions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
       setTradeStock(null);
       toast({
-        title: "Trade Simulated",
-        description: "Your simulated trade has been recorded.",
+        title: "Position Opened",
+        description: "Your position is now active. Close it anytime to realize P&L.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to Open Position",
+        description: error.message || "Insufficient balance or error occurred.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const closePositionMutation = useMutation({
+    mutationFn: async (id: string) => {
+      setClosingPositionId(id);
+      return apiRequest("POST", `/api/positions/${id}/close`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/positions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
+      setClosingPositionId(null);
+      toast({
+        title: "Position Closed",
+        description: "Your position has been closed and P&L recorded.",
+      });
+    },
+    onError: () => {
+      setClosingPositionId(null);
+      toast({
+        title: "Failed to Close Position",
+        description: "An error occurred while closing the position.",
+        variant: "destructive",
       });
     },
   });
@@ -140,6 +180,7 @@ export default function Dashboard() {
       return apiRequest("POST", "/api/portfolio/reset", {});
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/positions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
       queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
       toast({
@@ -165,11 +206,18 @@ export default function Dashboard() {
     setTradeStock(stock);
   }, []);
 
-  const handleSubmitTrade = useCallback(
-    (stockId: string, type: "buy" | "sell", shares: number) => {
-      createTradeMutation.mutate({ stockId, type, shares });
+  const handleOpenPosition = useCallback(
+    (stockId: string, type: "long" | "short", shares: number) => {
+      openPositionMutation.mutate({ stockId, type, shares });
     },
-    [createTradeMutation]
+    [openPositionMutation]
+  );
+
+  const handleClosePosition = useCallback(
+    (id: string) => {
+      closePositionMutation.mutate(id);
+    },
+    [closePositionMutation]
   );
 
   const handleResetPortfolio = useCallback(() => {
@@ -215,6 +263,13 @@ export default function Dashboard() {
           </div>
 
           <div className="space-y-6">
+            <PositionsPanel
+              positions={positions}
+              stocks={stocks}
+              onClosePosition={handleClosePosition}
+              isClosing={closingPositionId || undefined}
+            />
+
             <WatchlistPanel
               items={watchlist}
               onRemove={handleRemoveFromWatchlist}
@@ -236,8 +291,9 @@ export default function Dashboard() {
         stock={tradeStock}
         isOpen={!!tradeStock}
         onClose={() => setTradeStock(null)}
-        onSubmit={handleSubmitTrade}
-        isPending={createTradeMutation.isPending}
+        onSubmit={handleOpenPosition}
+        isPending={openPositionMutation.isPending}
+        balance={portfolio?.balance}
       />
 
       <BreakingNews />

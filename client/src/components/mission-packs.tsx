@@ -62,7 +62,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
             <Card
               key={pack.id}
               onClick={() => onSelectPack(pack.id)}
-              className={`group cursor-pointer border-2 transition-all duration-300 ${isSelected ? 'border-primary' : colors.border} ${colors.bg}`}
+              className={`group cursor-pointer border transition-all duration-300 ${colors.border} ${colors.bg} ${isSelected ? 'shadow-[0_0_0_2px] shadow-primary' : ''}`}
               data-testid={`mission-pack-${pack.id}`}
             >
               <div className="p-4">

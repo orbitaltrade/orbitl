@@ -62,12 +62,10 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
             <Card
               key={pack.id}
               onClick={() => onSelectPack(pack.id)}
-              className={`group relative cursor-pointer overflow-hidden border-2 transition-all duration-300 ${isSelected ? 'border-primary' : colors.border} ${colors.bg} hover-elevate`}
+              className={`group cursor-pointer border-2 transition-all duration-300 ${isSelected ? 'border-primary' : colors.border} ${colors.bg}`}
               data-testid={`mission-pack-${pack.id}`}
             >
-              <div className={`absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100 ${colors.glow}`} style={{ boxShadow: `0 0 40px currentColor` }} />
-              
-              <div className="relative p-4">
+              <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className={`flex h-10 w-10 items-center justify-center rounded-lg border ${colors.border} bg-black/40`}>
                     <Icon className={`h-5 w-5 ${colors.text}`} />
@@ -94,8 +92,6 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                   </p>
                 </div>
               </div>
-
-              <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
             </Card>
           );
         })}

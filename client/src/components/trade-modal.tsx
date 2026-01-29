@@ -151,7 +151,7 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balanc
           </div>
 
           <a
-            href="https://www.tradingview.com/support/solutions/43000621926-chart-patterns/"
+            href="https://www.tradingview.com/support/solutions/43000706927-all-chart-patterns/"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-xs text-primary/70 hover:text-primary transition-colors"

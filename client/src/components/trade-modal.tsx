@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Rocket, TrendingUp, TrendingDown, AlertCircle, BarChart3, Maximize2 } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Rocket, TrendingUp, TrendingDown, AlertCircle, BarChart3, Maximize2, Target, DoorOpen, ShieldAlert } from "lucide-react";
 import chartPatternsImg from "@assets/n95tn2h9mlh71_1769713721350.webp";
 import {
   Dialog,
@@ -23,9 +23,27 @@ interface TradeModalProps {
   balance?: number;
 }
 
+function calculateTradeLevels(price: number, changePercent: number) {
+  const volatilityFactor = Math.abs(changePercent) / 100;
+  const baseRange = Math.max(0.02, volatilityFactor);
+  
+  const entry = price;
+  const stopLoss = price * (1 - baseRange * 1.5);
+  const exit = price * (1 + baseRange * 2);
+  const target = price * (1 + baseRange * 3);
+  const riskReward = ((exit - entry) / (entry - stopLoss)).toFixed(1);
+  
+  return { entry, stopLoss, exit, target, riskReward };
+}
+
 export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balance }: TradeModalProps) {
   const [shares, setShares] = useState("100");
   const [positionType, setPositionType] = useState<"long" | "short">("long");
+
+  const levels = useMemo(() => {
+    if (!stock) return null;
+    return calculateTradeLevels(stock.price, stock.changePercent);
+  }, [stock?.price, stock?.changePercent]);
 
   if (!stock) return null;
 
@@ -33,6 +51,7 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balanc
   const totalValue = shareCount * stock.price;
   const isPositive = stock.changePercent >= 0;
   const hasInsufficientBalance = balance !== undefined && totalValue > balance;
+  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=d&s=l`;
 
   const handleSubmit = () => {
     if (shareCount > 0 && !hasInsufficientBalance) {
@@ -43,29 +62,29 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balanc
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md border-border bg-card">
+      <DialogContent className="sm:max-w-lg border-border bg-card max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20 border border-primary/30">
               <Rocket className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <DialogTitle className="text-xl">Open Position</DialogTitle>
+              <DialogTitle className="text-xl">Trade Setup</DialogTitle>
               <DialogDescription className="text-muted-foreground">
-                Hold this position until you decide to close it
+                Review levels and open a position
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
+        <div className="space-y-4 py-4">
           <div className="flex items-center justify-between rounded-lg border border-border bg-black/20 p-4">
             <div>
-              <h4 className="text-lg font-bold text-foreground">{stock.symbol}</h4>
+              <h4 className="text-lg font-bold text-foreground" data-testid="trade-symbol">{stock.symbol}</h4>
               <p className="text-sm text-muted-foreground">{stock.name}</p>
             </div>
             <div className="text-right">
-              <p className="text-lg font-mono font-bold text-foreground">
+              <p className="text-lg font-mono font-bold text-foreground" data-testid="trade-price">
                 ${stock.price.toFixed(2)}
               </p>
               <div className="flex items-center justify-end gap-1">
@@ -80,6 +99,71 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balanc
               </div>
             </div>
           </div>
+
+          <div className="rounded-lg border border-border overflow-hidden">
+            <div className="bg-black/30 px-3 py-2 text-xs text-muted-foreground border-b border-border">
+              Daily Chart
+            </div>
+            <img 
+              src={chartUrl}
+              alt={`${stock.symbol} chart`}
+              className="w-full h-auto bg-black"
+              data-testid="trade-chart"
+            />
+          </div>
+
+          {levels && (
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-3">
+              <h4 className="text-sm font-semibold text-primary flex items-center gap-2">
+                <Target className="h-4 w-4" />
+                Trade Levels
+              </h4>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground flex items-center gap-1">
+                    <DoorOpen className="h-3 w-3" />
+                    Entry
+                  </span>
+                  <span className="font-mono text-foreground" data-testid="level-entry">
+                    ${levels.entry.toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground flex items-center gap-1">
+                    <Target className="h-3 w-3 text-emerald-400" />
+                    Exit
+                  </span>
+                  <span className="font-mono text-emerald-400" data-testid="level-exit">
+                    ${levels.exit.toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground flex items-center gap-1">
+                    <ShieldAlert className="h-3 w-3 text-rose-400" />
+                    Stop Loss
+                  </span>
+                  <span className="font-mono text-rose-400" data-testid="level-stoploss">
+                    ${levels.stopLoss.toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground flex items-center gap-1">
+                    <Target className="h-3 w-3 text-primary" />
+                    Target
+                  </span>
+                  <span className="font-mono text-primary" data-testid="level-target">
+                    ${levels.target.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+              <div className="pt-2 border-t border-primary/20 text-xs">
+                <span className="text-muted-foreground">Risk/Reward Ratio: </span>
+                <span className="font-mono text-primary font-semibold" data-testid="level-rr">
+                  1:{levels.riskReward}
+                </span>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <Button

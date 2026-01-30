@@ -98,7 +98,6 @@ export function StockTable({
   onViewTechnicalPlay,
   isLoading,
 }: StockTableProps) {
-  const canTrade = marketPhase === "liftoff" || marketPhase === "orbit";
   const canWatch = marketPhase !== "closed";
 
   if (isLoading) {
@@ -266,18 +265,18 @@ export function StockTable({
                           <Eye className="h-4 w-4" />
                         </Button>
                       )}
-                      {canTrade && (
-                        <Button
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSimulateTrade(stock);
-                          }}
-                          data-testid={`trade-btn-${stock.symbol}`}
-                        >
-                          Trade
-                        </Button>
-                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSimulateTrade(stock);
+                        }}
+                        data-testid={`view-btn-${stock.symbol}`}
+                      >
+                        <Eye className="h-3.5 w-3.5 mr-1" />
+                        View
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>

@@ -8,6 +8,7 @@ import { StockTable } from "@/components/stock-table";
 import { WatchlistPanel } from "@/components/watchlist-panel";
 import { PositionsPanel } from "@/components/positions-panel";
 import { TradeModal } from "@/components/trade-modal";
+import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { MissionReport } from "@/components/mission-report";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
@@ -36,6 +37,7 @@ export default function Dashboard() {
   const { isAuthenticated } = useAuth();
   const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
   const [tradeStock, setTradeStock] = useState<Stock | null>(null);
+  const [previewStock, setPreviewStock] = useState<Stock | null>(null);
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -236,8 +238,12 @@ export default function Dashboard() {
     removeFromWatchlistMutation.mutate(id);
   }, [removeFromWatchlistMutation]);
 
-  const handleSimulateTrade = useCallback((stock: Stock) => {
-    setTradeStock(stock);
+  const handleStockPreview = useCallback((stock: Stock) => {
+    setPreviewStock(stock);
+  }, []);
+
+  const handleWatchlistTrade = useCallback((item: WatchlistItem) => {
+    setTradeStock(item.stock);
   }, []);
 
   const handleViewTechnicalPlay = useCallback((stock: Stock) => {
@@ -305,7 +311,7 @@ export default function Dashboard() {
               marketPhase={status.phase}
               watchlist={watchlistIds}
               onAddToWatchlist={handleAddToWatchlist}
-              onSimulateTrade={handleSimulateTrade}
+              onSimulateTrade={handleStockPreview}
               onViewTechnicalPlay={handleViewTechnicalPlay}
               isLoading={isStocksLoading}
             />
@@ -322,7 +328,7 @@ export default function Dashboard() {
             <WatchlistPanel
               items={watchlist}
               onRemove={handleRemoveFromWatchlist}
-              onSelect={(item) => handleSimulateTrade(item.stock)}
+              onSelect={handleWatchlistTrade}
             />
 
             <MissionReport
@@ -343,6 +349,15 @@ export default function Dashboard() {
         onSubmit={handleOpenPosition}
         isPending={openPositionMutation.isPending}
         balance={portfolio?.balance}
+      />
+
+      <StockPreviewModal
+        stock={previewStock}
+        isOpen={!!previewStock}
+        onClose={() => setPreviewStock(null)}
+        onAddToWatchlist={handleAddToWatchlist}
+        isInWatchlist={previewStock ? watchlistIds.includes(previewStock.id) : false}
+        isPending={addToWatchlistMutation.isPending}
       />
 
       <BreakingNews />

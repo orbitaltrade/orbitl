@@ -5,6 +5,7 @@ import { ChronoTrigger } from "@/components/chrono-trigger";
 import { MissionPacks } from "@/components/mission-packs";
 import { FlightCommander } from "@/components/flight-commander";
 import { StockTable } from "@/components/stock-table";
+import { StockSearch } from "@/components/stock-search";
 import { WatchlistPanel } from "@/components/watchlist-panel";
 import { PositionsPanel } from "@/components/positions-panel";
 import { TradeModal } from "@/components/trade-modal";
@@ -315,6 +316,10 @@ export default function Dashboard() {
                     Updated: {lastUpdate.toLocaleTimeString()}
                   </span>
                 )}
+              </div>
+              <div className="mb-4">
+                <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
+                <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
               </div>
               <StockTable
                 stocks={stocks}

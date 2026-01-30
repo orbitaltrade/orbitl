@@ -105,6 +105,24 @@ export async function registerRoutes(
     }
   });
 
+  // Search for any stock by symbol
+  app.get("/api/search/:symbol", async (req, res) => {
+    try {
+      const symbol = req.params.symbol.toUpperCase().trim();
+      if (!symbol || symbol.length > 10) {
+        return res.status(400).json({ error: "Invalid symbol" });
+      }
+      
+      const stock = await finnhubService.getQuote(symbol);
+      if (!stock) {
+        return res.status(404).json({ error: "Stock not found" });
+      }
+      res.json(stock);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to search stock" });
+    }
+  });
+
   app.get("/api/watchlist", async (_req, res) => {
     try {
       const watchlist = await storage.getWatchlist();

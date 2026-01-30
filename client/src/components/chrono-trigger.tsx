@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { MarketStatus, MarketPhase } from "@shared/schema";
 import timeIconsImg from "@assets/Gemini_Generated_Image_ibryfhibryfhibry_(1)_copy_1769815855339.png";
 import moonIconImg from "@assets/moon_1769816752852.png";
+import sunIconImg from "@assets/sun_1769817071164.png";
 
 interface ChronoTriggerProps {
   status: MarketStatus;
@@ -192,13 +193,19 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
                 alt="Moon" 
                 className="h-12 w-12 object-contain"
               />
+            ) : iconPosition === 1 ? (
+              <img 
+                src={sunIconImg} 
+                alt="Sun" 
+                className="h-12 w-12 object-contain"
+              />
             ) : (
               <div 
                 className="h-10 w-10"
                 style={{
                   backgroundImage: `url(${timeIconsImg})`,
                   backgroundSize: '300% auto',
-                  backgroundPosition: iconPosition === 0 ? 'left center' : 'center center',
+                  backgroundPosition: 'left center',
                   backgroundRepeat: 'no-repeat',
                 }}
               />

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, TrendingDown, Plus, ArrowUpDown, Volume2, BarChart3, LineChart, Eye, Clock, RefreshCw } from "lucide-react";
+import { TrendingUp, TrendingDown, ArrowUpDown, Volume2, BarChart3, Eye, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -229,55 +229,18 @@ export function StockTable({
                     {formatMarketCap(stock.marketCap)}
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          window.open(`https://finviz.com/quote.ashx?t=${stock.symbol}`, '_blank');
-                        }}
-                        title="Open Chart"
-                        data-testid={`chart-btn-${stock.symbol}`}
-                      >
-                        <LineChart className="h-4 w-4" />
-                      </Button>
-                      {!isInWatchlist ? (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onAddToWatchlist(stock.id);
-                          }}
-                          title="Add to Watchlist"
-                          data-testid={`watchlist-add-${stock.symbol}`}
-                        >
-                          <Plus className="h-4 w-4" />
-                        </Button>
-                      ) : (
-                        <Button
-                          size="icon"
-                          variant="secondary"
-                          title="In Watchlist"
-                          data-testid={`badge-watching-${stock.symbol}`}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSimulateTrade(stock);
-                        }}
-                        data-testid={`view-btn-${stock.symbol}`}
-                      >
-                        <Eye className="h-3.5 w-3.5 mr-1" />
-                        View
-                      </Button>
-                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSimulateTrade(stock);
+                      }}
+                      data-testid={`view-btn-${stock.symbol}`}
+                    >
+                      <Eye className="h-3.5 w-3.5 mr-1" />
+                      View
+                    </Button>
                   </TableCell>
                 </TableRow>
               );

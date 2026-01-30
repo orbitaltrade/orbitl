@@ -1,7 +1,8 @@
-import { Moon, Clock, Timer, Bell, BellOff, Sunrise, Sun, Sunset } from "lucide-react";
+import { Clock, Timer, Bell, BellOff } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { MarketStatus, MarketPhase } from "@shared/schema";
+import timeIconsImg from "@assets/Gemini_Generated_Image_ibryfhibryfhibry_(1)_copy_1769815855339.png";
 
 interface ChronoTriggerProps {
   status: MarketStatus;
@@ -39,7 +40,8 @@ const phaseConfig: Record<MarketPhase, {
   }
 };
 
-function getTimeOfDayIcon(): typeof Sun {
+// Returns which icon to show: 0 = sunrise (morning), 1 = sun (midday), 2 = moon (closed/night)
+function getTimeOfDayIconPosition(): number {
   const now = new Date();
   const etFormatter = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',
@@ -50,16 +52,12 @@ function getTimeOfDayIcon(): typeof Sun {
   const etParts = etFormatter.formatToParts(now);
   const hour = parseInt(etParts.find(p => p.type === 'hour')?.value || '0');
   
-  // Before 10:30 AM - Rising sun (morning)
+  // Before 10:30 AM - Sunrise (morning)
   if (hour < 10 || (hour === 10 && parseInt(etParts.find(p => p.type === 'minute')?.value || '0') < 30)) {
-    return Sunrise;
+    return 0; // sunrise
   }
-  // 10:30 AM to 2:00 PM - Full sun (mid-day)
-  if (hour < 14) {
-    return Sun;
-  }
-  // 2:00 PM onwards - Setting sun (afternoon)
-  return Sunset;
+  // 10:30 AM onwards - Full sun (midday/afternoon)
+  return 1; // sun
 }
 
 function getLiftoffCountdown(): { minutes: number; seconds: number } | null {
@@ -103,7 +101,8 @@ function getLiftoffCountdown(): { minutes: number; seconds: number } | null {
 export function ChronoTrigger({ status }: ChronoTriggerProps) {
   const config = phaseConfig[status.phase];
   // Show Moon for closed market, otherwise show time-of-day sun icon
-  const Icon = status.phase === "closed" ? Moon : getTimeOfDayIcon();
+  // Icon positions in image: 0 = sunrise (left), 1 = sun (middle), 2 = moon (right)
+  const iconPosition = status.phase === "closed" ? 2 : getTimeOfDayIconPosition();
   const [countdown, setCountdown] = useState<{ minutes: number; seconds: number } | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(() => {
     return localStorage.getItem('marketAlertSound') === 'true';
@@ -185,8 +184,16 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
       
       <div className="relative flex items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <div className={`flex h-14 w-14 items-center justify-center rounded-full border ${config.borderColor} bg-black/30`}>
-            <Icon className={`h-7 w-7 ${config.textColor}`} />
+          <div className={`flex h-14 w-14 items-center justify-center rounded-full border ${config.borderColor} bg-black/30 overflow-hidden`}>
+            <div 
+              className="h-10 w-10"
+              style={{
+                backgroundImage: `url(${timeIconsImg})`,
+                backgroundSize: '300% 100%',
+                backgroundPosition: iconPosition === 0 ? '0% 50%' : iconPosition === 1 ? '50% 50%' : '100% 50%',
+                backgroundRepeat: 'no-repeat',
+              }}
+            />
           </div>
           
           <div className="space-y-1">

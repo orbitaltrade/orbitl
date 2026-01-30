@@ -21,10 +21,10 @@ export function Header({ currentTime, onOpenSettings }: HeaderProps) {
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight" data-testid="text-app-title">
-                <span className="text-gold-gradient">Moonshot</span>
-                <span className="text-foreground"> Elite</span>
+                <span className="text-gold-gradient">LAUNCHPAD</span>
+                <span className="text-foreground"> DASHBOARD</span>
               </h1>
-              <p className="text-xs text-muted-foreground" data-testid="text-app-subtitle">The Launchpad Edition</p>
+              <p className="text-xs text-muted-foreground" data-testid="text-app-subtitle">Moonshot Elite Edition</p>
             </div>
           </div>
         </div>

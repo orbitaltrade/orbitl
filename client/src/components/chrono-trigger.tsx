@@ -1,4 +1,4 @@
-import { Rocket, Fuel, CircleDot, Moon, Clock, Timer, Bell, BellOff } from "lucide-react";
+import { Moon, Clock, Timer, Bell, BellOff, Sunrise, Sun, Sunset } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { MarketStatus, MarketPhase } from "@shared/schema";
@@ -8,41 +8,59 @@ interface ChronoTriggerProps {
 }
 
 const phaseConfig: Record<MarketPhase, { 
-  icon: typeof Rocket; 
   bgClass: string; 
   glowClass: string;
   textColor: string;
   borderColor: string;
 }> = {
   fueling: {
-    icon: Fuel,
     bgClass: "bg-gradient-to-r from-amber-500/20 via-yellow-500/30 to-amber-500/20",
     glowClass: "pulse-gold",
     textColor: "text-amber-400",
     borderColor: "border-amber-500/40"
   },
   liftoff: {
-    icon: Rocket,
     bgClass: "bg-gradient-to-r from-emerald-500/20 via-green-500/30 to-emerald-500/20",
     glowClass: "pulse-green",
     textColor: "text-emerald-400",
     borderColor: "border-emerald-500/40"
   },
   orbit: {
-    icon: CircleDot,
     bgClass: "bg-gradient-to-r from-slate-400/15 via-slate-300/20 to-slate-400/15",
     glowClass: "",
     textColor: "text-slate-300",
     borderColor: "border-slate-400/30"
   },
   closed: {
-    icon: Moon,
     bgClass: "bg-gradient-to-r from-slate-600/15 via-slate-500/20 to-slate-600/15",
     glowClass: "",
     textColor: "text-slate-500",
     borderColor: "border-slate-600/30"
   }
 };
+
+function getTimeOfDayIcon(): typeof Sun {
+  const now = new Date();
+  const etFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    hour: 'numeric',
+    minute: 'numeric',
+    hour12: false
+  });
+  const etParts = etFormatter.formatToParts(now);
+  const hour = parseInt(etParts.find(p => p.type === 'hour')?.value || '0');
+  
+  // Before 10:30 AM - Rising sun (morning)
+  if (hour < 10 || (hour === 10 && parseInt(etParts.find(p => p.type === 'minute')?.value || '0') < 30)) {
+    return Sunrise;
+  }
+  // 10:30 AM to 2:00 PM - Full sun (mid-day)
+  if (hour < 14) {
+    return Sun;
+  }
+  // 2:00 PM onwards - Setting sun (afternoon)
+  return Sunset;
+}
 
 function getLiftoffCountdown(): { minutes: number; seconds: number } | null {
   const now = new Date();
@@ -84,7 +102,8 @@ function getLiftoffCountdown(): { minutes: number; seconds: number } | null {
 
 export function ChronoTrigger({ status }: ChronoTriggerProps) {
   const config = phaseConfig[status.phase];
-  const Icon = config.icon;
+  // Show Moon for closed market, otherwise show time-of-day sun icon
+  const Icon = status.phase === "closed" ? Moon : getTimeOfDayIcon();
   const [countdown, setCountdown] = useState<{ minutes: number; seconds: number } | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(() => {
     return localStorage.getItem('marketAlertSound') === 'true';

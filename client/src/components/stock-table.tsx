@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, TrendingDown, ArrowUpDown, Volume2, BarChart3, Eye, RefreshCw } from "lucide-react";
+import { TrendingUp, TrendingDown, ArrowUpDown, Volume2, BarChart3, Eye, RefreshCw, Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -229,18 +229,36 @@ export function StockTable({
                     {formatMarketCap(stock.marketCap)}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSimulateTrade(stock);
-                      }}
-                      data-testid={`view-btn-${stock.symbol}`}
-                    >
-                      <Eye className="h-3.5 w-3.5 mr-1" />
-                      View
-                    </Button>
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onAddToWatchlist(stock.id);
+                        }}
+                        data-testid={`watchlist-btn-${stock.symbol}`}
+                        title={isInWatchlist ? "In Watchlist" : "Add to Watchlist"}
+                      >
+                        {isInWatchlist ? (
+                          <Minus className="h-4 w-4 text-emerald-400" />
+                        ) : (
+                          <Plus className="h-4 w-4" />
+                        )}
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSimulateTrade(stock);
+                        }}
+                        data-testid={`view-btn-${stock.symbol}`}
+                        title="View Details"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               );

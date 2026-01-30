@@ -189,8 +189,8 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
               className="h-10 w-10"
               style={{
                 backgroundImage: `url(${timeIconsImg})`,
-                backgroundSize: '300% 100%',
-                backgroundPosition: iconPosition === 0 ? '0% 50%' : iconPosition === 1 ? '50% 50%' : '100% 50%',
+                backgroundSize: '300% auto',
+                backgroundPosition: iconPosition === 0 ? 'left center' : iconPosition === 1 ? 'center center' : 'right center',
                 backgroundRepeat: 'no-repeat',
               }}
             />

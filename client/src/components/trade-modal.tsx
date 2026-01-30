@@ -51,7 +51,7 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balanc
   const totalValue = shareCount * stock.price;
   const isPositive = stock.changePercent >= 0;
   const hasInsufficientBalance = balance !== undefined && totalValue > balance;
-  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=d&s=l`;
+  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=d&s=l&th=d`;
 
   const handleSubmit = () => {
     if (shareCount > 0 && !hasInsufficientBalance) {

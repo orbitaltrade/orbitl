@@ -1,8 +1,14 @@
 import { useState, useEffect } from "react";
-import { FileText, TrendingUp, TrendingDown, Trophy, Target, Wallet, RotateCcw, Clock } from "lucide-react";
+import { FileText, TrendingUp, TrendingDown, Trophy, Target, Wallet, RotateCcw, Clock, Maximize2, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { SimulatedTrade } from "@shared/schema";
 
 interface Portfolio {
@@ -31,6 +37,7 @@ function formatCountdown(ms: number): string {
 export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, isResetting }: MissionReportProps) {
   const [countdown, setCountdown] = useState<string | null>(null);
   const [canReset, setCanReset] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   useEffect(() => {
     if (!portfolio?.bustAt) {
@@ -94,6 +101,15 @@ export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, 
                 <RotateCcw className={`h-4 w-4 ${isResetting ? 'animate-spin' : ''}`} />
               </Button>
             )}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setIsExpanded(true)}
+              className="text-muted-foreground hover:text-foreground"
+              data-testid="expand-mission-report-btn"
+            >
+              <Maximize2 className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </div>
@@ -211,6 +227,155 @@ export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, 
           </div>
         </div>
       </div>
+
+      <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-primary" />
+              <span className="text-primary">Mission Report</span>
+              <Badge variant="outline" className="border-primary/30 text-primary ml-2">
+                {trades.length} Trades
+              </Badge>
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-6 py-4">
+            {isBust && countdown && (
+              <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 p-4">
+                <div className="flex items-center gap-3">
+                  <Clock className="h-6 w-6 text-rose-400" />
+                  <div>
+                    <p className="text-xs text-rose-400 uppercase tracking-wider font-semibold">Mission Failed - Cooldown Active</p>
+                    <p className="font-mono text-2xl font-bold text-rose-400">
+                      {countdown}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Until you can reset your portfolio
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {portfolio && (
+              <div className={`rounded-lg p-6 ${isBust ? 'bg-rose-500/10 border border-rose-500/30' : 'bg-primary/10 border border-primary/30'}`}>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <Wallet className={`h-8 w-8 ${isBust ? 'text-rose-400' : 'text-primary'}`} />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Portfolio Balance</p>
+                      <p className={`font-mono text-3xl font-bold ${isBust ? 'text-rose-400' : 'text-foreground'}`}>
+                        ${portfolio.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm text-muted-foreground">Starting Balance</p>
+                    <p className="font-mono text-lg text-muted-foreground">
+                      ${portfolio.initialBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 gap-6">
+              <div className="rounded-lg bg-black/20 border border-border/30 p-6 text-center">
+                <Trophy className={`h-8 w-8 mx-auto mb-3 ${totalPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`} />
+                <p className="text-sm text-muted-foreground mb-2">Total P&L</p>
+                <p className={`font-mono text-2xl font-bold ${totalPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  {totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)}
+                </p>
+              </div>
+              
+              <div className="rounded-lg bg-black/20 border border-border/30 p-6 text-center">
+                <Target className="h-8 w-8 mx-auto mb-3 text-primary" />
+                <p className="text-sm text-muted-foreground mb-2">Win Rate</p>
+                <p className="font-mono text-2xl font-bold text-foreground">{winRate.toFixed(0)}%</p>
+              </div>
+
+              <div className="rounded-lg bg-black/20 border border-border/30 p-6 text-center">
+                <div className="flex justify-center gap-3 mb-3">
+                  <TrendingUp className="h-8 w-8 text-emerald-400" />
+                  <TrendingDown className="h-8 w-8 text-rose-400" />
+                </div>
+                <p className="text-sm text-muted-foreground mb-2">W / L</p>
+                <p className="font-mono text-2xl font-bold text-foreground">
+                  <span className="text-emerald-400">{winningTrades}</span>
+                  {" / "}
+                  <span className="text-rose-400">{losingTrades}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                Trade History
+              </h4>
+              <div className="space-y-2 max-h-[300px] overflow-y-auto">
+                {trades.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">No trades yet. Start trading to see your history here.</p>
+                ) : (
+                  trades.map((trade) => {
+                    const isProfit = trade.pnl >= 0;
+
+                    return (
+                      <div
+                        key={trade.id}
+                        className="flex items-center justify-between rounded-md bg-black/20 border border-border/20 p-4"
+                      >
+                        <div className="flex items-center gap-4">
+                          <Badge 
+                            variant="outline" 
+                            className={`border-0 ${trade.type === 'buy' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}
+                          >
+                            {trade.type.toUpperCase()}
+                          </Badge>
+                          <div>
+                            <span className="font-semibold text-foreground text-lg">{trade.stock.symbol}</span>
+                            <span className="text-sm text-muted-foreground ml-3">
+                              {trade.shares} shares @ ${trade.entryPrice.toFixed(2)}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          {isProfit ? (
+                            <TrendingUp className="h-5 w-5 text-emerald-400" />
+                          ) : (
+                            <TrendingDown className="h-5 w-5 text-rose-400" />
+                          )}
+                          <span className={`font-mono text-lg font-semibold ${isProfit ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            {isProfit ? '+' : ''}${trade.pnl.toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            {onResetPortfolio && canReset && (
+              <div className="pt-4 border-t border-border/30">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    onResetPortfolio();
+                    setIsExpanded(false);
+                  }}
+                  disabled={isResetting}
+                  className="w-full"
+                  data-testid="modal-reset-portfolio-btn"
+                >
+                  <RotateCcw className={`h-4 w-4 mr-2 ${isResetting ? 'animate-spin' : ''}`} />
+                  Reset Portfolio to $10,000
+                </Button>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

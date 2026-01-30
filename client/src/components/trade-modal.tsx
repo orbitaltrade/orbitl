@@ -37,7 +37,7 @@ function calculateTradeLevels(price: number, changePercent: number) {
 }
 
 export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balance }: TradeModalProps) {
-  const [shares, setShares] = useState("100");
+  const [shares, setShares] = useState("10");
   const [positionType, setPositionType] = useState<"long" | "short">("long");
 
   const levels = useMemo(() => {

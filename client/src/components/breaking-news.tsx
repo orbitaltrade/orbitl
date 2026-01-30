@@ -18,7 +18,7 @@ export function BreakingNews() {
         <div className="flex items-center gap-2 shrink-0 z-10 bg-black/95 pr-2">
           <div className="flex items-center gap-1.5 bg-rose-900/80 border border-rose-700/50 px-2 py-0.5 rounded">
             <Zap className="h-3 w-3 text-white animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider text-white">Breaking</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-white">News</span>
           </div>
         </div>
         

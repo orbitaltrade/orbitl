@@ -16,6 +16,7 @@ import { NotificationsPanel } from "@/components/notifications-panel";
 import { TechnicalPlayModal } from "@/components/technical-play-modal";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { useLiveData } from "@/hooks/use-live-data";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { 
   MarketStatus, 
@@ -35,6 +36,7 @@ interface PriceAlertWithStock extends PriceAlert {
 export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
+  const { isLive, lastUpdate } = useLiveData();
   const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
   const [tradeStock, setTradeStock] = useState<Stock | null>(null);
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
@@ -306,15 +308,40 @@ export default function Dashboard() {
               selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
             />
             
-            <StockTable
-              stocks={stocks}
-              marketPhase={status.phase}
-              watchlist={watchlistIds}
-              onAddToWatchlist={handleAddToWatchlist}
-              onSimulateTrade={handleStockPreview}
-              onViewTechnicalPlay={handleViewTechnicalPlay}
-              isLoading={isStocksLoading}
-            />
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  {isLive ? (
+                    <span className="flex items-center gap-1.5">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                      </span>
+                      <span className="text-green-500 font-medium">LIVE</span>
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-yellow-500"></span>
+                      <span className="text-yellow-500">Delayed</span>
+                    </span>
+                  )}
+                </div>
+                {lastUpdate && (
+                  <span>
+                    Updated: {lastUpdate.toLocaleTimeString()}
+                  </span>
+                )}
+              </div>
+              <StockTable
+                stocks={stocks}
+                marketPhase={status.phase}
+                watchlist={watchlistIds}
+                onAddToWatchlist={handleAddToWatchlist}
+                onSimulateTrade={handleStockPreview}
+                onViewTechnicalPlay={handleViewTechnicalPlay}
+                isLoading={isStocksLoading}
+              />
+            </div>
           </div>
 
           <div className="space-y-6">

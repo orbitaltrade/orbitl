@@ -37,6 +37,43 @@ export async function registerRoutes(
     }
   });
 
+  // Live data status
+  app.get("/api/data/live-status", async (_req, res) => {
+    try {
+      res.json({ 
+        isLive: finnhubService.isLive(),
+        message: finnhubService.isLive() ? "Connected to live market data" : "Using cached data"
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get live status" });
+    }
+  });
+
+  // Server-Sent Events for live price updates
+  app.get("/api/data/stream", (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders();
+
+    // Send initial connection message
+    res.write(`data: ${JSON.stringify({ type: 'connected', isLive: finnhubService.isLive() })}\n\n`);
+
+    // Register callback for price updates
+    const unsubscribe = finnhubService.onPriceUpdate((update) => {
+      res.write(`data: ${JSON.stringify({ type: 'price', ...update })}\n\n`);
+    });
+
+    // Subscribe to all tracked symbols
+    const symbols = ["NVDA", "TSLA", "AAPL", "AMD", "META", "GOOGL", "MSFT", "AMZN", "SNDL", "CLOV"];
+    finnhubService.subscribeToSymbols(symbols);
+
+    // Clean up on disconnect
+    req.on('close', () => {
+      unsubscribe();
+    });
+  });
+
   app.get("/api/mission-packs", async (_req, res) => {
     try {
       const packs = await storage.getMissionPacks();

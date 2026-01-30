@@ -1,4 +1,5 @@
 import type { Stock } from "@shared/schema";
+import WebSocket from "ws";
 
 interface FinnhubQuote {
   c: number;  // Current price
@@ -34,17 +35,142 @@ const TOP_STOCKS = [
   "SNDL", "CLOV", "WISH", "BB", "PLTR", "SOFI", "NIO", "LCID"
 ];
 
+interface LivePriceUpdate {
+  symbol: string;
+  price: number;
+  volume: number;
+  timestamp: number;
+}
+
+type PriceUpdateCallback = (update: LivePriceUpdate) => void;
+
 class FinnhubService {
   private apiKey: string | null = null;
   private cachedStocks: Stock[] = [];
   private lastFetch: number = 0;
-  private cacheTimeout = 1800000; // 30 minute cache - refreshes at key market times
+  private cacheTimeout = 60000; // 1 minute cache for fresher data
   private isFetching: boolean = false;
   private lastRefreshHour: number = -1;
+  
+  // WebSocket for live data
+  private ws: WebSocket | null = null;
+  private wsConnected: boolean = false;
+  private subscribedSymbols: Set<string> = new Set();
+  private priceCallbacks: Set<PriceUpdateCallback> = new Set();
+  private reconnectTimeout: NodeJS.Timeout | null = null;
+  private lastPrices: Map<string, { price: number; volume: number; timestamp: number }> = new Map();
 
   setApiKey(key: string) {
     this.apiKey = key;
     console.log("[Finnhub] API key configured");
+    // Start WebSocket connection when API key is set
+    this.connectWebSocket();
+  }
+  
+  // WebSocket connection for live streaming data
+  private connectWebSocket() {
+    if (!this.apiKey || this.ws) return;
+    
+    try {
+      this.ws = new WebSocket(`wss://ws.finnhub.io?token=${this.apiKey}`);
+      
+      this.ws.on('open', () => {
+        console.log("[Finnhub] WebSocket connected - live data active");
+        this.wsConnected = true;
+        // Resubscribe to all symbols
+        this.subscribedSymbols.forEach(symbol => {
+          this.ws?.send(JSON.stringify({ type: 'subscribe', symbol }));
+        });
+      });
+      
+      this.ws.on('message', (data: WebSocket.Data) => {
+        try {
+          const message = JSON.parse(data.toString());
+          if (message.type === 'trade' && message.data) {
+            // Process trade updates
+            message.data.forEach((trade: { s: string; p: number; v: number; t: number }) => {
+              const update: LivePriceUpdate = {
+                symbol: trade.s,
+                price: trade.p,
+                volume: trade.v,
+                timestamp: trade.t
+              };
+              
+              // Store last known price
+              this.lastPrices.set(trade.s, {
+                price: trade.p,
+                volume: trade.v,
+                timestamp: trade.t
+              });
+              
+              // Update cached stocks with live price
+              this.updateCachedStockPrice(trade.s, trade.p);
+              
+              // Notify all callbacks
+              this.priceCallbacks.forEach(cb => cb(update));
+            });
+          }
+        } catch (e) {
+          // Ignore parse errors
+        }
+      });
+      
+      this.ws.on('close', () => {
+        console.log("[Finnhub] WebSocket disconnected");
+        this.wsConnected = false;
+        this.ws = null;
+        // Reconnect after 5 seconds
+        this.reconnectTimeout = setTimeout(() => this.connectWebSocket(), 5000);
+      });
+      
+      this.ws.on('error', (error) => {
+        console.error("[Finnhub] WebSocket error:", error.message);
+      });
+    } catch (error) {
+      console.error("[Finnhub] Failed to connect WebSocket:", error);
+    }
+  }
+  
+  private updateCachedStockPrice(symbol: string, newPrice: number) {
+    const stock = this.cachedStocks.find(s => s.symbol === symbol);
+    if (stock) {
+      const oldPrice = stock.price;
+      stock.price = newPrice;
+      // Recalculate change based on previous close (approximation)
+      const prevClose = oldPrice / (1 + stock.changePercent / 100);
+      stock.change = newPrice - prevClose;
+      stock.changePercent = ((newPrice - prevClose) / prevClose) * 100;
+    }
+  }
+  
+  // Subscribe to live updates for a symbol
+  subscribeToSymbol(symbol: string) {
+    this.subscribedSymbols.add(symbol);
+    if (this.wsConnected && this.ws) {
+      this.ws.send(JSON.stringify({ type: 'subscribe', symbol }));
+      console.log(`[Finnhub] Subscribed to ${symbol}`);
+    }
+  }
+  
+  // Subscribe to multiple symbols
+  subscribeToSymbols(symbols: string[]) {
+    symbols.forEach(symbol => this.subscribeToSymbol(symbol));
+  }
+  
+  // Register callback for price updates
+  onPriceUpdate(callback: PriceUpdateCallback) {
+    this.priceCallbacks.add(callback);
+    return () => this.priceCallbacks.delete(callback);
+  }
+  
+  // Get live status
+  isLive(): boolean {
+    return this.wsConnected;
+  }
+  
+  // Get last known price for a symbol
+  getLastPrice(symbol: string): { price: number; volume: number; timestamp: number } | null {
+    return this.lastPrices.get(symbol) || null;
   }
 
   hasApiKey(): boolean {

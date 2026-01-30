@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, TrendingDown, ArrowUpDown, Volume2, BarChart3, Eye, RefreshCw, Plus, Minus } from "lucide-react";
+import { TrendingUp, TrendingDown, ArrowUpDown, Volume2, BarChart3, Eye, RefreshCw, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -241,7 +241,7 @@ export function StockTable({
                         title={isInWatchlist ? "In Watchlist" : "Add to Watchlist"}
                       >
                         {isInWatchlist ? (
-                          <Minus className="h-4 w-4 text-emerald-400" />
+                          <div className="w-4 h-0.5 bg-emerald-400 rounded-full" />
                         ) : (
                           <Plus className="h-4 w-4" />
                         )}

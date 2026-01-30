@@ -179,7 +179,7 @@ export function StockTable({
                   key={stock.id} 
                   className="border-border hover-elevate cursor-pointer"
                   data-testid={`row-stock-${stock.symbol}`}
-                  onClick={() => onViewTechnicalPlay(stock)}
+                  onClick={() => onSimulateTrade(stock)}
                 >
                   <TableCell className="font-mono text-sm">
                     <Badge 

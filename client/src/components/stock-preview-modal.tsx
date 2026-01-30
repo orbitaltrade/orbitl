@@ -15,7 +15,7 @@ interface StockPreviewModalProps {
   stock: Stock | null;
   isOpen: boolean;
   onClose: () => void;
-  onAddToWatchlist: (stockId: string) => void;
+  onToggleWatchlist: (stockId: string) => void;
   isInWatchlist: boolean;
   isPending?: boolean;
 }
@@ -50,7 +50,7 @@ export function StockPreviewModal({
   stock, 
   isOpen, 
   onClose, 
-  onAddToWatchlist, 
+  onToggleWatchlist, 
   isInWatchlist,
   isPending 
 }: StockPreviewModalProps) {
@@ -67,8 +67,8 @@ export function StockPreviewModal({
   const finvizUrl = `https://finviz.com/quote.ashx?t=${stock.symbol}`;
   const tradingViewUrl = `https://www.tradingview.com/chart/?symbol=${stock.symbol}`;
 
-  const handleAddToWatchlist = () => {
-    onAddToWatchlist(stock.id);
+  const handleToggleWatchlist = () => {
+    onToggleWatchlist(stock.id);
     onClose();
   };
 
@@ -201,7 +201,7 @@ export function StockPreviewModal({
             </Button>
           ) : (
             <Button 
-              onClick={handleAddToWatchlist}
+              onClick={handleToggleWatchlist}
               disabled={isPending}
               data-testid="button-add-to-watchlist"
             >

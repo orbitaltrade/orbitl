@@ -17,7 +17,7 @@ interface StockTableProps {
   stocks: Stock[];
   marketPhase: MarketPhase;
   watchlist: string[];
-  onAddToWatchlist: (stockId: string) => void;
+  onToggleWatchlist: (stockId: string) => void;
   onSimulateTrade: (stock: Stock) => void;
   onViewTechnicalPlay: (stock: Stock) => void;
   isLoading?: boolean;
@@ -93,7 +93,7 @@ export function StockTable({
   stocks,
   marketPhase,
   watchlist,
-  onAddToWatchlist,
+  onToggleWatchlist,
   onSimulateTrade,
   onViewTechnicalPlay,
   isLoading,
@@ -235,7 +235,7 @@ export function StockTable({
                         variant="ghost"
                         onClick={(e) => {
                           e.stopPropagation();
-                          onAddToWatchlist(stock.id);
+                          onToggleWatchlist(stock.id);
                         }}
                         data-testid={`watchlist-btn-${stock.symbol}`}
                         title={isInWatchlist ? "In Watchlist" : "Add to Watchlist"}

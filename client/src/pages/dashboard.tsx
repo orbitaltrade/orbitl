@@ -227,6 +227,15 @@ export default function Dashboard() {
     removeFromWatchlistMutation.mutate(id);
   }, [removeFromWatchlistMutation]);
 
+  const handleToggleWatchlist = useCallback((stockId: string) => {
+    const watchlistEntry = watchlist.find((w) => w.stockId === stockId);
+    if (watchlistEntry) {
+      removeFromWatchlistMutation.mutate(watchlistEntry.id);
+    } else {
+      addToWatchlistMutation.mutate(stockId);
+    }
+  }, [watchlist, addToWatchlistMutation, removeFromWatchlistMutation]);
+
   const handleStockPreview = useCallback((stock: Stock) => {
     setPreviewStock(stock);
   }, []);
@@ -325,7 +334,7 @@ export default function Dashboard() {
                 stocks={stocks}
                 marketPhase={status.phase}
                 watchlist={watchlistIds}
-                onAddToWatchlist={handleAddToWatchlist}
+                onToggleWatchlist={handleToggleWatchlist}
                 onSimulateTrade={handleStockPreview}
                 onViewTechnicalPlay={handleViewTechnicalPlay}
                 isLoading={isStocksLoading}
@@ -371,7 +380,7 @@ export default function Dashboard() {
         stock={previewStock}
         isOpen={!!previewStock}
         onClose={() => setPreviewStock(null)}
-        onAddToWatchlist={handleAddToWatchlist}
+        onToggleWatchlist={handleToggleWatchlist}
         isInWatchlist={previewStock ? watchlistIds.includes(previewStock.id) : false}
         isPending={addToWatchlistMutation.isPending}
       />

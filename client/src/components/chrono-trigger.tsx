@@ -2,9 +2,9 @@ import { Clock, Timer, Bell, BellOff } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { MarketStatus, MarketPhase } from "@shared/schema";
-import timeIconsImg from "@assets/Gemini_Generated_Image_ibryfhibryfhibry_(1)_copy_1769815855339.png";
 import moonIconImg from "@assets/moon_1769816752852.png";
 import sunIconImg from "@assets/sun_1769817071164.png";
+import morningIconImg from "@assets/morning_1769817177163.png";
 
 interface ChronoTriggerProps {
   status: MarketStatus;
@@ -200,14 +200,10 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
                 className="h-12 w-12 object-contain"
               />
             ) : (
-              <div 
-                className="h-10 w-10"
-                style={{
-                  backgroundImage: `url(${timeIconsImg})`,
-                  backgroundSize: '300% auto',
-                  backgroundPosition: 'left center',
-                  backgroundRepeat: 'no-repeat',
-                }}
+              <img 
+                src={morningIconImg} 
+                alt="Sunrise" 
+                className="h-12 w-12 object-contain"
               />
             )}
           </div>

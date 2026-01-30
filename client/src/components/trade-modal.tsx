@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Rocket, TrendingUp, TrendingDown, AlertCircle, BarChart3, Maximize2, Target, DoorOpen, ShieldAlert, ZoomIn, X } from "lucide-react";
+import { Rocket, TrendingUp, TrendingDown, AlertCircle, BarChart3, Maximize2, Target, DoorOpen, ShieldAlert, ExternalLink } from "lucide-react";
 import chartPatternsImg from "@assets/n95tn2h9mlh71_1769713721350.webp";
 import {
   Dialog,
@@ -39,7 +39,6 @@ function calculateTradeLevels(price: number, changePercent: number) {
 export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balance }: TradeModalProps) {
   const [shares, setShares] = useState("100");
   const [positionType, setPositionType] = useState<"long" | "short">("long");
-  const [isChartExpanded, setIsChartExpanded] = useState(false);
 
   const levels = useMemo(() => {
     if (!stock) return null;
@@ -52,7 +51,8 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balanc
   const totalValue = shareCount * stock.price;
   const isPositive = stock.changePercent >= 0;
   const hasInsufficientBalance = balance !== undefined && totalValue > balance;
-  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=d&s=l`;
+  const finvizUrl = `https://finviz.com/quote.ashx?t=${stock.symbol}`;
+  const tradingViewUrl = `https://www.tradingview.com/chart/?symbol=${stock.symbol}`;
 
   const handleSubmit = () => {
     if (shareCount > 0 && !hasInsufficientBalance) {
@@ -101,62 +101,35 @@ export function TradeModal({ stock, isOpen, onClose, onSubmit, isPending, balanc
             </div>
           </div>
 
-          <div className="rounded-lg border border-border overflow-hidden">
-            <div className="bg-black/30 px-3 py-2 text-xs text-muted-foreground border-b border-border flex items-center justify-between">
-              <span>Daily Chart</span>
-              <span className="flex items-center gap-1 text-primary">
-                <ZoomIn className="h-3 w-3" />
-                Click to expand
-              </span>
-            </div>
-            <div 
-              className="cursor-pointer relative group"
-              onClick={() => setIsChartExpanded(true)}
-              data-testid="trade-chart-container"
-            >
-              <img 
-                src={chartUrl}
-                alt={`${stock.symbol} chart`}
-                className="w-full h-auto"
-                style={{ filter: 'invert(1) hue-rotate(180deg)', backgroundColor: '#000' }}
-                data-testid="trade-chart"
-              />
-              <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <ZoomIn className="h-8 w-8 text-primary" />
-              </div>
+          <div className="rounded-lg border border-border bg-black/20 p-3">
+            <div className="text-xs text-muted-foreground mb-2">View Chart</div>
+            <div className="flex gap-2">
+              <a
+                href={finvizUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1"
+                data-testid="trade-link-finviz"
+              >
+                <Button variant="outline" className="w-full" size="sm">
+                  <ExternalLink className="h-3.5 w-3.5 mr-2" />
+                  Finviz
+                </Button>
+              </a>
+              <a
+                href={tradingViewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1"
+                data-testid="trade-link-tradingview"
+              >
+                <Button variant="outline" className="w-full" size="sm">
+                  <ExternalLink className="h-3.5 w-3.5 mr-2" />
+                  TradingView
+                </Button>
+              </a>
             </div>
           </div>
-
-          {isChartExpanded && (
-            <div 
-              className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
-              onClick={() => setIsChartExpanded(false)}
-              data-testid="trade-expanded-chart-overlay"
-            >
-              <Button
-                size="icon"
-                variant="outline"
-                className="absolute top-4 right-4"
-                onClick={() => setIsChartExpanded(false)}
-                data-testid="button-close-trade-expanded-chart"
-              >
-                <X className="h-5 w-5" />
-              </Button>
-              <div className="max-w-4xl w-full">
-                <div className="text-center mb-4">
-                  <span className="text-xl font-bold text-primary">{stock.symbol}</span>
-                  <span className="text-muted-foreground ml-2">Daily Chart</span>
-                </div>
-                <img 
-                  src={chartUrl}
-                  alt={`${stock.symbol} expanded chart`}
-                  className="w-full h-auto rounded-lg"
-                  style={{ filter: 'invert(1) hue-rotate(180deg)', backgroundColor: '#000' }}
-                  data-testid="trade-expanded-chart"
-                />
-              </div>
-            </div>
-          )}
 
           {levels && (
             <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-3">

@@ -1,4 +1,4 @@
-import { Rocket, Settings, Bell, User, LogIn } from "lucide-react";
+import { Rocket, Settings, User, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
@@ -6,11 +6,9 @@ import { useAuth } from "@/hooks/use-auth";
 interface HeaderProps {
   currentTime: string;
   onOpenSettings: () => void;
-  onOpenNotifications: () => void;
-  alertCount?: number;
 }
 
-export function Header({ currentTime, onOpenSettings, onOpenNotifications, alertCount = 0 }: HeaderProps) {
+export function Header({ currentTime, onOpenSettings }: HeaderProps) {
   const { user, isAuthenticated, isLoading } = useAuth();
 
   return (
@@ -37,20 +35,6 @@ export function Header({ currentTime, onOpenSettings, onOpenNotifications, alert
           </Badge>
           
           <div className="flex items-center gap-1">
-            <Button 
-              size="icon" 
-              variant="ghost" 
-              onClick={onOpenNotifications}
-              className="relative"
-              data-testid="button-notifications"
-            >
-              <Bell className="h-5 w-5" />
-              {alertCount > 0 && (
-                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center">
-                  {alertCount > 9 ? '9+' : alertCount}
-                </span>
-              )}
-            </Button>
             <Button 
               size="icon" 
               variant="ghost" 

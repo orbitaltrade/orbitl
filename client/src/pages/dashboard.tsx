@@ -12,7 +12,6 @@ import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { MissionReport } from "@/components/mission-report";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
-import { NotificationsPanel } from "@/components/notifications-panel";
 import { TechnicalPlayModal } from "@/components/technical-play-modal";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
@@ -25,13 +24,8 @@ import type {
   WatchlistItem, 
   SimulatedTrade,
   Position,
-  AiInsight,
-  PriceAlert
+  AiInsight
 } from "@shared/schema";
-
-interface PriceAlertWithStock extends PriceAlert {
-  stock: Stock;
-}
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -43,7 +37,6 @@ export default function Dashboard() {
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 
   useEffect(() => {
     const updateTime = () => {
@@ -102,13 +95,6 @@ export default function Dashboard() {
   const { data: positions = [] } = useQuery<Position[]>({
     queryKey: ["/api/positions"],
   });
-
-  const { data: alerts = [] } = useQuery<PriceAlertWithStock[]>({
-    queryKey: ["/api/alerts"],
-    enabled: isAuthenticated,
-  });
-
-  const activeAlertCount = alerts.filter(a => !a.triggered).length;
 
   const [closingPositionId, setClosingPositionId] = useState<string | null>(null);
 
@@ -286,8 +272,6 @@ export default function Dashboard() {
       <Header 
         currentTime={currentTime} 
         onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenNotifications={() => setIsNotificationsOpen(true)}
-        alertCount={activeAlertCount}
       />
 
       <main className="container mx-auto px-4 py-6 pb-16 space-y-6 max-w-7xl">
@@ -391,12 +375,7 @@ export default function Dashboard() {
 
       <SettingsModal 
         isOpen={isSettingsOpen} 
-        onClose={() => setIsSettingsOpen(false)} 
-      />
-
-      <NotificationsPanel 
-        isOpen={isNotificationsOpen} 
-        onClose={() => setIsNotificationsOpen(false)}
+        onClose={() => setIsSettingsOpen(false)}
         watchlistStocks={watchlist.map(w => w.stock)}
       />
 

@@ -381,7 +381,6 @@ export default function Dashboard() {
       <SettingsModal 
         isOpen={isSettingsOpen} 
         onClose={() => setIsSettingsOpen(false)}
-        watchlistStocks={watchlist.map(w => w.stock)}
       />
 
       <TechnicalPlayModal

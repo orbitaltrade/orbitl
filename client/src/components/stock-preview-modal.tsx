@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { TrendingUp, TrendingDown, Plus, BarChart3, Volume2, DollarSign, ExternalLink, ZoomIn, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { TrendingUp, TrendingDown, Plus, BarChart3, Volume2, DollarSign, ExternalLink, ZoomIn, X, Rocket, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import type { Stock } from "@shared/schema";
+import type { Stock, AiInsight } from "@shared/schema";
 
 interface StockPreviewModalProps {
   stock: Stock | null;
@@ -55,6 +56,12 @@ export function StockPreviewModal({
   isPending 
 }: StockPreviewModalProps) {
   const [isChartExpanded, setIsChartExpanded] = useState(false);
+  
+  // Fetch AI insight for this stock
+  const { data: insight, isLoading: insightLoading } = useQuery<AiInsight>({
+    queryKey: ["/api/ai-insight", stock?.id],
+    enabled: !!stock?.id && isOpen,
+  });
   
   if (!stock) return null;
 
@@ -156,6 +163,30 @@ export function StockPreviewModal({
                 <ZoomIn className="h-8 w-8 text-primary" />
               </div>
             </div>
+          </div>
+
+          <div className="rounded-lg border border-primary/30 bg-primary/5 p-3" data-testid="quick-insight">
+            <div className="flex items-center gap-2 mb-2">
+              <Rocket className="h-4 w-4 text-primary" />
+              <span className="text-sm font-semibold text-primary">Quick Take</span>
+            </div>
+            {insightLoading ? (
+              <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                Analyzing...
+              </div>
+            ) : insight ? (
+              <p className="text-sm text-muted-foreground leading-relaxed" data-testid="insight-text">
+                {insight.message}
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {isPositive 
+                  ? `${stock.symbol} is showing bullish momentum with ${stock.changePercent.toFixed(1)}% gains. Volume of ${formatVolume(stock.volume)} indicates solid interest.`
+                  : `${stock.symbol} is consolidating at $${stock.price.toFixed(2)}. Watch for potential reversal opportunities with current volume at ${formatVolume(stock.volume)}.`
+                }
+              </p>
+            )}
           </div>
 
           <div className="flex gap-2">

@@ -1,4 +1,5 @@
-import { TrendingUp, TrendingDown, Plus, BarChart3, Volume2, DollarSign } from "lucide-react";
+import { useState } from "react";
+import { TrendingUp, TrendingDown, Plus, BarChart3, Volume2, DollarSign, X, ZoomIn } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -53,6 +54,8 @@ export function StockPreviewModal({
   isInWatchlist,
   isPending 
 }: StockPreviewModalProps) {
+  const [isChartExpanded, setIsChartExpanded] = useState(false);
+  
   if (!stock) return null;
 
   const isPositive = stock.changePercent >= 0;
@@ -128,18 +131,62 @@ export function StockPreviewModal({
           </div>
 
           <div className="rounded-lg border border-border overflow-hidden">
-            <div className="bg-black/30 px-3 py-2 text-xs text-muted-foreground border-b border-border">
-              Daily Chart
+            <div className="bg-black/30 px-3 py-2 text-xs text-muted-foreground border-b border-border flex items-center justify-between">
+              <span>Daily Chart</span>
+              <span className="flex items-center gap-1 text-primary">
+                <ZoomIn className="h-3 w-3" />
+                Click to expand
+              </span>
             </div>
-            <img 
-              src={chartUrl}
-              alt={`${stock.symbol} chart`}
-              className="w-full h-auto"
-              style={{ filter: 'invert(1) hue-rotate(180deg)', backgroundColor: '#000' }}
-              data-testid="preview-chart"
-            />
+            <div 
+              className="cursor-pointer relative group"
+              onClick={() => setIsChartExpanded(true)}
+              data-testid="chart-container"
+            >
+              <img 
+                src={chartUrl}
+                alt={`${stock.symbol} chart`}
+                className="w-full h-auto"
+                style={{ filter: 'invert(1) hue-rotate(180deg)', backgroundColor: '#000' }}
+                data-testid="preview-chart"
+              />
+              <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <ZoomIn className="h-8 w-8 text-primary" />
+              </div>
+            </div>
           </div>
         </div>
+
+        {isChartExpanded && (
+          <div 
+            className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
+            onClick={() => setIsChartExpanded(false)}
+            data-testid="expanded-chart-overlay"
+          >
+            <Button
+              size="icon"
+              variant="outline"
+              className="absolute top-4 right-4"
+              onClick={() => setIsChartExpanded(false)}
+              data-testid="button-close-expanded-chart"
+            >
+              <X className="h-5 w-5" />
+            </Button>
+            <div className="max-w-4xl w-full">
+              <div className="text-center mb-4">
+                <span className="text-xl font-bold text-primary">{stock.symbol}</span>
+                <span className="text-muted-foreground ml-2">Daily Chart</span>
+              </div>
+              <img 
+                src={chartUrl}
+                alt={`${stock.symbol} expanded chart`}
+                className="w-full h-auto rounded-lg"
+                style={{ filter: 'invert(1) hue-rotate(180deg)', backgroundColor: '#000' }}
+                data-testid="expanded-chart"
+              />
+            </div>
+          </div>
+        )}
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} data-testid="button-cancel-preview">

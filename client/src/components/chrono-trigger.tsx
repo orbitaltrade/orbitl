@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { MarketStatus, MarketPhase } from "@shared/schema";
 import timeIconsImg from "@assets/Gemini_Generated_Image_ibryfhibryfhibry_(1)_copy_1769815855339.png";
+import moonIconImg from "@assets/moon_1769816752852.png";
 
 interface ChronoTriggerProps {
   status: MarketStatus;
@@ -185,15 +186,23 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
       <div className="relative flex items-center justify-between gap-6">
         <div className="flex items-center gap-4">
           <div className={`flex h-14 w-14 items-center justify-center rounded-full border ${config.borderColor} bg-black/30 overflow-hidden`}>
-            <div 
-              className="h-10 w-10"
-              style={{
-                backgroundImage: `url(${timeIconsImg})`,
-                backgroundSize: '300% auto',
-                backgroundPosition: iconPosition === 0 ? 'left center' : iconPosition === 1 ? 'center center' : 'right center',
-                backgroundRepeat: 'no-repeat',
-              }}
-            />
+            {status.phase === "closed" ? (
+              <img 
+                src={moonIconImg} 
+                alt="Moon" 
+                className="h-12 w-12 object-contain"
+              />
+            ) : (
+              <div 
+                className="h-10 w-10"
+                style={{
+                  backgroundImage: `url(${timeIconsImg})`,
+                  backgroundSize: '300% auto',
+                  backgroundPosition: iconPosition === 0 ? 'left center' : 'center center',
+                  backgroundRepeat: 'no-repeat',
+                }}
+              />
+            )}
           </div>
           
           <div className="space-y-1">

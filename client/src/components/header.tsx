@@ -1,4 +1,4 @@
-import { Rocket, Settings, User, LogIn } from "lucide-react";
+import { Rocket, Settings, User, LogIn, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
@@ -20,8 +20,9 @@ export function Header({ currentTime, onOpenSettings }: HeaderProps) {
               <Rocket className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight" data-testid="text-app-title">
+              <h1 className="text-lg font-bold tracking-tight flex items-end" data-testid="text-app-title">
                 <span className="text-gold-gradient">ORBITL.</span>
+                <TrendingUp className="h-4 w-4 text-amber-400 -ml-1 mb-0.5" />
               </h1>
               <p className="text-xs text-muted-foreground" data-testid="text-app-subtitle">Day Trade Navigator</p>
             </div>

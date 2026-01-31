@@ -44,6 +44,7 @@ export interface MissionPack {
   algorithm: string;
   icon: string;
   color: string;
+  level: number;
 }
 
 // Watchlist item

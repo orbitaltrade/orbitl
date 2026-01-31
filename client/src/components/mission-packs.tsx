@@ -1,5 +1,6 @@
-import { Ticket, Building2, TrendingUp, Shield } from "lucide-react";
+import { Rocket, Zap, Orbit, ArrowDownToLine } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import type { MissionPack } from "@shared/schema";
 
 interface MissionPacksProps {
@@ -8,11 +9,11 @@ interface MissionPacksProps {
   onSelectPack: (packId: string) => void;
 }
 
-const iconMap: Record<string, typeof Ticket> = {
-  ticket: Ticket,
-  building: Building2,
-  trending: TrendingUp,
-  shield: Shield,
+const iconMap: Record<string, typeof Rocket> = {
+  rocket: Rocket,
+  zap: Zap,
+  orbit: Orbit,
+  parachute: ArrowDownToLine,
 };
 
 const colorMap: Record<string, { bg: string; border: string; text: string }> = {
@@ -50,7 +51,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {packs.map((pack) => {
-          const Icon = iconMap[pack.icon] || Ticket;
+          const Icon = iconMap[pack.icon] || Rocket;
           const colors = colorMap[pack.color] || colorMap.amber;
           const isSelected = selectedPack === pack.id;
 
@@ -66,11 +67,16 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                   <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${colors.bg}`}>
                     <Icon className={`h-5 w-5 ${colors.text}`} />
                   </div>
-                  {isSelected && (
-                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
-                      <div className="h-2 w-2 rounded-full bg-primary-foreground" />
-                    </div>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 ${colors.border} ${colors.text}`}>
+                      LVL {pack.level}
+                    </Badge>
+                    {isSelected && (
+                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                        <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="mt-3 space-y-1">

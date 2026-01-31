@@ -81,8 +81,8 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                   </div>
                   <div className="flex flex-col items-end gap-1.5">
                     {isSelected && (
-                      <div className="flex h-5 w-5 items-center justify-center rounded bg-primary">
-                        <div className="h-2 w-2 rounded-sm bg-primary-foreground" />
+                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                        <div className="h-2 w-2 rounded-full bg-primary-foreground" />
                       </div>
                     )}
                     <div className="flex items-center gap-1.5">

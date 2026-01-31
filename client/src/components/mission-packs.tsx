@@ -100,7 +100,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                         />
                         <div className="absolute bottom-0 left-1/2 w-1.5 h-1.5 bg-white rounded-full -translate-x-1/2 translate-y-1/2" />
                       </div>
-                      <span className="text-[8px] text-white/60 uppercase tracking-wide font-medium">Risk</span>
+                      <span className="text-[8px] text-white/60 uppercase tracking-wide font-medium">Fuel</span>
                     </div>
                   </div>
                 </div>

@@ -287,7 +287,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
         </div>
 
         <div className="flex flex-col items-end gap-2">
-          {showCountdown && (
+          {showCountdown ? (
             <div className="flex items-center gap-2 mb-1" data-testid="liftoff-countdown">
               <Timer className="h-5 w-5 text-amber-400 animate-pulse" />
               <div className="flex flex-col items-end">
@@ -297,18 +297,18 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
                 </span>
               </div>
             </div>
-          )}
-          {status.phase !== "closed" && (
+          ) : marketCountdown ? (
+            <div className="flex items-center gap-2" data-testid="market-open-countdown">
+              <Clock className="h-4 w-4 text-primary" />
+              <div className="flex flex-col items-end">
+                <span className="text-[10px] uppercase tracking-widest text-primary/80">Opens in</span>
+                <span className="font-mono text-xl font-bold text-primary">{marketCountdown}</span>
+              </div>
+            </div>
+          ) : status.phase !== "closed" && (
             <div className="flex items-center gap-2 text-muted-foreground">
               <Clock className="h-4 w-4" />
               <span className="font-mono text-sm" data-testid="text-time-remaining">{status.timeRemaining}</span>
-            </div>
-          )}
-          
-          {marketCountdown && (
-            <div className="flex items-center gap-2" data-testid="market-open-countdown">
-              <span className="text-xs uppercase tracking-wider text-primary/80">Opens in</span>
-              <span className="font-mono text-xl font-bold text-primary">{marketCountdown}</span>
             </div>
           )}
           

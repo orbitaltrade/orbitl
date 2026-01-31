@@ -78,11 +78,22 @@ class FinnhubService {
     console.log("[Finnhub] Pre-fetching stocks on startup...");
     this.isFetching = true;
     try {
-      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 30));
-      if (stocks.length > 0) {
-        this.cachedStocks = stocks;
+      const allStocks: Stock[] = [];
+      // Fetch 10 stocks at a time to avoid rate limiting
+      for (let i = 0; i < 30; i += 10) {
+        const batch = TOP_STOCKS.slice(i, i + 10);
+        console.log(`[Finnhub] Fetching batch ${i/10 + 1}/3...`);
+        const stocks = await this.fetchMultipleQuotes(batch);
+        allStocks.push(...stocks);
+        // Small delay between batches to avoid rate limits
+        if (i + 10 < 30) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+      }
+      if (allStocks.length > 0) {
+        this.cachedStocks = allStocks;
         this.lastFetch = Date.now();
-        console.log(`[Finnhub] Pre-fetched ${stocks.length} stocks successfully`);
+        console.log(`[Finnhub] Pre-fetched ${allStocks.length} stocks successfully`);
       }
     } catch (error) {
       console.error("[Finnhub] Pre-fetch failed:", error);
@@ -265,16 +276,24 @@ class FinnhubService {
 
     this.isFetching = true;
     try {
-      // Fetch 30 stocks for better coverage
-      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 30));
-      
-      if (stocks.length > 0) {
-        this.cachedStocks = stocks;
-        this.lastFetch = now;
-        console.log(`[Finnhub] Fetched ${stocks.length} stocks`);
+      const allStocks: Stock[] = [];
+      // Fetch 10 stocks at a time to avoid rate limiting
+      for (let i = 0; i < 30; i += 10) {
+        const batch = TOP_STOCKS.slice(i, i + 10);
+        const stocks = await this.fetchMultipleQuotes(batch);
+        allStocks.push(...stocks);
+        if (i + 10 < 30) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
       }
       
-      return stocks.length > 0 ? stocks : this.cachedStocks;
+      if (allStocks.length > 0) {
+        this.cachedStocks = allStocks;
+        this.lastFetch = now;
+        console.log(`[Finnhub] Fetched ${allStocks.length} stocks`);
+      }
+      
+      return allStocks.length > 0 ? allStocks : this.cachedStocks;
     } catch (error) {
       console.error("[Finnhub] Error fetching stocks:", error);
       return this.cachedStocks;

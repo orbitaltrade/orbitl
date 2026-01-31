@@ -2,7 +2,7 @@ import { Settings, User, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
-import rocketLogoPath from "@assets/rocket_logo.png";
+import rocketLogoPath from "@assets/rocket_logo_square.png";
 
 interface HeaderProps {
   currentTime: string;

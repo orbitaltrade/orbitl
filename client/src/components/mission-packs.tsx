@@ -55,7 +55,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
   return (
     <div className="space-y-4">
       <div className="flex items-center">
-        <h3 className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground" data-testid="text-mission-packs-header">
+        <h3 className="text-[10px] font-medium uppercase tracking-[0.2em] text-white" data-testid="text-mission-packs-header">
           Choose Your Mission
         </h3>
       </div>

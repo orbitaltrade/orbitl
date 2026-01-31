@@ -238,10 +238,10 @@ export function StockTable({
                           onToggleWatchlist(stock.id);
                         }}
                         data-testid={`watchlist-btn-${stock.symbol}`}
-                        title={isInWatchlist ? "In Watchlist" : "Add to Watchlist"}
+                        title={isInWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}
                       >
                         {isInWatchlist ? (
-                          <div className="w-4 h-0.5 bg-emerald-400 rounded-full" />
+                          <div className="w-4 h-0.5 bg-rose-500 rounded-full" />
                         ) : (
                           <Plus className="h-4 w-4" />
                         )}

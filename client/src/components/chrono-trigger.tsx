@@ -166,22 +166,11 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
   // Icon positions in image: 0 = sunrise (left), 1 = sun (middle), 2 = moon (right)
   const iconPosition = status.phase === "closed" ? 2 : getTimeOfDayIconPosition();
   const [countdown, setCountdown] = useState<{ minutes: number; seconds: number } | null>(null);
-  const [marketCountdown, setMarketCountdown] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(() => {
     return localStorage.getItem('marketAlertSound') === 'true';
   });
   const hasPlayedRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  // Market open countdown
-  useEffect(() => {
-    const updateMarketCountdown = () => {
-      setMarketCountdown(getMarketOpenCountdown());
-    };
-    updateMarketCountdown();
-    const interval = setInterval(updateMarketCountdown, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   // Initialize audio element
   useEffect(() => {
@@ -314,13 +303,6 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
             <Clock className="h-4 w-4" />
             <span className="font-mono text-sm" data-testid="text-time-remaining">{status.timeRemaining}</span>
           </div>
-          
-          {marketCountdown && (
-            <div className="flex items-center gap-2" data-testid="market-open-countdown">
-              <span className="text-[10px] uppercase tracking-wider text-primary/80">Opens in</span>
-              <span className="font-mono text-sm font-semibold text-primary">{marketCountdown}</span>
-            </div>
-          )}
           
           <div className="flex items-center gap-3">
             <Button

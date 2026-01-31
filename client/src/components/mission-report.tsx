@@ -300,7 +300,7 @@ export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, 
           </div>
         </div>
 
-        {!isMarketOpen && marketCountdown && (
+        {isBust && !isMarketOpen && marketCountdown && (
           <div className="rounded-lg bg-primary/10 border border-primary/30 p-4">
             <div className="flex items-center gap-3">
               <Clock className="h-6 w-6 text-primary" />
@@ -311,20 +311,6 @@ export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, 
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Until 9:30 AM ET
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {isMarketOpen && (
-          <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-4">
-            <div className="flex items-center gap-3">
-              <TrendingUp className="h-6 w-6 text-emerald-400" />
-              <div>
-                <p className="text-xs text-emerald-400 uppercase tracking-wider font-semibold">Market Status</p>
-                <p className="font-mono text-lg font-bold text-emerald-400">
-                  Markets Open
                 </p>
               </div>
             </div>

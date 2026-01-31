@@ -81,6 +81,7 @@ export function StockPreviewModal({
   isPending 
 }: StockPreviewModalProps) {
   const [showForecast, setShowForecast] = useState(false);
+  const [showChart, setShowChart] = useState(false);
   const [chartTimeframe, setChartTimeframe] = useState<ChartTimeframe>("d");
   
   // Fetch AI insight for this stock
@@ -183,36 +184,6 @@ export function StockPreviewModal({
               <p className="font-mono font-semibold text-foreground" data-testid="preview-marketcap">
                 {formatMarketCap(stock.marketCap)}
               </p>
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-border overflow-hidden">
-            <div className="bg-black/30 px-3 py-2 text-xs text-muted-foreground border-b border-border flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <Calendar className="h-3 w-3" />
-                <span>{timeframeLabels[chartTimeframe]} Chart</span>
-              </div>
-              <Select value={chartTimeframe} onValueChange={(v) => setChartTimeframe(v as ChartTimeframe)}>
-                <SelectTrigger className="h-6 w-24 text-xs bg-black/30 border-border" data-testid="select-chart-timeframe">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="d" data-testid="option-daily">Daily</SelectItem>
-                  <SelectItem value="w" data-testid="option-weekly">Weekly</SelectItem>
-                  <SelectItem value="m" data-testid="option-monthly">Monthly</SelectItem>
-                  <SelectItem value="q" data-testid="option-quarterly">Quarterly</SelectItem>
-                  <SelectItem value="y" data-testid="option-yearly">Yearly</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div data-testid="chart-container">
-              <img 
-                src={chartUrl}
-                alt={`${stock.symbol} ${timeframeLabels[chartTimeframe].toLowerCase()} chart`}
-                className="w-full h-auto"
-                style={{ filter: 'invert(1) hue-rotate(180deg)', backgroundColor: '#000' }}
-                data-testid="preview-chart"
-              />
             </div>
           </div>
 
@@ -362,6 +333,53 @@ export function StockPreviewModal({
                     Click to generate a 1-day price movement forecast using AI analysis.
                   </p>
                 )}
+              </div>
+            )}
+          </div>
+
+          {/* Collapsible Chart Section */}
+          <div className="rounded-lg border border-primary/30 bg-primary/5 overflow-hidden" data-testid="chart-section">
+            <button
+              onClick={() => setShowChart(!showChart)}
+              className="w-full flex items-center justify-between p-3 hover-elevate transition-colors"
+              data-testid="button-toggle-chart"
+            >
+              <div className="flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-primary" />
+                <span className="text-sm font-semibold text-primary">Price Chart</span>
+              </div>
+              {showChart ? (
+                <ChevronUp className="h-4 w-4 text-primary" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-primary" />
+              )}
+            </button>
+            
+            {showChart && (
+              <div className="px-3 pb-3 space-y-2">
+                <div className="flex items-center justify-end">
+                  <Select value={chartTimeframe} onValueChange={(v) => setChartTimeframe(v as ChartTimeframe)}>
+                    <SelectTrigger className="h-6 w-24 text-xs bg-black/30 border-primary/30" data-testid="select-chart-timeframe">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="d" data-testid="option-daily">Daily</SelectItem>
+                      <SelectItem value="w" data-testid="option-weekly">Weekly</SelectItem>
+                      <SelectItem value="m" data-testid="option-monthly">Monthly</SelectItem>
+                      <SelectItem value="q" data-testid="option-quarterly">Quarterly</SelectItem>
+                      <SelectItem value="y" data-testid="option-yearly">Yearly</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="rounded-md overflow-hidden border border-primary/20" data-testid="chart-container">
+                  <img 
+                    src={chartUrl}
+                    alt={`${stock.symbol} ${timeframeLabels[chartTimeframe].toLowerCase()} chart`}
+                    className="w-full h-auto"
+                    style={{ filter: 'invert(1) hue-rotate(180deg)', backgroundColor: '#000' }}
+                    data-testid="preview-chart"
+                  />
+                </div>
               </div>
             )}
           </div>

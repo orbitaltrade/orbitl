@@ -57,8 +57,8 @@ export interface IStorage {
 }
 
 function getMarketPhase(): MarketPhase {
-  // TEMPORARY: Force liftoff phase for demo
-  return "liftoff";
+  // TEMPORARY: Force fueling phase for demo
+  return "fueling";
   
   const now = new Date();
   

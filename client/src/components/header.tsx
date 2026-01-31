@@ -1,7 +1,8 @@
-import { Rocket, Settings, User, LogIn } from "lucide-react";
+import { Settings, User, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
+import rocketLogoPath from "@assets/rocket_logo.png";
 
 interface HeaderProps {
   currentTime: string;
@@ -16,9 +17,11 @@ export function Header({ currentTime, onOpenSettings }: HeaderProps) {
       <div className="flex h-16 items-center justify-between px-6">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/30">
-              <Rocket className="h-5 w-5 text-primary" />
-            </div>
+            <img 
+              src={rocketLogoPath} 
+              alt="ORBITL Logo" 
+              className="h-10 w-10 rounded-lg"
+            />
             <div>
               <h1 className="text-lg font-bold tracking-tight" data-testid="text-app-title">
                 <span className="text-gold-gradient">ORBITL.</span>

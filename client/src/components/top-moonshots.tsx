@@ -16,6 +16,7 @@ interface TopMoonshotsProps {
 export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps) {
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  const [displayCount, setDisplayCount] = useState(10);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -26,16 +27,17 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
     }
   };
 
-  const topPerformers = [...stocks]
-    .sort((a, b) => {
-      const multiplier = sortDirection === "desc" ? 1 : -1;
-      if (sortField === "change") {
-        return multiplier * ((b.changePercent || 0) - (a.changePercent || 0));
-      } else {
-        return multiplier * ((b.price || 0) - (a.price || 0));
-      }
-    })
-    .slice(0, 10);
+  const sortedStocks = [...stocks].sort((a, b) => {
+    const multiplier = sortDirection === "desc" ? 1 : -1;
+    if (sortField === "change") {
+      return multiplier * ((b.changePercent || 0) - (a.changePercent || 0));
+    } else {
+      return multiplier * ((b.price || 0) - (a.price || 0));
+    }
+  });
+
+  const topPerformers = sortedStocks.slice(0, displayCount);
+  const hasMore = sortedStocks.length > displayCount;
 
   return (
     <Card className="bg-card/50 border-primary/20">
@@ -122,6 +124,15 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                 </div>
               </button>
             ))}
+            {hasMore && (
+              <button
+                onClick={() => setDisplayCount(prev => prev + 10)}
+                className="w-full py-2 mt-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors border-t border-primary/10"
+                data-testid="button-load-more-moonshots"
+              >
+                LOAD MORE
+              </button>
+            )}
           </div>
         )}
       </CardContent>

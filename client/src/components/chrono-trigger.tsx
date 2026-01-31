@@ -260,10 +260,6 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
               )}
             </Button>
             <div className="flex items-center gap-1.5">
-              <div className={`h-2 w-2 rounded-full ${status.actionsEnabled.watchlist ? 'bg-emerald-500' : 'bg-slate-600'}`} />
-              <span className="text-xs text-muted-foreground">Watchlist</span>
-            </div>
-            <div className="flex items-center gap-1.5">
               <div className={`h-2 w-2 rounded-full ${status.actionsEnabled.trade ? 'bg-emerald-500' : 'bg-slate-600'}`} />
               <span className="text-xs text-muted-foreground">Trading</span>
             </div>

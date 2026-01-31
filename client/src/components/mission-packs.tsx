@@ -75,7 +75,8 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
             >
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col items-start gap-1">
+                    <span className="text-[10px] text-white uppercase tracking-wide font-semibold">Risk</span>
                     <div className="relative">
                       <div className="flex gap-[1px] rounded overflow-hidden">
                         {[1, 2, 3, 4].map((level) => {
@@ -103,7 +104,6 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                         }}
                       />
                     </div>
-                    <span className="text-[9px] text-white uppercase tracking-wide font-semibold">Risk</span>
                   </div>
                   {isSelected && (
                     <div className={`flex h-10 w-10 items-center justify-center rounded ${colors.bg}`}>

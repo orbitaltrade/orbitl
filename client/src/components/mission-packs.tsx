@@ -90,6 +90,15 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                           <path d="M 10 50 A 40 40 0 0 1 30 18" fill="#22c55e" />
                           <path d="M 30 18 A 40 40 0 0 1 70 18" fill="#eab308" />
                           <path d="M 70 18 A 40 40 0 0 1 90 50" fill="#ef4444" />
+                          <line 
+                            x1={50 + 28 * Math.cos(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
+                            y1={50 - 28 * Math.sin(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
+                            x2={50 + 42 * Math.cos(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
+                            y2={50 - 42 * Math.sin(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
+                            stroke="white" 
+                            strokeWidth="3" 
+                            strokeLinecap="round"
+                          />
                           <circle cx="50" cy="50" r="6" fill="#1a1a1a" />
                           <line 
                             x1="50" 

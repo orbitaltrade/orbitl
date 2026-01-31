@@ -55,6 +55,7 @@ class FinnhubService {
   private cacheTimeout = 60000; // 1 minute cache for fresher data
   private isFetching: boolean = false;
   private lastRefreshHour: number = -1;
+  private initialFetchPromise: Promise<void> | null = null;
   
   // WebSocket for live data
   private ws: WebSocket | null = null;
@@ -68,13 +69,14 @@ class FinnhubService {
     this.apiKey = key;
     console.log("[Finnhub] API key configured");
     // Pre-fetch stocks on startup so we have data ready
-    this.prefetchStocks();
+    this.initialFetchPromise = this.prefetchStocks();
     // Start WebSocket connection when API key is set (with delay to avoid rate limits)
     setTimeout(() => this.connectWebSocket(), 30000);
   }
   
-  private async prefetchStocks() {
+  private async prefetchStocks(): Promise<void> {
     console.log("[Finnhub] Pre-fetching stocks on startup...");
+    this.isFetching = true;
     try {
       const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 20));
       if (stocks.length > 0) {
@@ -84,6 +86,8 @@ class FinnhubService {
       }
     } catch (error) {
       console.error("[Finnhub] Pre-fetch failed:", error);
+    } finally {
+      this.isFetching = false;
     }
   }
   

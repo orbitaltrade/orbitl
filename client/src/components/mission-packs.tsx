@@ -90,26 +90,17 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                           <path d="M 10 50 A 40 40 0 0 1 30 18" fill="#22c55e" />
                           <path d="M 30 18 A 40 40 0 0 1 70 18" fill="#eab308" />
                           <path d="M 70 18 A 40 40 0 0 1 90 50" fill="#ef4444" />
+                          <circle cx="50" cy="50" r="5" fill="#1a1a1a" />
                           <line 
-                            x1={50 + 28 * Math.cos(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
-                            y1={50 - 28 * Math.sin(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
-                            x2={50 + 42 * Math.cos(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
-                            y2={50 - 42 * Math.sin(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
+                            x1="50" 
+                            y1="50" 
+                            x2={50 + 35 * Math.cos(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
+                            y2={50 - 35 * Math.sin(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
                             stroke="white" 
                             strokeWidth="3" 
                             strokeLinecap="round"
                           />
-                          <circle cx="50" cy="50" r="6" fill="#1a1a1a" />
-                          <line 
-                            x1="50" 
-                            y1="50" 
-                            x2={50 + 32 * Math.cos(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
-                            y2={50 - 32 * Math.sin(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
-                            stroke="#111" 
-                            strokeWidth="4" 
-                            strokeLinecap="round"
-                          />
-                          <circle cx="50" cy="50" r="3" fill="#333" />
+                          <circle cx="50" cy="50" r="3" fill="white" />
                         </svg>
                       </div>
                       <span className="text-[7px] text-white/50 uppercase tracking-wide font-medium">Risk Meter</span>

@@ -62,6 +62,66 @@ function getTimeOfDayIconPosition(): number {
   return 1; // sun
 }
 
+function getMarketOpenCountdown(): string | null {
+  const now = new Date();
+  const etFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+  
+  const parts = etFormatter.formatToParts(now);
+  const getPart = (type: string) => parts.find(p => p.type === type)?.value || '0';
+  
+  const etYear = parseInt(getPart('year'));
+  const etMonth = parseInt(getPart('month')) - 1;
+  const etDay = parseInt(getPart('day'));
+  const etHour = parseInt(getPart('hour'));
+  const etMinute = parseInt(getPart('minute'));
+  const etDayOfWeek = new Date(etYear, etMonth, etDay).getDay();
+  
+  const marketOpenHour = 9;
+  const marketOpenMinute = 30;
+  const marketCloseHour = 16;
+  
+  const isBeforeOpen = etHour < marketOpenHour || (etHour === marketOpenHour && etMinute < marketOpenMinute);
+  const isAfterClose = etHour >= marketCloseHour;
+  const isWeekend = etDayOfWeek === 0 || etDayOfWeek === 6;
+  const isMarketOpen = !isWeekend && !isBeforeOpen && !isAfterClose;
+  
+  if (isMarketOpen) {
+    return null;
+  }
+  
+  let daysToAdd = 0;
+  if (isWeekend) {
+    daysToAdd = etDayOfWeek === 0 ? 1 : 2;
+  } else if (isAfterClose) {
+    daysToAdd = etDayOfWeek === 5 ? 3 : 1;
+  }
+  
+  const nextOpen = new Date(etYear, etMonth, etDay + daysToAdd, marketOpenHour, marketOpenMinute, 0, 0);
+  const etOffset = new Date().toLocaleString('en-US', { timeZone: 'America/New_York' });
+  const localOffset = new Date().toLocaleString('en-US');
+  const diff = new Date(localOffset).getTime() - new Date(etOffset).getTime();
+  
+  const targetTime = new Date(nextOpen.getTime() + diff);
+  const remaining = targetTime.getTime() - now.getTime();
+  
+  if (remaining <= 0) return null;
+  
+  const hours = Math.floor(remaining / (1000 * 60 * 60));
+  const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+  
+  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
 function getLiftoffCountdown(): { minutes: number; seconds: number } | null {
   const now = new Date();
   const etFormatter = new Intl.DateTimeFormat('en-US', {
@@ -106,11 +166,22 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
   // Icon positions in image: 0 = sunrise (left), 1 = sun (middle), 2 = moon (right)
   const iconPosition = status.phase === "closed" ? 2 : getTimeOfDayIconPosition();
   const [countdown, setCountdown] = useState<{ minutes: number; seconds: number } | null>(null);
+  const [marketCountdown, setMarketCountdown] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(() => {
     return localStorage.getItem('marketAlertSound') === 'true';
   });
   const hasPlayedRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Market open countdown
+  useEffect(() => {
+    const updateMarketCountdown = () => {
+      setMarketCountdown(getMarketOpenCountdown());
+    };
+    updateMarketCountdown();
+    const interval = setInterval(updateMarketCountdown, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Initialize audio element
   useEffect(() => {
@@ -243,6 +314,13 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
             <Clock className="h-4 w-4" />
             <span className="font-mono text-sm" data-testid="text-time-remaining">{status.timeRemaining}</span>
           </div>
+          
+          {marketCountdown && (
+            <div className="flex items-center gap-2" data-testid="market-open-countdown">
+              <span className="text-[10px] uppercase tracking-wider text-primary/80">Opens in</span>
+              <span className="font-mono text-sm font-semibold text-primary">{marketCountdown}</span>
+            </div>
+          )}
           
           <div className="flex items-center gap-3">
             <Button

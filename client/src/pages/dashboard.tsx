@@ -7,6 +7,7 @@ import { FlightCommander } from "@/components/flight-commander";
 import { StockTable } from "@/components/stock-table";
 import { StockSearch } from "@/components/stock-search";
 import { WatchlistPanel } from "@/components/watchlist-panel";
+import { TopMoonshots } from "@/components/top-moonshots";
 import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
@@ -245,6 +246,12 @@ export default function Dashboard() {
               items={watchlist}
               onRemove={handleRemoveFromWatchlist}
               onSelect={handleWatchlistSelect}
+            />
+            
+            <TopMoonshots
+              stocks={allStocks}
+              onSelect={handleStockPreview}
+              isLoading={isStocksLoading}
             />
           </div>
         </div>

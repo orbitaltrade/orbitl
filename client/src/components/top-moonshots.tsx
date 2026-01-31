@@ -51,7 +51,7 @@ interface TopMoonshotsProps {
 export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps) {
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
-  const [displayCount, setDisplayCount] = useState(5);
+  const [displayCount, setDisplayCount] = useState(10);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const handleSort = (field: SortField) => {

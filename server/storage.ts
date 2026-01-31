@@ -159,6 +159,16 @@ const MOCK_STOCKS: Stock[] = [
   { id: "8", symbol: "AMC", name: "AMC Entertainment", price: 5.67, change: 0.89, changePercent: 18.6, volume: 42000000, relativeVolume: 4.5, marketCap: 2800000000, shortFloat: 22 },
   { id: "9", symbol: "PG", name: "Procter & Gamble", price: 162.34, change: 1.23, changePercent: 0.76, volume: 8000000, relativeVolume: 0.9, marketCap: 385000000000, beta: 0.4 },
   { id: "10", symbol: "JNJ", name: "Johnson & Johnson", price: 156.78, change: 0.89, changePercent: 0.57, volume: 6500000, relativeVolume: 0.8, marketCap: 378000000000, beta: 0.5 },
+  { id: "11", symbol: "AMD", name: "Advanced Micro Devices", price: 178.92, change: 8.45, changePercent: 4.95, volume: 48000000, relativeVolume: 2.1, marketCap: 289000000000, beta: 1.8 },
+  { id: "12", symbol: "META", name: "Meta Platforms", price: 512.34, change: 15.67, changePercent: 3.15, volume: 32000000, relativeVolume: 1.8, marketCap: 1350000000000, beta: 1.3 },
+  { id: "13", symbol: "GOOGL", name: "Alphabet Inc", price: 175.89, change: 4.23, changePercent: 2.47, volume: 28000000, relativeVolume: 1.5, marketCap: 2180000000000, beta: 1.1 },
+  { id: "14", symbol: "MSFT", name: "Microsoft Corp", price: 425.67, change: 8.90, changePercent: 2.14, volume: 25000000, relativeVolume: 1.3, marketCap: 3150000000000, beta: 0.9 },
+  { id: "15", symbol: "AMZN", name: "Amazon.com Inc", price: 198.45, change: 5.67, changePercent: 2.94, volume: 45000000, relativeVolume: 1.6, marketCap: 2050000000000, beta: 1.2 },
+  { id: "16", symbol: "PLTR", name: "Palantir Technologies", price: 24.56, change: 2.34, changePercent: 10.53, volume: 65000000, relativeVolume: 3.2, marketCap: 54000000000, beta: 2.1 },
+  { id: "17", symbol: "SOFI", name: "SoFi Technologies", price: 8.92, change: 0.78, changePercent: 9.58, volume: 38000000, relativeVolume: 2.8, marketCap: 9200000000, shortFloat: 12 },
+  { id: "18", symbol: "NIO", name: "NIO Inc", price: 5.23, change: 0.45, changePercent: 9.41, volume: 52000000, relativeVolume: 2.4, marketCap: 10500000000, beta: 1.9 },
+  { id: "19", symbol: "COIN", name: "Coinbase Global", price: 245.78, change: 18.90, changePercent: 8.33, volume: 12000000, relativeVolume: 2.5, marketCap: 62000000000, beta: 3.2 },
+  { id: "20", symbol: "RIVN", name: "Rivian Automotive", price: 12.45, change: 0.89, changePercent: 7.69, volume: 28000000, relativeVolume: 1.9, marketCap: 12500000000, beta: 2.4 },
 ];
 
 const MISSION_PACKS: MissionPack[] = [
@@ -270,7 +280,7 @@ export class MemStorage implements IStorage {
     
     const stocks = liveStocks.length > 0 ? liveStocks : MOCK_STOCKS;
     
-    if (!packId) return stocks.slice(0, 10);
+    if (!packId) return stocks;
 
     switch (packId) {
       case "bluechip": {
@@ -303,7 +313,7 @@ export class MemStorage implements IStorage {
         ).slice(0, 10);
       }
       default:
-        return stocks.slice(0, 10);
+        return stocks;
     }
   }
 

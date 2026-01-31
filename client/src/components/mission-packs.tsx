@@ -91,7 +91,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                         {[1, 2, 3, 4].map((bar) => (
                           <div
                             key={bar}
-                            className={`w-2 ${
+                            className={`w-[7px] ${
                               bar <= (riskByPackId[pack.id]?.bars || 1)
                                 ? bar <= 1 ? 'bg-emerald-700' 
                                   : bar <= 2 ? 'bg-amber-600' 
@@ -99,7 +99,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                                   : 'bg-rose-800'
                                 : 'bg-muted-foreground/20'
                             }`}
-                            style={{ height: `${bar * 4 + 6}px`, borderRadius: '2px' }}
+                            style={{ height: `${bar * 3.5 + 5}px`, borderRadius: '2px' }}
                           />
                         ))}
                       </div>

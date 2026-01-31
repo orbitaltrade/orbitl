@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, TrendingDown, ArrowUpDown, Volume2, BarChart3, Eye, RefreshCw, Plus } from "lucide-react";
+import { TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, Volume2, BarChart3, Eye, RefreshCw, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -12,6 +12,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Stock, MarketPhase } from "@shared/schema";
+
+type SortColumn = "rank" | "symbol" | "price" | "change" | "volume" | "relVol" | "mktCap";
+type SortDirection = "asc" | "desc";
 
 interface StockTableProps {
   stocks: Stock[];
@@ -99,6 +102,58 @@ export function StockTable({
   isLoading,
 }: StockTableProps) {
   const canWatch = marketPhase !== "closed";
+  const [sortColumn, setSortColumn] = useState<SortColumn>("change");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+
+  const handleSort = (column: SortColumn) => {
+    if (sortColumn === column) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      setSortColumn(column);
+      setSortDirection(column === "symbol" ? "asc" : "desc");
+    }
+  };
+
+  const sortedStocks = useMemo(() => {
+    const sorted = [...stocks];
+    sorted.sort((a, b) => {
+      let comparison = 0;
+      switch (sortColumn) {
+        case "rank":
+          comparison = stocks.indexOf(a) - stocks.indexOf(b);
+          break;
+        case "symbol":
+          comparison = a.symbol.localeCompare(b.symbol);
+          break;
+        case "price":
+          comparison = a.price - b.price;
+          break;
+        case "change":
+          comparison = a.changePercent - b.changePercent;
+          break;
+        case "volume":
+          comparison = a.volume - b.volume;
+          break;
+        case "relVol":
+          comparison = a.relativeVolume - b.relativeVolume;
+          break;
+        case "mktCap":
+          comparison = a.marketCap - b.marketCap;
+          break;
+      }
+      return sortDirection === "asc" ? comparison : -comparison;
+    });
+    return sorted;
+  }, [stocks, sortColumn, sortDirection]);
+
+  const SortIcon = ({ column }: { column: SortColumn }) => {
+    if (sortColumn !== column) {
+      return <ArrowUpDown className="h-3 w-3 opacity-50" />;
+    }
+    return sortDirection === "asc" 
+      ? <ArrowUp className="h-3 w-3 text-primary" />
+      : <ArrowDown className="h-3 w-3 text-primary" />;
+  };
 
   if (isLoading) {
     return (
@@ -135,34 +190,76 @@ export function StockTable({
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <TableHead 
+                className="w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                onClick={() => handleSort("rank")}
+                data-testid="sort-rank"
+              >
                 <div className="flex items-center gap-1">
                   Rank
+                  <SortIcon column="rank" />
                 </div>
               </TableHead>
-              <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Symbol
+              <TableHead 
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                onClick={() => handleSort("symbol")}
+                data-testid="sort-symbol"
+              >
+                <div className="flex items-center gap-1">
+                  Symbol
+                  <SortIcon column="symbol" />
+                </div>
               </TableHead>
-              <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Price
+              <TableHead 
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                onClick={() => handleSort("price")}
+                data-testid="sort-price"
+              >
+                <div className="flex items-center gap-1">
+                  Price
+                  <SortIcon column="price" />
+                </div>
               </TableHead>
-              <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <TableHead 
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                onClick={() => handleSort("change")}
+                data-testid="sort-change"
+              >
                 <div className="flex items-center gap-1">
                   Change
-                  <ArrowUpDown className="h-3 w-3" />
+                  <SortIcon column="change" />
                 </div>
               </TableHead>
-              <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <TableHead 
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                onClick={() => handleSort("volume")}
+                data-testid="sort-volume"
+              >
                 <div className="flex items-center gap-1">
                   <Volume2 className="h-3 w-3" />
                   Volume
+                  <SortIcon column="volume" />
                 </div>
               </TableHead>
-              <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Rel Vol
+              <TableHead 
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                onClick={() => handleSort("relVol")}
+                data-testid="sort-relvol"
+              >
+                <div className="flex items-center gap-1">
+                  Rel Vol
+                  <SortIcon column="relVol" />
+                </div>
               </TableHead>
-              <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Mkt Cap
+              <TableHead 
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                onClick={() => handleSort("mktCap")}
+                data-testid="sort-mktcap"
+              >
+                <div className="flex items-center gap-1">
+                  Mkt Cap
+                  <SortIcon column="mktCap" />
+                </div>
               </TableHead>
               <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Actions
@@ -170,9 +267,10 @@ export function StockTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {stocks.map((stock, index) => {
+            {sortedStocks.map((stock) => {
               const isPositive = stock.changePercent >= 0;
               const isInWatchlist = watchlist.includes(stock.id);
+              const originalRank = stocks.findIndex(s => s.id === stock.id) + 1;
 
               return (
                 <TableRow 
@@ -184,10 +282,10 @@ export function StockTable({
                   <TableCell className="font-mono text-sm">
                     <Badge 
                       variant="outline" 
-                      className={`border-0 ${index === 0 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+                      className={`border-0 ${originalRank === 1 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
                       data-testid={`badge-rank-${stock.symbol}`}
                     >
-                      #{index + 1}
+                      #{originalRank}
                     </Badge>
                   </TableCell>
                   <TableCell>

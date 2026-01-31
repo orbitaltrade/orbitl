@@ -190,7 +190,7 @@ const MISSION_PACKS: MissionPack[] = [
     description: "Safer trades on NVDA, TSLA, or AAPL when they are moving fast.",
     algorithm: "Mkt Cap > 200B, Rel Vol > 2.0",
     icon: "zap",
-    color: "blue",
+    color: "rose",
     level: 2
   },
   {
@@ -200,7 +200,7 @@ const MISSION_PACKS: MissionPack[] = [
     description: "Potential squeeze candidates with high short interest and increasing price.",
     algorithm: "Short Float > 20%, Price increasing",
     icon: "orbit",
-    color: "rose",
+    color: "blue",
     level: 3
   },
   {

@@ -31,9 +31,9 @@ export function BreakingNews() {
               <span key={i} className="inline-flex items-center gap-3">
                 <span className="inline-flex items-center gap-1.5">
                   {item.isUp ? (
-                    <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
+                    <TrendingUp className="h-5 w-5 text-emerald-500" />
                   ) : (
-                    <TrendingDown className="h-3.5 w-3.5 text-rose-500" />
+                    <TrendingDown className="h-5 w-5 text-rose-500" />
                   )}
                   <span className="font-mono font-bold text-primary" data-testid={`news-symbol-${item.symbol}-${i}`}>
                     {item.symbol}

@@ -1,4 +1,4 @@
-import { Rocket, Zap, Orbit } from "lucide-react";
+import { Rocket, Zap, Orbit, ArrowUp } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { MissionPack } from "@shared/schema";
@@ -13,9 +13,9 @@ const RocketDown = ({ className }: { className?: string }) => (
   <Rocket className={`${className} -scale-y-100`} />
 );
 
-const iconMap: Record<string, typeof Rocket | typeof RocketDown> = {
+const iconMap: Record<string, typeof Rocket | typeof RocketDown | typeof ArrowUp> = {
   rocket: Rocket,
-  zap: Zap,
+  zap: ArrowUp,
   orbit: Orbit,
   parachute: RocketDown,
 };

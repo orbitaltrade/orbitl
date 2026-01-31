@@ -220,7 +220,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
       
       <div className="relative flex items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <div className={`flex h-14 w-14 items-center justify-center rounded border ${config.borderColor} bg-black/40`}>
+          <div className="flex h-14 w-14 items-center justify-center">
             {status.phase === "closed" ? (
               /* Crescent Moon - cleaner design */
               <div className="relative h-8 w-8 flex items-center justify-center">

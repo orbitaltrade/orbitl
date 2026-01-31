@@ -1,4 +1,4 @@
-import { Rocket, Zap, Orbit, ArrowDownToLine } from "lucide-react";
+import { Rocket, Zap, Orbit } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { MissionPack } from "@shared/schema";
@@ -9,11 +9,15 @@ interface MissionPacksProps {
   onSelectPack: (packId: string) => void;
 }
 
-const iconMap: Record<string, typeof Rocket> = {
+const RocketDown = ({ className }: { className?: string }) => (
+  <Rocket className={`${className} rotate-180`} />
+);
+
+const iconMap: Record<string, typeof Rocket | typeof RocketDown> = {
   rocket: Rocket,
   zap: Zap,
   orbit: Orbit,
-  parachute: ArrowDownToLine,
+  parachute: RocketDown,
 };
 
 const colorMap: Record<string, { bg: string; border: string; text: string }> = {

@@ -1,8 +1,18 @@
-import { X, TrendingUp, TrendingDown, Target, Shield, Zap, BarChart3, Activity, Clock } from "lucide-react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { X, TrendingUp, TrendingDown, Target, Shield, Zap, BarChart3, Activity, Clock, Volume2, DollarSign, ExternalLink, Rocket, Loader2, AlertTriangle, ChevronDown, ChevronUp, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import type { Stock } from "@shared/schema";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { Stock, AiInsight } from "@shared/schema";
 
 interface TechnicalPlayModalProps {
   stock: Stock | null;
@@ -62,12 +72,70 @@ function getPlayType(stock: Stock): { type: string; description: string } {
   }
 }
 
+function formatVolume(volume: number): string {
+  if (volume >= 1000000000) {
+    return `${(volume / 1000000000).toFixed(1)}B`;
+  }
+  if (volume >= 1000000) {
+    return `${(volume / 1000000).toFixed(1)}M`;
+  }
+  if (volume >= 1000) {
+    return `${(volume / 1000).toFixed(1)}K`;
+  }
+  return volume.toString();
+}
+
+function formatMarketCap(cap: number): string {
+  if (cap >= 1000000000000) {
+    return `$${(cap / 1000000000000).toFixed(1)}T`;
+  }
+  if (cap >= 1000000000) {
+    return `$${(cap / 1000000000).toFixed(1)}B`;
+  }
+  if (cap >= 1000000) {
+    return `$${(cap / 1000000).toFixed(1)}M`;
+  }
+  return `$${cap.toLocaleString()}`;
+}
+
+interface StockForecast {
+  stockId: string;
+  symbol: string;
+  name: string;
+  currentPrice: number;
+  generatedAt: string;
+  direction: "bullish" | "bearish" | "neutral";
+  confidence: number;
+  priceTarget: number;
+  expectedMove: string;
+  keyFactors: string[];
+  riskLevel: "low" | "medium" | "high";
+  summary: string;
+}
+
+type ChartTimeframe = "d" | "w" | "m" | "q" | "y";
+
 export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModalProps) {
+  const [showForecast, setShowForecast] = useState(false);
+  const [showChart, setShowChart] = useState(false);
+  const [chartTimeframe, setChartTimeframe] = useState<ChartTimeframe>("d");
+  
   if (!isOpen || !stock) return null;
   
   const levels = calculateTechnicalLevels(stock);
   const play = getPlayType(stock);
   const isPositive = stock.changePercent >= 0;
+  
+  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=${chartTimeframe}&s=l`;
+  const timeframeLabels: Record<ChartTimeframe, string> = {
+    d: "Daily",
+    w: "Weekly",
+    m: "Monthly",
+    q: "Quarterly",
+    y: "Yearly"
+  };
+  const finvizUrl = `https://finviz.com/quote.ashx?t=${stock.symbol}`;
+  const tradingViewUrl = `https://www.tradingview.com/chart/?symbol=${stock.symbol}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -105,108 +173,47 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
           </Button>
         </div>
 
-        <div className="p-4 space-y-4 overflow-y-auto flex-1">
-          <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Zap className="h-4 w-4 text-primary" />
-              <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-                {play.type}
-              </span>
-            </div>
-            <p className="text-sm text-muted-foreground">{play.description}</p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-black/20 border border-border/30 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <BarChart3 className="h-4 w-4 text-muted-foreground" />
-                <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  Current Price
-                </span>
-              </div>
-              <p className="text-2xl font-bold font-mono text-foreground">
-                ${stock.price.toFixed(2)}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Vol: {stock.volume ? (stock.volume / 1000000).toFixed(1) + "M" : "N/A"}
-              </p>
-            </div>
-            
-            <div className="bg-black/20 border border-border/30 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <Activity className="h-4 w-4 text-muted-foreground" />
-                <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  Relative Volume
-                </span>
-              </div>
-              <p className="text-2xl font-bold font-mono text-foreground">
-                {stock.relativeVolume?.toFixed(1) || "N/A"}x
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                vs. average
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-              <Target className="h-4 w-4" />
-              Technical Levels
-            </h3>
-            
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs text-emerald-400 font-semibold">Entry</span>
-                  <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 text-xs">
-                    {levels.direction.toUpperCase()}
-                  </Badge>
-                </div>
-                <p className="text-xl font-bold font-mono text-emerald-400">${levels.entry}</p>
-              </div>
-              
-              <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-3">
-                <div className="flex items-center gap-1 mb-1">
-                  <Shield className="h-3 w-3 text-rose-400" />
-                  <span className="text-xs text-rose-400 font-semibold">Stop Loss</span>
-                </div>
-                <p className="text-xl font-bold font-mono text-rose-400">${levels.stopLoss}</p>
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-primary/10 border border-primary/20 rounded-lg p-3">
-                <span className="text-xs text-primary font-semibold">Target 1</span>
-                <p className="text-xl font-bold font-mono text-primary">${levels.target1}</p>
-              </div>
-              
-              <div className="bg-primary/10 border border-primary/20 rounded-lg p-3">
-                <span className="text-xs text-primary font-semibold">Target 2</span>
-                <p className="text-xl font-bold font-mono text-primary">${levels.target2}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between bg-black/20 border border-border/30 rounded-lg p-3">
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Risk/Reward Ratio</span>
-            </div>
-            <Badge 
-              variant="outline" 
-              className={parseFloat(levels.riskReward) >= 2 ? "border-emerald-500/30 text-emerald-400" : parseFloat(levels.riskReward) >= 1.5 ? "border-primary/30 text-primary" : "border-rose-500/30 text-rose-400"}
+        <Tabs defaultValue="range-trade" className="flex-1 flex flex-col overflow-hidden">
+          <TabsList className="w-full justify-start rounded-none border-b border-border/50 bg-transparent p-0 h-auto">
+            <TabsTrigger 
+              value="range-trade" 
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-3"
+              data-testid="tab-range-trade"
             >
-              1:{levels.riskReward}
-            </Badge>
-          </div>
+              <Target className="h-4 w-4 mr-2" />
+              Range Trade
+            </TabsTrigger>
+            <TabsTrigger 
+              value="overview" 
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-3"
+              data-testid="tab-overview"
+            >
+              <BarChart3 className="h-4 w-4 mr-2" />
+              Stock Overview
+            </TabsTrigger>
+          </TabsList>
 
-          {stock.news && (
-            <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
-              <span className="text-xs text-blue-400 font-semibold">Catalyst</span>
-              <p className="text-sm text-foreground mt-1">{stock.news}</p>
-            </div>
-          )}
-        </div>
+          <TabsContent value="range-trade" className="flex-1 overflow-y-auto m-0 p-4 space-y-4">
+            <RangeTradeContent stock={stock} levels={levels} play={play} isPositive={isPositive} />
+          </TabsContent>
+
+          <TabsContent value="overview" className="flex-1 overflow-y-auto m-0 p-4 space-y-4">
+            <StockOverviewContent 
+              stock={stock} 
+              isPositive={isPositive}
+              showForecast={showForecast}
+              setShowForecast={setShowForecast}
+              showChart={showChart}
+              setShowChart={setShowChart}
+              chartTimeframe={chartTimeframe}
+              setChartTimeframe={setChartTimeframe}
+              chartUrl={chartUrl}
+              timeframeLabels={timeframeLabels}
+              finvizUrl={finvizUrl}
+              tradingViewUrl={tradingViewUrl}
+            />
+          </TabsContent>
+        </Tabs>
 
         <div className="border-t border-border/50 p-4 bg-black/20">
           <Button 
@@ -219,5 +226,386 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
         </div>
       </Card>
     </div>
+  );
+}
+
+function RangeTradeContent({ stock, levels, play, isPositive }: { 
+  stock: Stock; 
+  levels: ReturnType<typeof calculateTechnicalLevels>; 
+  play: ReturnType<typeof getPlayType>;
+  isPositive: boolean;
+}) {
+  return (
+    <>
+      <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Zap className="h-4 w-4 text-primary" />
+          <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+            {play.type}
+          </span>
+        </div>
+        <p className="text-sm text-muted-foreground">{play.description}</p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="bg-black/20 border border-border/30 rounded-lg p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Current Price
+            </span>
+          </div>
+          <p className="text-2xl font-bold font-mono text-foreground">
+            ${stock.price.toFixed(2)}
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Vol: {stock.volume ? (stock.volume / 1000000).toFixed(1) + "M" : "N/A"}
+          </p>
+        </div>
+        
+        <div className="bg-black/20 border border-border/30 rounded-lg p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Activity className="h-4 w-4 text-muted-foreground" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Relative Volume
+            </span>
+          </div>
+          <p className="text-2xl font-bold font-mono text-foreground">
+            {stock.relativeVolume?.toFixed(1) || "N/A"}x
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            vs. average
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+          <Target className="h-4 w-4" />
+          Technical Levels
+        </h3>
+        
+        <div className="grid grid-cols-2 gap-3">
+          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-emerald-400 font-semibold">Entry</span>
+              <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 text-xs">
+                {levels.direction.toUpperCase()}
+              </Badge>
+            </div>
+            <p className="text-xl font-bold font-mono text-emerald-400">${levels.entry}</p>
+          </div>
+          
+          <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-3">
+            <div className="flex items-center gap-1 mb-1">
+              <Shield className="h-3 w-3 text-rose-400" />
+              <span className="text-xs text-rose-400 font-semibold">Stop Loss</span>
+            </div>
+            <p className="text-xl font-bold font-mono text-rose-400">${levels.stopLoss}</p>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-2 gap-3">
+          <div className="bg-primary/10 border border-primary/20 rounded-lg p-3">
+            <span className="text-xs text-primary font-semibold">Target 1</span>
+            <p className="text-xl font-bold font-mono text-primary">${levels.target1}</p>
+          </div>
+          
+          <div className="bg-primary/10 border border-primary/20 rounded-lg p-3">
+            <span className="text-xs text-primary font-semibold">Target 2</span>
+            <p className="text-xl font-bold font-mono text-primary">${levels.target2}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between bg-black/20 border border-border/30 rounded-lg p-3">
+        <div className="flex items-center gap-2">
+          <Clock className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm text-muted-foreground">Risk/Reward Ratio</span>
+        </div>
+        <Badge 
+          variant="outline" 
+          className={parseFloat(levels.riskReward) >= 2 ? "border-emerald-500/30 text-emerald-400" : parseFloat(levels.riskReward) >= 1.5 ? "border-primary/30 text-primary" : "border-rose-500/30 text-rose-400"}
+        >
+          1:{levels.riskReward}
+        </Badge>
+      </div>
+
+      {stock.news && (
+        <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
+          <span className="text-xs text-blue-400 font-semibold">Catalyst</span>
+          <p className="text-sm text-foreground mt-1">{stock.news}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function StockOverviewContent({ 
+  stock, 
+  isPositive,
+  showForecast,
+  setShowForecast,
+  showChart,
+  setShowChart,
+  chartTimeframe,
+  setChartTimeframe,
+  chartUrl,
+  timeframeLabels,
+  finvizUrl,
+  tradingViewUrl
+}: { 
+  stock: Stock; 
+  isPositive: boolean;
+  showForecast: boolean;
+  setShowForecast: (v: boolean) => void;
+  showChart: boolean;
+  setShowChart: (v: boolean) => void;
+  chartTimeframe: ChartTimeframe;
+  setChartTimeframe: (v: ChartTimeframe) => void;
+  chartUrl: string;
+  timeframeLabels: Record<ChartTimeframe, string>;
+  finvizUrl: string;
+  tradingViewUrl: string;
+}) {
+  const { data: insight, isLoading: insightLoading } = useQuery<AiInsight>({
+    queryKey: ["/api/ai-insight", stock?.id],
+    enabled: !!stock?.id,
+  });
+
+  const { data: forecast, isLoading: forecastLoading, refetch: fetchForecast } = useQuery<StockForecast>({
+    queryKey: ["/api/forecast", stock?.id],
+    enabled: false,
+  });
+
+  const handleToggleForecast = async () => {
+    if (!showForecast && !forecast) {
+      await fetchForecast();
+    }
+    setShowForecast(!showForecast);
+  };
+
+  return (
+    <>
+      <div className="flex items-center justify-between rounded-lg border border-border bg-black/20 p-4">
+        <div>
+          <h4 className="text-lg font-bold text-foreground">{stock.symbol}</h4>
+          <p className="text-sm text-muted-foreground">{stock.name}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-lg font-mono font-bold text-foreground">
+            ${stock.price.toFixed(2)}
+          </p>
+          <div className="flex items-center justify-end gap-1">
+            {isPositive ? (
+              <TrendingUp className="h-4 w-4 text-emerald-400" />
+            ) : (
+              <TrendingDown className="h-4 w-4 text-rose-400" />
+            )}
+            <span className={`text-sm font-medium ${isPositive ? "text-emerald-400" : "text-rose-400"}`}>
+              {isPositive ? "+" : ""}{stock.changePercent.toFixed(2)}%
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-border bg-black/20 p-3">
+          <div className="flex items-center gap-2 text-muted-foreground mb-1">
+            <Volume2 className="h-4 w-4" />
+            <span className="text-xs">Volume</span>
+          </div>
+          <p className="font-mono font-semibold text-foreground">
+            {stock.volume ? formatVolume(stock.volume) : "N/A"}
+          </p>
+        </div>
+        <div className="rounded-lg border border-border bg-black/20 p-3">
+          <div className="flex items-center gap-2 text-muted-foreground mb-1">
+            <DollarSign className="h-4 w-4" />
+            <span className="text-xs">Market Cap</span>
+          </div>
+          <p className="font-mono font-semibold text-foreground">
+            {stock.marketCap ? formatMarketCap(stock.marketCap) : "N/A"}
+          </p>
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Rocket className="h-4 w-4 text-primary" />
+          <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+            Quick Take
+          </span>
+        </div>
+        {insightLoading ? (
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span className="text-sm">Generating AI insight...</span>
+          </div>
+        ) : insight ? (
+          <p className="text-sm text-foreground leading-relaxed">{insight.message}</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            AI insight not available for this stock.
+          </p>
+        )}
+      </div>
+
+      <div className="rounded-lg border border-border/50 bg-black/20 overflow-hidden">
+        <button
+          onClick={handleToggleForecast}
+          className="w-full flex items-center justify-between p-3 hover-elevate"
+          data-testid="button-toggle-forecast"
+        >
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              1-Day Move Forecast
+            </span>
+          </div>
+          {showForecast ? (
+            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          )}
+        </button>
+        
+        {showForecast && (
+          <div className="border-t border-border/50 p-3">
+            {forecastLoading ? (
+              <div className="flex items-center gap-2 text-muted-foreground py-4 justify-center">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span className="text-sm">Generating forecast...</span>
+              </div>
+            ) : forecast ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    {forecast.direction === "bullish" ? (
+                      <TrendingUp className="h-5 w-5 text-emerald-400" />
+                    ) : forecast.direction === "bearish" ? (
+                      <TrendingDown className="h-5 w-5 text-rose-400" />
+                    ) : (
+                      <Activity className="h-5 w-5 text-yellow-400" />
+                    )}
+                    <span className={`font-semibold capitalize ${
+                      forecast.direction === "bullish" ? "text-emerald-400" : 
+                      forecast.direction === "bearish" ? "text-rose-400" : 
+                      "text-yellow-400"
+                    }`}>
+                      {forecast.direction}
+                    </span>
+                  </div>
+                  <Badge variant="outline" className="text-xs">
+                    {forecast.confidence}% confidence
+                  </Badge>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-black/30 rounded p-2">
+                    <span className="text-xs text-muted-foreground">Target</span>
+                    <p className="font-mono font-semibold text-primary">${forecast.priceTarget.toFixed(2)}</p>
+                  </div>
+                  <div className="bg-black/30 rounded p-2">
+                    <span className="text-xs text-muted-foreground">Expected Move</span>
+                    <p className="font-mono font-semibold text-foreground">{forecast.expectedMove}</p>
+                  </div>
+                </div>
+                
+                <p className="text-sm text-muted-foreground">{forecast.summary}</p>
+                
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className={`h-4 w-4 ${
+                    forecast.riskLevel === "high" ? "text-rose-400" :
+                    forecast.riskLevel === "medium" ? "text-yellow-400" :
+                    "text-emerald-400"
+                  }`} />
+                  <span className="text-xs text-muted-foreground">Risk: {forecast.riskLevel}</span>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                Forecast not available for this stock.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-lg border border-border/50 bg-black/20 overflow-hidden">
+        <button
+          onClick={() => setShowChart(!showChart)}
+          className="w-full flex items-center justify-between p-3 hover-elevate"
+          data-testid="button-toggle-chart"
+        >
+          <div className="flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Price Chart
+            </span>
+          </div>
+          {showChart ? (
+            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          )}
+        </button>
+        
+        {showChart && (
+          <div className="border-t border-border/50 p-3 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">Timeframe:</span>
+              <Select value={chartTimeframe} onValueChange={(v) => setChartTimeframe(v as ChartTimeframe)}>
+                <SelectTrigger className="w-[120px] h-8 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(timeframeLabels).map(([value, label]) => (
+                    <SelectItem key={value} value={value}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="rounded-lg overflow-hidden border border-primary/20">
+              <img 
+                src={chartUrl} 
+                alt={`${stock.symbol} chart`}
+                className="w-full h-auto"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1"
+          onClick={() => window.open(finvizUrl, '_blank')}
+          data-testid="button-finviz"
+        >
+          <ExternalLink className="h-4 w-4 mr-2" />
+          FinViz
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1"
+          onClick={() => window.open(tradingViewUrl, '_blank')}
+          data-testid="button-tradingview"
+        >
+          <ExternalLink className="h-4 w-4 mr-2" />
+          TradingView
+        </Button>
+      </div>
+
+      {stock.news && (
+        <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 p-3">
+          <span className="text-xs font-semibold text-blue-400">Latest News</span>
+          <p className="text-sm text-foreground mt-1">{stock.news}</p>
+        </div>
+      )}
+    </>
   );
 }

@@ -39,7 +39,7 @@ export function BreakingNews() {
                 <span className="text-sm text-foreground" data-testid={`news-headline-${i}`}>
                   {item.headline}
                 </span>
-                <span className="text-primary/30 mx-2">•</span>
+                <span className="text-primary mx-2">•</span>
               </span>
             ))}
           </div>

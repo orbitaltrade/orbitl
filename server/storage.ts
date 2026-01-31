@@ -58,6 +58,19 @@ export interface IStorage {
 
 function getMarketPhase(): MarketPhase {
   const now = new Date();
+  
+  // Get day of week in Eastern Time
+  const etDayOptions: Intl.DateTimeFormatOptions = { 
+    timeZone: 'America/New_York',
+    weekday: 'short'
+  };
+  const etDay = now.toLocaleString('en-US', etDayOptions);
+  
+  // Check if weekend (market closed)
+  if (etDay === 'Sat' || etDay === 'Sun') {
+    return "closed";
+  }
+  
   const etOptions: Intl.DateTimeFormatOptions = { 
     timeZone: 'America/New_York',
     hour: 'numeric',

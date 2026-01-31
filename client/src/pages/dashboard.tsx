@@ -244,13 +244,12 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
           </div>
 
           <div className="space-y-6">
-            {status.phase === "fueling" && (
-              <PreMarketMovers
-                stocks={allStocks}
-                onSelect={handleStockPreview}
-                isLoading={isStocksLoading}
-              />
-            )}
+            <PreMarketMovers
+              stocks={allStocks}
+              onSelect={handleStockPreview}
+              isLoading={isStocksLoading}
+              isPreMarket={status.phase === "fueling"}
+            />
             
             <WatchlistPanel
               items={watchlist}

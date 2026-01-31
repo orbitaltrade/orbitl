@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TrendingUp, TrendingDown, Sunrise, ChevronDown, ChevronUp } from "lucide-react";
+import { TrendingUp, TrendingDown, Sunrise, ChevronDown, ChevronUp, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Stock } from "@shared/schema";
@@ -8,9 +8,10 @@ interface PreMarketMoversProps {
   stocks: Stock[];
   onSelect: (stock: Stock) => void;
   isLoading?: boolean;
+  isPreMarket?: boolean;
 }
 
-export function PreMarketMovers({ stocks, onSelect, isLoading }: PreMarketMoversProps) {
+export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = false }: PreMarketMoversProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   
   // Sort by absolute change percentage to show biggest movers
@@ -24,6 +25,37 @@ export function PreMarketMovers({ stocks, onSelect, isLoading }: PreMarketMovers
   
   const displayGainers = isExpanded ? gainers : gainers.slice(0, 3);
   const displayLosers = isExpanded ? losers : losers.slice(0, 3);
+
+  // Show unavailable state when not pre-market
+  if (!isPreMarket) {
+    return (
+      <Card className="border-amber-900/30 bg-gradient-to-b from-amber-950/20 to-background">
+        <div className="p-4">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Sunrise className="h-5 w-5 text-amber-400/50" />
+              <h3 className="font-semibold text-amber-400/50 uppercase tracking-wide text-sm">
+                Pre-Market Movers
+              </h3>
+            </div>
+            <Badge variant="outline" className="text-[10px] border-amber-800/30 text-amber-400/50">
+              4:00 - 9:30 AM ET
+            </Badge>
+          </div>
+          
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <Clock className="h-10 w-10 text-amber-400/30 mb-3" />
+            <p className="text-sm font-semibold text-amber-400/70 uppercase tracking-wide mb-1">
+              Only Available During Pre-Market
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Check back between 4:00 AM - 9:30 AM ET
+            </p>
+          </div>
+        </div>
+      </Card>
+    );
+  }
   
   if (isLoading) {
     return (

@@ -17,10 +17,10 @@ const phaseConfig: Record<MarketPhase, {
   borderColor: string;
 }> = {
   fueling: {
-    bgClass: "bg-gradient-to-r from-amber-500/20 via-yellow-500/30 to-amber-500/20",
+    bgClass: "bg-gradient-to-r from-primary/20 via-primary/30 to-primary/20",
     glowClass: "pulse-gold",
-    textColor: "text-amber-400",
-    borderColor: "border-amber-500/40"
+    textColor: "text-primary",
+    borderColor: "border-primary/40"
   },
   liftoff: {
     bgClass: "bg-gradient-to-r from-emerald-500/20 via-green-500/30 to-emerald-500/20",
@@ -298,10 +298,10 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
         <div className="flex flex-col items-end gap-2">
           {showCountdown ? (
             <div className="flex items-center gap-2 mb-1" data-testid="liftoff-countdown">
-              <Timer className="h-5 w-5 text-amber-400 animate-pulse" />
+              <Timer className="h-5 w-5 text-primary animate-pulse" />
               <div className="flex flex-col items-end">
-                <span className="text-[10px] uppercase tracking-widest text-amber-400/80">T-Minus Liftoff</span>
-                <span className="font-mono text-xl font-bold text-amber-400" data-testid="text-countdown">
+                <span className="text-[10px] uppercase tracking-widest text-primary/80">T-Minus Liftoff</span>
+                <span className="font-mono text-xl font-bold text-primary" data-testid="text-countdown">
                   {String(countdown.minutes).padStart(2, '0')}:{String(countdown.seconds).padStart(2, '0')}
                 </span>
               </div>
@@ -331,7 +331,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
               data-testid="button-sound-toggle"
             >
               {soundEnabled ? (
-                <Bell className="h-4 w-4 text-amber-400" />
+                <Bell className="h-4 w-4 text-primary" />
               ) : (
                 <BellOff className="h-4 w-4 text-muted-foreground" />
               )}

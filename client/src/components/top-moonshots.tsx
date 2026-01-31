@@ -14,11 +14,11 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
     .slice(0, 10);
 
   return (
-    <Card className="bg-card/50 border-amber-500/20">
+    <Card className="bg-card/50 border-primary/20">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-          <Rocket className="h-4 w-4 text-amber-500" />
-          <span className="text-amber-500">TOP MOONSHOTS</span>
+          <Rocket className="h-4 w-4 text-primary" />
+          <span className="text-primary">TOP MOONSHOTS</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-0">

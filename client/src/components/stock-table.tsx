@@ -317,7 +317,7 @@ export function StockTable({
                   <TableCell>
                     <Badge 
                       variant="outline" 
-                      className={`border-0 font-mono ${stock.relativeVolume >= 3 ? 'bg-amber-500/20 text-amber-400' : 'bg-muted text-muted-foreground'}`}
+                      className={`border-0 font-mono ${stock.relativeVolume >= 3 ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'}`}
                       data-testid={`badge-relvol-${stock.symbol}`}
                     >
                       {stock.relativeVolume.toFixed(1)}x

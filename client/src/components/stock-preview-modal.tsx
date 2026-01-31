@@ -241,22 +241,22 @@ export function StockPreviewModal({
           </div>
 
           {/* 1-Day Forecast Section */}
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 overflow-hidden" data-testid="forecast-section">
+          <div className="rounded-lg border border-primary/30 bg-primary/5 overflow-hidden" data-testid="forecast-section">
             <button
               onClick={handleToggleForecast}
               className="w-full flex items-center justify-between p-3 hover-elevate transition-colors"
               data-testid="button-toggle-forecast"
             >
               <div className="flex items-center gap-2">
-                <Target className="h-4 w-4 text-amber-400" />
-                <span className="text-sm font-semibold text-amber-400">1-Day Move Forecast</span>
+                <Target className="h-4 w-4 text-primary" />
+                <span className="text-sm font-semibold text-primary">1-Day Move Forecast</span>
               </div>
               {forecastLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin text-amber-400" />
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
               ) : showForecast ? (
-                <ChevronUp className="h-4 w-4 text-amber-400" />
+                <ChevronUp className="h-4 w-4 text-primary" />
               ) : (
-                <ChevronDown className="h-4 w-4 text-amber-400" />
+                <ChevronDown className="h-4 w-4 text-primary" />
               )}
             </button>
             
@@ -276,7 +276,7 @@ export function StockPreviewModal({
                           ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
                           : forecast.direction === 'bearish'
                           ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                          : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                          : 'bg-primary/20 text-primary border border-primary/30'
                       }`}>
                         {forecast.direction === 'bullish' ? (
                           <TrendingUp className="h-3 w-3" />
@@ -295,7 +295,7 @@ export function StockPreviewModal({
                               key={level}
                               className={`h-2 w-2 rounded-full ${
                                 level <= forecast.confidence
-                                  ? 'bg-amber-400'
+                                  ? 'bg-primary'
                                   : 'bg-muted'
                               }`}
                             />
@@ -335,7 +335,7 @@ export function StockPreviewModal({
                       <ul className="space-y-1">
                         {forecast.keyFactors.map((factor, index) => (
                           <li key={index} className="text-xs text-muted-foreground flex items-start gap-2">
-                            <span className="text-amber-400 mt-0.5">-</span>
+                            <span className="text-primary mt-0.5">-</span>
                             {factor}
                           </li>
                         ))}
@@ -345,7 +345,7 @@ export function StockPreviewModal({
                     {/* Risk Level */}
                     <div className={`inline-flex items-center gap-1.5 text-xs ${
                       forecast.riskLevel === 'high' ? 'text-rose-400'
-                      : forecast.riskLevel === 'medium' ? 'text-amber-400'
+                      : forecast.riskLevel === 'medium' ? 'text-primary'
                       : 'text-emerald-400'
                     }`}>
                       <AlertTriangle className="h-3 w-3" />

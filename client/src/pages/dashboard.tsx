@@ -215,8 +215,8 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
                     </span>
                   ) : (
                     <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-yellow-500"></span>
-                      <span className="text-yellow-500">Delayed</span>
+                      <span className="h-2 w-2 rounded-full bg-primary"></span>
+                      <span className="text-primary">Delayed</span>
                     </span>
                   )}
                 </div>

@@ -79,16 +79,16 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
                 <p className="font-mono text-sm leading-relaxed text-foreground">
                   <span className="text-primary">Captain's Update:</span>{" "}
                   The primary target is{" "}
-                  <span className="font-semibold text-amber-400">{insight.stockSymbol}</span>.{" "}
+                  <span className="font-semibold text-primary">{insight.stockSymbol}</span>.{" "}
                   {insight.message}
                 </p>
               </div>
             </div>
 
             {insight.warning && (
-              <div className="flex items-start gap-2 rounded-md bg-amber-500/10 border border-amber-500/20 px-3 py-2">
-                <AlertTriangle className="h-4 w-4 text-amber-400 mt-0.5 flex-shrink-0" />
-                <p className="font-mono text-xs text-amber-300/90">{insight.warning}</p>
+              <div className="flex items-start gap-2 rounded-md bg-primary/10 border border-primary/20 px-3 py-2">
+                <AlertTriangle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                <p className="font-mono text-xs text-primary/90">{insight.warning}</p>
               </div>
             )}
           </div>

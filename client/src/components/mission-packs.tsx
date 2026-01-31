@@ -18,9 +18,9 @@ const iconMap: Record<string, typeof Rocket> = {
 
 const colorMap: Record<string, { bg: string; border: string; text: string }> = {
   amber: {
-    bg: "bg-amber-950/30",
-    border: "border-amber-800/40",
-    text: "text-amber-400",
+    bg: "bg-primary/10",
+    border: "border-primary/40",
+    text: "text-primary",
   },
   blue: {
     bg: "bg-blue-950/30",

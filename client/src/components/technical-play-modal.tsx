@@ -175,9 +175,9 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
             </div>
             
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
-                <span className="text-xs text-amber-400 font-semibold">Target 1</span>
-                <p className="text-xl font-bold font-mono text-amber-400">${levels.target1}</p>
+              <div className="bg-primary/10 border border-primary/20 rounded-lg p-3">
+                <span className="text-xs text-primary font-semibold">Target 1</span>
+                <p className="text-xl font-bold font-mono text-primary">${levels.target1}</p>
               </div>
               
               <div className="bg-primary/10 border border-primary/20 rounded-lg p-3">
@@ -194,7 +194,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
             </div>
             <Badge 
               variant="outline" 
-              className={parseFloat(levels.riskReward) >= 2 ? "border-emerald-500/30 text-emerald-400" : parseFloat(levels.riskReward) >= 1.5 ? "border-amber-500/30 text-amber-400" : "border-rose-500/30 text-rose-400"}
+              className={parseFloat(levels.riskReward) >= 2 ? "border-emerald-500/30 text-emerald-400" : parseFloat(levels.riskReward) >= 1.5 ? "border-primary/30 text-primary" : "border-rose-500/30 text-rose-400"}
             >
               1:{levels.riskReward}
             </Badge>

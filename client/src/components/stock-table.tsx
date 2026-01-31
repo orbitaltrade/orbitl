@@ -102,8 +102,8 @@ export function StockTable({
   isLoading,
 }: StockTableProps) {
   const canWatch = marketPhase !== "closed";
-  const [sortColumn, setSortColumn] = useState<SortColumn>("change");
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  const [sortColumn, setSortColumn] = useState<SortColumn>("rank");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
   const handleSort = (column: SortColumn) => {
     if (sortColumn === column) {

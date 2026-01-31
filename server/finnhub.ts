@@ -415,6 +415,39 @@ class FinnhubService {
   private delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
+
+  async searchSymbol(query: string): Promise<{ symbol: string; description: string }[]> {
+    if (!this.apiKey || !query) {
+      return [];
+    }
+
+    try {
+      const response = await fetch(
+        `https://finnhub.io/api/v1/search?q=${encodeURIComponent(query)}&token=${this.apiKey}`
+      );
+
+      if (!response.ok) {
+        console.error(`[Finnhub] Symbol search failed: ${response.status}`);
+        return [];
+      }
+
+      const data = await response.json();
+      
+      if (data.result && Array.isArray(data.result)) {
+        return data.result
+          .filter((item: any) => item.type === "Common Stock" && !item.symbol.includes("."))
+          .map((item: any) => ({
+            symbol: item.symbol,
+            description: item.description
+          }));
+      }
+      
+      return [];
+    } catch (error) {
+      console.error("[Finnhub] Symbol search error:", error);
+      return [];
+    }
+  }
 }
 
 export const finnhubService = new FinnhubService();

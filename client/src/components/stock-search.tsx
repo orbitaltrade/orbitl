@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Search, Loader2, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Search, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -9,16 +9,65 @@ interface StockSearchProps {
   onStockFound: (stock: Stock) => void;
 }
 
+interface SearchResult {
+  symbol: string;
+  description: string;
+}
+
 export function StockSearch({ onStockFound }: StockSearchProps) {
   const [query, setQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
+  const [suggestions, setSuggestions] = useState<SearchResult[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
   const { toast } = useToast();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<NodeJS.Timeout>();
 
-  const handleSearch = async () => {
-    const symbol = query.trim().toUpperCase();
-    if (!symbol) return;
+  useEffect(() => {
+    if (query.length >= 1) {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        fetchSuggestions(query);
+      }, 200);
+    } else {
+      setSuggestions([]);
+      setShowSuggestions(false);
+    }
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [query]);
 
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const fetchSuggestions = async (q: string) => {
+    try {
+      const response = await fetch(`/api/symbol-search?q=${encodeURIComponent(q)}`);
+      if (response.ok) {
+        const data = await response.json();
+        setSuggestions(data.slice(0, 8));
+        setShowSuggestions(true);
+        setSelectedIndex(-1);
+      }
+    } catch (error) {
+      console.error("Failed to fetch suggestions:", error);
+    }
+  };
+
+  const handleSelectStock = async (symbol: string) => {
+    setShowSuggestions(false);
+    setQuery(symbol);
     setIsSearching(true);
+    
     try {
       const response = await fetch(`/api/search/${encodeURIComponent(symbol)}`);
       
@@ -54,39 +103,68 @@ export function StockSearch({ onStockFound }: StockSearchProps) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !isSearching) {
-      handleSearch();
+    if (showSuggestions && suggestions.length > 0) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelectedIndex(prev => Math.min(prev + 1, suggestions.length - 1));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelectedIndex(prev => Math.max(prev - 1, -1));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (selectedIndex >= 0) {
+          handleSelectStock(suggestions[selectedIndex].symbol);
+        } else if (query.trim()) {
+          handleSelectStock(query.trim().toUpperCase());
+        }
+      } else if (e.key === "Escape") {
+        setShowSuggestions(false);
+      }
+    } else if (e.key === "Enter" && query.trim() && !isSearching) {
+      handleSelectStock(query.trim().toUpperCase());
     }
   };
 
   return (
-    <div className="flex gap-2">
+    <div className="flex gap-2" ref={containerRef}>
       <div className="relative flex-1">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
         <Input
           placeholder="Search any stock (e.g. AAPL, TSLA)"
           value={query}
           onChange={(e) => setQuery(e.target.value.toUpperCase())}
           onKeyDown={handleKeyDown}
-          className="pl-9 pr-8 font-mono uppercase border border-white/20"
+          onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+          className="pl-9 font-mono uppercase border border-white/20"
           maxLength={10}
           disabled={isSearching}
           data-testid="input-stock-search"
         />
-        {query && (
-          <Button
-            size="icon"
-            variant="ghost"
-            className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6"
-            onClick={() => setQuery("")}
-            data-testid="button-clear-search"
-          >
-            <X className="h-3 w-3" />
-          </Button>
+        
+        {showSuggestions && suggestions.length > 0 && (
+          <div className="absolute top-full left-0 right-0 mt-1 bg-black/95 border border-white/20 rounded z-50 overflow-hidden">
+            {suggestions.map((item, index) => (
+              <button
+                key={item.symbol}
+                onClick={() => handleSelectStock(item.symbol)}
+                className={`w-full px-3 py-2 text-left flex items-center gap-3 transition-colors ${
+                  index === selectedIndex ? 'bg-primary/20' : 'hover:bg-white/10'
+                }`}
+                data-testid={`suggestion-${item.symbol}`}
+              >
+                <span className="font-mono text-sm font-semibold text-primary min-w-[60px]">
+                  {item.symbol}
+                </span>
+                <span className="text-xs text-white/60 truncate">
+                  {item.description}
+                </span>
+              </button>
+            ))}
+          </div>
         )}
       </div>
       <Button
-        onClick={handleSearch}
+        onClick={() => query.trim() && handleSelectStock(query.trim().toUpperCase())}
         disabled={!query.trim() || isSearching}
         data-testid="button-search-stock"
       >

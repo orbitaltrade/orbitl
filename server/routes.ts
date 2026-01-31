@@ -111,6 +111,22 @@ export async function registerRoutes(
     }
   });
 
+  // Symbol search autocomplete
+  app.get("/api/symbol-search", async (req, res) => {
+    try {
+      const query = (req.query.q as string)?.toUpperCase().trim();
+      if (!query) {
+        return res.json([]);
+      }
+      
+      const results = await finnhubService.searchSymbol(query);
+      res.json(results);
+    } catch (error) {
+      console.error("Symbol search error:", error);
+      res.json([]);
+    }
+  });
+
   // Search for any stock by symbol
   app.get("/api/search/:symbol", async (req, res) => {
     try {

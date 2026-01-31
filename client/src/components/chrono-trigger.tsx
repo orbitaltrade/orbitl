@@ -2,9 +2,6 @@ import { Clock, Timer, Bell, BellOff } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { MarketStatus, MarketPhase } from "@shared/schema";
-import moonIconImg from "@assets/moon_1769816752852.png";
-import sunIconImg from "@assets/sun_1769817071164.png";
-import morningIconImg from "@assets/morning_1769817177163.png";
 
 interface ChronoTriggerProps {
   status: MarketStatus;
@@ -42,25 +39,6 @@ const phaseConfig: Record<MarketPhase, {
   }
 };
 
-// Returns which icon to show: 0 = sunrise (morning), 1 = sun (midday), 2 = moon (closed/night)
-function getTimeOfDayIconPosition(): number {
-  const now = new Date();
-  const etFormatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    hour: 'numeric',
-    minute: 'numeric',
-    hour12: false
-  });
-  const etParts = etFormatter.formatToParts(now);
-  const hour = parseInt(etParts.find(p => p.type === 'hour')?.value || '0');
-  
-  // Before 10:30 AM - Sunrise (morning)
-  if (hour < 10 || (hour === 10 && parseInt(etParts.find(p => p.type === 'minute')?.value || '0') < 30)) {
-    return 0; // sunrise
-  }
-  // 10:30 AM onwards - Full sun (midday/afternoon)
-  return 1; // sun
-}
 
 function getMarketOpenCountdown(): string | null {
   const now = new Date();
@@ -162,18 +140,6 @@ function getLiftoffCountdown(): { minutes: number; seconds: number } | null {
 
 export function ChronoTrigger({ status }: ChronoTriggerProps) {
   const config = phaseConfig[status.phase];
-  // Icon based on market phase:
-  // fueling (pre-market) = sunrise, liftoff/orbit (market open) = full sun, closed = moon
-  const getIconForPhase = () => {
-    switch (status.phase) {
-      case "fueling": return 0; // sunrise
-      case "liftoff": return 1; // full sun
-      case "orbit": return 1; // full sun
-      case "closed": return 2; // moon
-      default: return 1;
-    }
-  };
-  const iconPosition = getIconForPhase();
   const [countdown, setCountdown] = useState<{ minutes: number; seconds: number } | null>(null);
   const [marketCountdown, setMarketCountdown] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(() => {
@@ -254,26 +220,11 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
       
       <div className="relative flex items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <div className={`flex h-14 w-14 items-center justify-center rounded border ${config.borderColor} bg-black/40 overflow-hidden`}>
-            {status.phase === "closed" ? (
-              <img 
-                src={moonIconImg} 
-                alt="Moon" 
-                className="h-12 w-12 object-contain"
-              />
-            ) : iconPosition === 1 ? (
-              <img 
-                src={sunIconImg} 
-                alt="Sun" 
-                className="h-12 w-12 object-contain"
-              />
-            ) : (
-              <img 
-                src={morningIconImg} 
-                alt="Sunrise" 
-                className="h-12 w-12 object-contain"
-              />
-            )}
+          <div className={`flex h-14 w-14 items-center justify-center rounded border ${config.borderColor} bg-black/40`}>
+            <div className={`h-8 w-8 rounded-full ${config.textColor}`} style={{ 
+              background: `radial-gradient(circle, currentColor 0%, transparent 70%)`,
+              opacity: 0.6
+            }} />
           </div>
           
           <div className="space-y-1">

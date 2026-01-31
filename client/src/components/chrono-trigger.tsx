@@ -221,10 +221,76 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
       <div className="relative flex items-center justify-between gap-6">
         <div className="flex items-center gap-4">
           <div className={`flex h-14 w-14 items-center justify-center rounded border ${config.borderColor} bg-black/40`}>
-            <div className={`h-8 w-8 rounded-full ${config.textColor}`} style={{ 
-              background: `radial-gradient(circle, currentColor 0%, transparent 70%)`,
-              opacity: 0.6
-            }} />
+            {status.phase === "closed" ? (
+              /* Crescent Moon */
+              <div className="relative h-8 w-8">
+                <div 
+                  className="absolute inset-0 rounded-full"
+                  style={{ 
+                    background: 'linear-gradient(135deg, transparent 40%, #64748b 50%, #94a3b8 100%)',
+                    opacity: 0.7
+                  }} 
+                />
+                <div 
+                  className="absolute rounded-full bg-black/90"
+                  style={{ 
+                    width: '24px',
+                    height: '24px',
+                    top: '2px',
+                    left: '8px'
+                  }} 
+                />
+              </div>
+            ) : status.phase === "fueling" ? (
+              /* Rising Sun - half circle with rays */
+              <div className="relative h-8 w-8 flex items-end justify-center overflow-hidden">
+                <div 
+                  className="absolute bottom-0 w-6 h-3 rounded-t-full"
+                  style={{ backgroundColor: '#f59e0b', opacity: 0.8 }}
+                />
+                {[...Array(5)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="absolute bottom-3"
+                    style={{
+                      width: '2px',
+                      height: '6px',
+                      backgroundColor: '#f59e0b',
+                      opacity: 0.6,
+                      transform: `rotate(${(i - 2) * 30}deg)`,
+                      transformOrigin: 'bottom center',
+                      left: '50%',
+                      marginLeft: '-1px'
+                    }}
+                  />
+                ))}
+              </div>
+            ) : (
+              /* Full Sun with rays - for liftoff and orbit */
+              <div className="relative h-8 w-8 flex items-center justify-center">
+                <div 
+                  className="absolute w-4 h-4 rounded-full"
+                  style={{ 
+                    backgroundColor: status.phase === "liftoff" ? '#22c55e' : '#94a3b8',
+                    opacity: 0.9
+                  }}
+                />
+                {[...Array(8)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="absolute"
+                    style={{
+                      width: '2px',
+                      height: '5px',
+                      backgroundColor: status.phase === "liftoff" ? '#22c55e' : '#94a3b8',
+                      opacity: 0.6,
+                      transform: `rotate(${i * 45}deg) translateY(-12px)`,
+                      transformOrigin: 'center center'
+                    }}
+                  />
+                ))}
+              </div>
+            )}
           </div>
           
           <div className="space-y-1">

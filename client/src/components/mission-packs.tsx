@@ -84,26 +84,35 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                         <div className="h-2 w-2 rounded-full bg-primary-foreground" />
                       </div>
                     )}
-                    <div className="flex flex-col items-end gap-0.5">
-                      <div className="relative w-12 h-6">
-                        <svg viewBox="0 0 100 55" className="w-full h-full">
-                          <path d="M 10 50 A 40 40 0 0 1 30 18" fill="#22c55e" />
-                          <path d="M 30 18 A 40 40 0 0 1 70 18" fill="#eab308" />
-                          <path d="M 70 18 A 40 40 0 0 1 90 50" fill="#ef4444" />
-                          <circle cx="50" cy="50" r="5" fill="#1a1a1a" />
-                          <line 
-                            x1="50" 
-                            y1="50" 
-                            x2={50 + 35 * Math.cos(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
-                            y2={50 - 35 * Math.sin(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
-                            stroke="white" 
-                            strokeWidth="3" 
-                            strokeLinecap="round"
-                          />
-                          <circle cx="50" cy="50" r="3" fill="white" />
-                        </svg>
+                    <div className="flex flex-col items-end gap-1">
+                      <span className="text-[7px] text-white/50 uppercase tracking-wide font-medium">Risk</span>
+                      <div className="relative">
+                        <div className="flex gap-[1px] rounded overflow-hidden">
+                          {[1, 2, 3, 4].map((level) => {
+                            const colors = ['#22c55e', '#eab308', '#f97316', '#ef4444'];
+                            const riskLevel = riskByPackId[pack.id]?.bars || 1;
+                            return (
+                              <div
+                                key={level}
+                                className="w-[6px] h-3"
+                                style={{ 
+                                  backgroundColor: level <= riskLevel ? colors[level - 1] : '#333',
+                                  opacity: level <= riskLevel ? 1 : 0.3
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+                        <div 
+                          className="absolute -top-1 w-0 h-0"
+                          style={{
+                            left: `${((riskByPackId[pack.id]?.bars || 1) - 0.5) * 7}px`,
+                            borderLeft: '3px solid transparent',
+                            borderRight: '3px solid transparent',
+                            borderTop: '4px solid white'
+                          }}
+                        />
                       </div>
-                      <span className="text-[7px] text-white/50 uppercase tracking-wide font-medium">Risk Meter</span>
                     </div>
                   </div>
                 </div>

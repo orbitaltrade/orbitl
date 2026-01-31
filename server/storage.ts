@@ -37,6 +37,7 @@ export interface IStorage {
   getWatchlist(): Promise<WatchlistItem[]>;
   addToWatchlist(stockId: string): Promise<WatchlistItem>;
   removeFromWatchlist(id: string): Promise<void>;
+  clearWatchlist(userId: string): Promise<void>;
   
   getPositions(): Promise<Position[]>;
   openPosition(stockId: string, type: "long" | "short", shares: number): Promise<Position>;
@@ -406,6 +407,10 @@ export class MemStorage implements IStorage {
 
   async removeFromWatchlist(id: string): Promise<void> {
     await db.delete(watchlistTable).where(eq(watchlistTable.id, id));
+  }
+
+  async clearWatchlist(userId: string): Promise<void> {
+    await db.delete(watchlistTable).where(eq(watchlistTable.userId, userId));
   }
 
   async getPositions(): Promise<Position[]> {

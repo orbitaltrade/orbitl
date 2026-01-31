@@ -176,6 +176,19 @@ export async function registerRoutes(
     }
   });
 
+  app.delete("/api/watchlist", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req as any).user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      await storage.clearWatchlist(userId);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to clear watchlist" });
+    }
+  });
+
   app.get("/api/insight", async (req, res) => {
     try {
       const stockId = req.query.stockId as string;

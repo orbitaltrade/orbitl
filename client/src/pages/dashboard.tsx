@@ -131,6 +131,23 @@ export default function Dashboard() {
     },
   });
 
+  const clearWatchlistMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("DELETE", "/api/watchlist");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/watchlist"] });
+      toast({
+        title: "Watchlist Cleared",
+        description: "All stocks have been removed from your watchlist.",
+      });
+    },
+  });
+
+  const handleClearWatchlist = useCallback(() => {
+    clearWatchlistMutation.mutate();
+  }, [clearWatchlistMutation]);
+
   const handleSelectPack = useCallback((packId: string) => {
     setSelectedPack(packId);
   }, []);
@@ -248,6 +265,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
               items={watchlist}
               onRemove={handleRemoveFromWatchlist}
               onSelect={handleWatchlistSelect}
+              onClearAll={handleClearWatchlist}
             />
             
             <TopMoonshots

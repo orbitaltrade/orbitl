@@ -1,4 +1,4 @@
-import { Eye, X, TrendingUp, TrendingDown } from "lucide-react";
+import { Eye, X, TrendingUp, TrendingDown, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -8,9 +8,10 @@ interface WatchlistPanelProps {
   items: WatchlistItem[];
   onRemove: (id: string) => void;
   onSelect: (item: WatchlistItem) => void;
+  onClearAll?: () => void;
 }
 
-export function WatchlistPanel({ items, onRemove, onSelect }: WatchlistPanelProps) {
+export function WatchlistPanel({ items, onRemove, onSelect, onClearAll }: WatchlistPanelProps) {
   if (items.length === 0) {
     return (
       <Card className="border-border/50 bg-card/50">
@@ -35,7 +36,21 @@ export function WatchlistPanel({ items, onRemove, onSelect }: WatchlistPanelProp
               Watchlist
             </span>
           </div>
-          <span className="text-xs text-muted-foreground">{items.length} stocks</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">{items.length} stocks</span>
+            {onClearAll && items.length > 0 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onClearAll}
+                className="h-6 px-2 text-xs text-muted-foreground hover:text-destructive"
+                data-testid="button-clear-watchlist"
+              >
+                <Trash2 className="h-3 w-3 mr-1" />
+                Clear
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 

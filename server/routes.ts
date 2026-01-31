@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { storage, cycleDemoPhase, setDemoPhase } from "./storage";
 import { insertWatchlistSchema, insertPriceAlertSchema } from "@shared/schema";
 import { isAuthenticated } from "./replit_integrations/auth";
 import { finnhubService } from "./finnhub";
@@ -31,6 +31,28 @@ export async function registerRoutes(
       res.json(status);
     } catch (error) {
       res.status(500).json({ error: "Failed to get market status" });
+    }
+  });
+
+  // Demo endpoint to cycle through market phases for testing
+  app.post("/api/demo/cycle-phase", async (_req, res) => {
+    try {
+      const newPhase = cycleDemoPhase();
+      const status = await storage.getMarketStatus();
+      res.json({ phase: newPhase, status });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to cycle phase" });
+    }
+  });
+
+  // Demo endpoint to reset to real market phase
+  app.post("/api/demo/reset-phase", async (_req, res) => {
+    try {
+      setDemoPhase(null);
+      const status = await storage.getMarketStatus();
+      res.json({ message: "Reset to real market phase", status });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to reset phase" });
     }
   });
 

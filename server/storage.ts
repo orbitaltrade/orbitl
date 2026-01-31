@@ -57,7 +57,27 @@ export interface IStorage {
   checkAndTriggerAlerts(): Promise<PriceAlert[]>;
 }
 
+// Demo mode: allows cycling through phases for testing
+let demoPhaseOverride: MarketPhase | null = null;
+
+export function setDemoPhase(phase: MarketPhase | null): void {
+  demoPhaseOverride = phase;
+}
+
+export function cycleDemoPhase(): MarketPhase {
+  const phases: MarketPhase[] = ["closed", "fueling", "liftoff", "orbit"];
+  const currentIndex = demoPhaseOverride ? phases.indexOf(demoPhaseOverride) : -1;
+  const nextIndex = (currentIndex + 1) % phases.length;
+  demoPhaseOverride = phases[nextIndex];
+  return demoPhaseOverride;
+}
+
 function getMarketPhase(): MarketPhase {
+  // If demo override is set, use it
+  if (demoPhaseOverride !== null) {
+    return demoPhaseOverride;
+  }
+  
   const now = new Date();
   
   // Use formatToParts for reliable parsing across locales

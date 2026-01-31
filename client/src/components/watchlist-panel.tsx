@@ -54,7 +54,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll }: Watchl
         </div>
       </div>
 
-      <ScrollArea className="h-[300px]">
+      <ScrollArea className="max-h-[300px]">
         <div className="p-2 space-y-1">
           {items.map((item) => {
             const isPositive = item.stock.changePercent >= 0;

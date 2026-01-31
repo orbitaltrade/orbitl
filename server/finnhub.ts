@@ -63,8 +63,24 @@ class FinnhubService {
   setApiKey(key: string) {
     this.apiKey = key;
     console.log("[Finnhub] API key configured");
-    // Start WebSocket connection when API key is set
-    this.connectWebSocket();
+    // Pre-fetch stocks on startup so we have data ready
+    this.prefetchStocks();
+    // Start WebSocket connection when API key is set (with delay to avoid rate limits)
+    setTimeout(() => this.connectWebSocket(), 30000);
+  }
+  
+  private async prefetchStocks() {
+    console.log("[Finnhub] Pre-fetching stocks on startup...");
+    try {
+      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 10));
+      if (stocks.length > 0) {
+        this.cachedStocks = stocks;
+        this.lastFetch = Date.now();
+        console.log(`[Finnhub] Pre-fetched ${stocks.length} stocks successfully`);
+      }
+    } catch (error) {
+      console.error("[Finnhub] Pre-fetch failed:", error);
+    }
   }
   
   // WebSocket connection for live streaming data
@@ -119,8 +135,8 @@ class FinnhubService {
         console.log("[Finnhub] WebSocket disconnected");
         this.wsConnected = false;
         this.ws = null;
-        // Reconnect after 5 seconds
-        this.reconnectTimeout = setTimeout(() => this.connectWebSocket(), 5000);
+        // Reconnect after 60 seconds to avoid rate limiting
+        this.reconnectTimeout = setTimeout(() => this.connectWebSocket(), 60000);
       });
       
       this.ws.on('error', (error) => {

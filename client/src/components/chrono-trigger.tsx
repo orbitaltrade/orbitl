@@ -319,8 +319,8 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
           
           {marketCountdown && (
             <div className="flex items-center gap-2" data-testid="market-open-countdown">
-              <span className="text-[10px] uppercase tracking-wider text-primary/80">Opens in</span>
-              <span className="font-mono text-sm font-semibold text-primary">{marketCountdown}</span>
+              <span className="text-xs uppercase tracking-wider text-primary/80">Opens in</span>
+              <span className="font-mono text-xl font-bold text-primary">{marketCountdown}</span>
             </div>
           )}
           

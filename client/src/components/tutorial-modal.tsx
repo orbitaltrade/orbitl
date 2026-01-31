@@ -29,9 +29,9 @@ const tutorialSteps = [
     icon: Rocket,
     content: "ORBITL is your mission control for day trading. The app changes behavior based on market phases, guiding you through each stage of the trading day.",
     tips: [
-      "The interface uses a SpaceX-inspired design",
       "Gold = important actions, Green = gains, Red = losses",
-      "All data is real-time from Finnhub"
+      "All data is real-time during market hours",
+      "Features unlock based on the time of day"
     ]
   },
   {

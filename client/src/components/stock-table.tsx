@@ -24,6 +24,7 @@ interface StockTableProps {
   onSimulateTrade: (stock: Stock) => void;
   onViewTechnicalPlay: (stock: Stock) => void;
   isLoading?: boolean;
+  selectedPackName?: string;
 }
 
 function formatVolume(volume: number): string {
@@ -100,6 +101,7 @@ export function StockTable({
   onSimulateTrade,
   onViewTechnicalPlay,
   isLoading,
+  selectedPackName,
 }: StockTableProps) {
   const canWatch = marketPhase !== "closed";
   const [sortColumn, setSortColumn] = useState<SortColumn>("rank");
@@ -175,11 +177,16 @@ export function StockTable({
     return (
       <div className="rounded-lg border border-border bg-card p-12 text-center">
         <BarChart3 className="h-12 w-12 mx-auto text-primary/50 mb-4" />
-        <h3 className="text-lg font-semibold text-primary mb-2">MARKET DATA UNAVAILABLE</h3>
+        <h3 className="text-lg font-semibold text-primary mb-2">
+          {selectedPackName ? "NO TARGETS FOR THIS MISSION" : "MARKET DATA UNAVAILABLE"}
+        </h3>
         <p className="text-sm text-muted-foreground">
-          Real-time data will appear when market opens
+          {selectedPackName 
+            ? `No stocks currently match the ${selectedPackName} criteria. Try another mission pack.`
+            : "Real-time data will appear when market opens"
+          }
         </p>
-        <RefreshCountdown />
+        {!selectedPackName && <RefreshCountdown />}
       </div>
     );
   }

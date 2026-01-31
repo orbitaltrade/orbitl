@@ -239,6 +239,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
                 onSimulateTrade={handleStockPreview}
                 onViewTechnicalPlay={handleViewTechnicalPlay}
                 isLoading={isStocksLoading}
+                selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
               />
             </div>
           </div>

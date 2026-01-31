@@ -21,7 +21,7 @@ export function BreakingNews() {
         
         <div className="flex-1 overflow-hidden">
           <div 
-            className="inline-flex items-center gap-8 whitespace-nowrap animate-scroll-left"
+            className="inline-flex items-center gap-2 whitespace-nowrap animate-scroll-left"
             data-testid="breaking-news-content"
           >
             {[...NEWS_ITEMS, ...NEWS_ITEMS].map((item, i) => (
@@ -39,7 +39,7 @@ export function BreakingNews() {
                 <span className="text-sm text-foreground" data-testid={`news-headline-${i}`}>
                   {item.headline}
                 </span>
-                <span className="text-primary/30 mx-4">•</span>
+                <span className="text-primary/30 mx-2">•</span>
               </span>
             ))}
           </div>

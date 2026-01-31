@@ -69,7 +69,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 ${colors.border} ${colors.text}`}>
-                      LVL {pack.level}
+                      RISK {pack.level}
                     </Badge>
                     {isSelected && (
                       <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">

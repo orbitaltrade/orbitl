@@ -86,20 +86,20 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                       </div>
                     )}
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[8px] text-white uppercase tracking-widest font-medium">Risk</span>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wide font-medium">Risk</span>
                       <div className="flex gap-0.5 items-end">
                         {[1, 2, 3, 4].map((bar) => (
                           <div
                             key={bar}
-                            className={`w-[7px] ${
+                            className={`w-2 ${
                               bar <= (riskByPackId[pack.id]?.bars || 1)
-                                ? bar <= 1 ? 'bg-emerald-700' 
-                                  : bar <= 2 ? 'bg-amber-600' 
-                                  : bar <= 3 ? 'bg-orange-700' 
-                                  : 'bg-rose-800'
+                                ? bar <= 1 ? 'bg-emerald-500' 
+                                  : bar <= 2 ? 'bg-primary' 
+                                  : bar <= 3 ? 'bg-orange-500' 
+                                  : 'bg-rose-500'
                                 : 'bg-muted-foreground/20'
                             }`}
-                            style={{ height: `${bar * 3.5 + 5}px`, borderRadius: '2px' }}
+                            style={{ height: `${bar * 4 + 6}px`, borderRadius: '2px' }}
                           />
                         ))}
                       </div>

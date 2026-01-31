@@ -200,12 +200,12 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
         src={galaxyImage} 
         alt="" 
         aria-hidden="true"
-        className="fixed pointer-events-none z-0 opacity-30"
+        className="fixed pointer-events-none z-0 opacity-[0.18]"
         style={{
           width: '250px',
           height: 'auto',
-          top: '8%',
-          right: '2%',
+          bottom: '8%',
+          left: '2%',
           transform: 'rotate(-15deg)',
           filter: 'blur(1px)'
         }}

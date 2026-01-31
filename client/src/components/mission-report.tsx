@@ -115,23 +115,6 @@ export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, 
       </div>
 
       <div className="p-4 space-y-4">
-        {isBust && countdown && (
-          <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 p-4">
-            <div className="flex items-center gap-3">
-              <Clock className="h-6 w-6 text-rose-400" />
-              <div>
-                <p className="text-xs text-rose-400 uppercase tracking-wider font-semibold">Mission Failed - Cooldown Active</p>
-                <p className="font-mono text-2xl font-bold text-rose-400" data-testid="reset-countdown">
-                  {countdown}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Until you can reset your portfolio
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
         {portfolio && (
           <div className={`rounded-lg p-4 ${isBust ? 'bg-rose-500/10 border border-rose-500/30' : 'bg-primary/10 border border-primary/30'}`}>
             <div className="flex items-center justify-between">

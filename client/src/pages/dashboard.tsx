@@ -8,6 +8,7 @@ import { StockTable } from "@/components/stock-table";
 import { StockSearch } from "@/components/stock-search";
 import { WatchlistPanel } from "@/components/watchlist-panel";
 import { TopMoonshots } from "@/components/top-moonshots";
+import { PreMarketMovers } from "@/components/premarket-movers";
 import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
@@ -243,6 +244,14 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
           </div>
 
           <div className="space-y-6">
+            {status.phase === "fueling" && (
+              <PreMarketMovers
+                stocks={allStocks}
+                onSelect={handleStockPreview}
+                isLoading={isStocksLoading}
+              />
+            )}
+            
             <WatchlistPanel
               items={watchlist}
               onRemove={handleRemoveFromWatchlist}

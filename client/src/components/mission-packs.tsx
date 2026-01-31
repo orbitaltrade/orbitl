@@ -85,30 +85,27 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                         <div className="h-2 w-2 rounded-full bg-primary-foreground" />
                       </div>
                     )}
-                    <div className="flex flex-col items-end gap-1">
-                      <div className="relative w-10 h-5 overflow-hidden">
-                        <div 
-                          className="absolute inset-0 rounded-t-full"
-                          style={{ 
-                            borderBottom: 'none',
-                            background: 'conic-gradient(from 180deg at 50% 100%, #22c55e 0deg, #eab308 60deg, #f97316 120deg, #ef4444 180deg, transparent 180deg)',
-                            opacity: 0.4
-                          }}
-                        />
-                        <div 
-                          className="absolute inset-[2px] rounded-t-full bg-black/80"
-                          style={{ borderBottom: 'none' }}
-                        />
-                        <div 
-                          className="absolute bottom-0 left-1/2 w-[2px] h-4 bg-primary origin-bottom"
-                          style={{ 
-                            transform: `translateX(-50%) rotate(${-90 + ((riskByPackId[pack.id]?.bars || 1) / 4) * 180}deg)`,
-                            boxShadow: '0 0 6px rgba(234,179,8,0.6)'
-                          }}
-                        />
-                        <div className="absolute bottom-0 left-1/2 w-1.5 h-1.5 bg-primary rounded-full -translate-x-1/2 translate-y-1/2" />
+                    <div className="flex flex-col items-end gap-0.5">
+                      <div className="relative w-12 h-6">
+                        <svg viewBox="0 0 100 50" className="w-full h-full">
+                          <path d="M 10 50 A 40 40 0 0 1 90 50" fill="#22c55e" />
+                          <path d="M 10 50 A 40 40 0 0 1 50 10" fill="#22c55e" />
+                          <path d="M 50 10 A 40 40 0 0 1 75 17" fill="#eab308" />
+                          <path d="M 75 17 A 40 40 0 0 1 90 50" fill="#ef4444" />
+                          <circle cx="50" cy="50" r="6" fill="#1a1a1a" />
+                          <line 
+                            x1="50" 
+                            y1="50" 
+                            x2={50 + 32 * Math.cos(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
+                            y2={50 - 32 * Math.sin(Math.PI - ((riskByPackId[pack.id]?.bars || 1) / 4) * Math.PI)}
+                            stroke="#111" 
+                            strokeWidth="4" 
+                            strokeLinecap="round"
+                          />
+                          <circle cx="50" cy="50" r="3" fill="#333" />
+                        </svg>
                       </div>
-                      <span className="text-[8px] text-white/60 uppercase tracking-wide font-medium">Fuel</span>
+                      <span className="text-[7px] text-white/50 uppercase tracking-wide font-medium">Risk Meter</span>
                     </div>
                   </div>
                 </div>

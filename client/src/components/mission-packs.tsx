@@ -79,24 +79,19 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                   <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${colors.bg}`}>
                     <Icon className={`h-5 w-5 ${colors.text}`} />
                   </div>
-                  <div className="flex flex-col items-end gap-1">
+                  <div className="flex flex-col items-end gap-1.5">
+                    {isSelected && (
+                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                        <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                      </div>
+                    )}
                     <div className="flex items-center gap-1.5">
-                      <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 ${colors.border} ${colors.text}`}>
-                        MISSION {pack.level}
-                      </Badge>
-                      {isSelected && (
-                        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
-                          <div className="h-2 w-2 rounded-full bg-primary-foreground" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-[9px] text-muted-foreground uppercase tracking-wide">Risk</span>
-                      <div className="flex gap-0.5">
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wide font-medium">Risk</span>
+                      <div className="flex gap-0.5 items-end">
                         {[1, 2, 3, 4].map((bar) => (
                           <div
                             key={bar}
-                            className={`w-1.5 rounded-sm ${
+                            className={`w-2 rounded-sm ${
                               bar <= (riskByPackId[pack.id]?.bars || 1)
                                 ? bar <= 1 ? 'bg-emerald-500' 
                                   : bar <= 2 ? 'bg-primary' 
@@ -104,7 +99,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                                   : 'bg-rose-500'
                                 : 'bg-muted-foreground/20'
                             }`}
-                            style={{ height: `${bar * 3 + 4}px` }}
+                            style={{ height: `${bar * 4 + 6}px` }}
                           />
                         ))}
                       </div>

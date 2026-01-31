@@ -174,7 +174,7 @@ export default function Dashboard() {
   }, []);
 
   const handleWatchlistSelect = useCallback((item: WatchlistItem) => {
-    setPreviewStock(item.stock);
+    setTechnicalPlayStock(item.stock);
   }, []);
 
   const handleViewTechnicalPlay = useCallback((stock: Stock) => {

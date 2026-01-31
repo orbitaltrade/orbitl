@@ -169,7 +169,8 @@ export default function Dashboard() {
   };
 
   const status = marketStatus || defaultStatus;
-  const watchlistIds = watchlist.map((w) => w.stockId);
+  // Now stored by symbol (stable) rather than numeric ID
+const watchlistSymbols = watchlist.map((w) => w.stockId);
 
   return (
     <div className="min-h-screen bg-background">
@@ -232,7 +233,7 @@ export default function Dashboard() {
               <StockTable
                 stocks={stocks}
                 marketPhase={status.phase}
-                watchlist={watchlistIds}
+                watchlist={watchlistSymbols}
                 onToggleWatchlist={handleToggleWatchlist}
                 onSimulateTrade={handleStockPreview}
                 onViewTechnicalPlay={handleViewTechnicalPlay}
@@ -262,7 +263,7 @@ export default function Dashboard() {
         isOpen={!!previewStock}
         onClose={() => setPreviewStock(null)}
         onToggleWatchlist={handleToggleWatchlist}
-        isInWatchlist={previewStock ? watchlistIds.includes(previewStock.id) : false}
+        isInWatchlist={previewStock ? watchlistSymbols.includes(previewStock.symbol) : false}
         isPending={addToWatchlistMutation.isPending}
       />
 

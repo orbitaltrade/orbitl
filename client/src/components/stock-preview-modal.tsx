@@ -118,7 +118,7 @@ export function StockPreviewModal({
   const tradingViewUrl = `https://www.tradingview.com/chart/?symbol=${stock.symbol}`;
 
   const handleToggleWatchlist = () => {
-    onToggleWatchlist(stock.id);
+    onToggleWatchlist(stock.symbol);
     onClose();
   };
 

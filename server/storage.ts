@@ -367,11 +367,14 @@ export class MemStorage implements IStorage {
     
     if (!stock) throw new Error("Stock not found");
 
-    const existing = await db.select().from(watchlistTable).where(eq(watchlistTable.stockId, stockId));
+    // Store by symbol (stable) rather than numeric ID (unstable)
+    const symbolToStore = stock.symbol;
+
+    const existing = await db.select().from(watchlistTable).where(eq(watchlistTable.stockId, symbolToStore));
     if (existing.length > 0) {
       return {
         id: existing[0].id,
-        stockId: existing[0].stockId,
+        stockId: symbolToStore,
         stock,
         addedAt: existing[0].addedAt
       };
@@ -380,7 +383,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const [inserted] = await db.insert(watchlistTable).values({
       id,
-      stockId
+      stockId: symbolToStore
     }).returning();
 
     return {

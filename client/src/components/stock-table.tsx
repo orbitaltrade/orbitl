@@ -269,7 +269,7 @@ export function StockTable({
           <TableBody>
             {sortedStocks.map((stock) => {
               const isPositive = stock.changePercent >= 0;
-              const isInWatchlist = watchlist.includes(stock.id);
+              const isInWatchlist = watchlist.includes(stock.symbol);
               const originalRank = stocks.findIndex(s => s.id === stock.id) + 1;
 
               return (
@@ -333,7 +333,7 @@ export function StockTable({
                         variant="ghost"
                         onClick={(e) => {
                           e.stopPropagation();
-                          onToggleWatchlist(stock.id);
+                          onToggleWatchlist(stock.symbol);
                         }}
                         data-testid={`watchlist-btn-${stock.symbol}`}
                         title={isInWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}

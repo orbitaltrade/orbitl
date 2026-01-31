@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
-import { X, Bell, User, LogOut, LogIn, Clock, Volume2, VolumeX } from "lucide-react";
+import { X, Bell, User, LogOut, LogIn, Clock, Volume2, VolumeX, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -32,8 +31,16 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     return saved === "true";
   });
   
-  const [alertTime, setAlertTime] = useState(() => {
-    return localStorage.getItem("marketOpenAlertTime") || "15";
+  const [alertTimes, setAlertTimes] = useState<string[]>(() => {
+    const saved = localStorage.getItem("marketOpenAlertTimes");
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return ["15"];
+      }
+    }
+    return ["15"];
   });
   
   const [soundEnabled, setSoundEnabled] = useState(() => {
@@ -46,8 +53,18 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   }, [alertEnabled]);
 
   useEffect(() => {
-    localStorage.setItem("marketOpenAlertTime", alertTime);
-  }, [alertTime]);
+    localStorage.setItem("marketOpenAlertTimes", JSON.stringify(alertTimes));
+  }, [alertTimes]);
+
+  const toggleAlertTime = (value: string) => {
+    setAlertTimes(prev => {
+      if (prev.includes(value)) {
+        if (prev.length === 1) return prev;
+        return prev.filter(t => t !== value);
+      }
+      return [...prev, value];
+    });
+  };
 
   useEffect(() => {
     localStorage.setItem("marketOpenSoundEnabled", String(soundEnabled));
@@ -60,9 +77,14 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       audio.play().catch(() => {});
     }
     
+    const selectedLabels = alertTimes
+      .map(t => ALERT_TIMES.find(at => at.value === t)?.label)
+      .filter(Boolean)
+      .join(", ");
+    
     toast({
       title: "Market Open Alert",
-      description: `Alert set for ${ALERT_TIMES.find(t => t.value === alertTime)?.label || alertTime + " minutes before"}`,
+      description: `Alerts set for: ${selectedLabels}`,
     });
   };
 
@@ -177,19 +199,33 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               {alertEnabled && (
                 <>
                   <div className="border-t border-border/30 pt-4">
-                    <label className="text-xs text-muted-foreground mb-2 block">Alert Timing</label>
-                    <Select value={alertTime} onValueChange={setAlertTime}>
-                      <SelectTrigger data-testid="select-alert-time">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {ALERT_TIMES.map(time => (
-                          <SelectItem key={time.value} value={time.value}>
-                            {time.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <label className="text-xs text-muted-foreground mb-2 block">Alert Timing (select multiple)</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {ALERT_TIMES.map(time => (
+                        <button
+                          key={time.value}
+                          type="button"
+                          onClick={() => toggleAlertTime(time.value)}
+                          className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors ${
+                            alertTimes.includes(time.value)
+                              ? "bg-primary/20 border border-primary/50 text-primary"
+                              : "bg-black/20 border border-border/30 text-muted-foreground hover:border-border/50"
+                          }`}
+                          data-testid={`checkbox-alert-time-${time.value}`}
+                        >
+                          <div className={`h-4 w-4 rounded border flex items-center justify-center ${
+                            alertTimes.includes(time.value)
+                              ? "bg-primary border-primary"
+                              : "border-muted-foreground/50"
+                          }`}>
+                            {alertTimes.includes(time.value) && (
+                              <Check className="h-3 w-3 text-black" />
+                            )}
+                          </div>
+                          {time.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between">

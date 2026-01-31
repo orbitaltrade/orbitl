@@ -258,7 +258,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
                 <div 
                   className="absolute w-4 h-4 rounded-full"
                   style={{ 
-                    backgroundColor: status.phase === "liftoff" ? '#22c55e' : '#94a3b8',
+                    backgroundColor: status.phase === "liftoff" ? '#22c55e' : '#3b82f6',
                     opacity: 0.9
                   }}
                 />
@@ -269,7 +269,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
                     style={{
                       width: '2px',
                       height: '5px',
-                      backgroundColor: status.phase === "liftoff" ? '#22c55e' : '#94a3b8',
+                      backgroundColor: status.phase === "liftoff" ? '#22c55e' : '#3b82f6',
                       opacity: 0.6,
                       transform: `rotate(${i * 45}deg) translateY(-12px)`,
                       transformOrigin: 'center center'

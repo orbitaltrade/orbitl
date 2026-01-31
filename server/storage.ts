@@ -326,7 +326,21 @@ export class MemStorage implements IStorage {
     const stocks = await this.getStockList();
     const items: WatchlistItem[] = [];
     for (const row of rows) {
-      const stock = stocks.find(s => s.id === row.stockId || s.symbol === row.stockId);
+      let stock = stocks.find(s => s.id === row.stockId || s.symbol === row.stockId);
+      
+      // If stock not in main list, try to fetch it individually (for searched stocks)
+      if (!stock) {
+        try {
+          const fetchedStock = await finnhubService.getQuote(row.stockId);
+          if (fetchedStock) {
+            stock = fetchedStock;
+          }
+        } catch (e) {
+          // Stock not found, skip this item
+          continue;
+        }
+      }
+      
       if (stock) {
         items.push({
           id: row.id,
@@ -341,7 +355,16 @@ export class MemStorage implements IStorage {
 
   async addToWatchlist(stockId: string): Promise<WatchlistItem> {
     const stocks = await this.getStockList();
-    const stock = stocks.find(s => s.id === stockId || s.symbol === stockId);
+    let stock = stocks.find(s => s.id === stockId || s.symbol === stockId);
+    
+    // If stock not in main list, try to fetch it individually (for searched stocks)
+    if (!stock) {
+      const fetchedStock = await finnhubService.getQuote(stockId);
+      if (fetchedStock) {
+        stock = fetchedStock;
+      }
+    }
+    
     if (!stock) throw new Error("Stock not found");
 
     const existing = await db.select().from(watchlistTable).where(eq(watchlistTable.stockId, stockId));

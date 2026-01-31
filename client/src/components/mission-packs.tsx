@@ -85,22 +85,23 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                         <div className="h-2 w-2 rounded-full bg-primary-foreground" />
                       </div>
                     )}
-                    <div className="flex items-center gap-1">
-                      <span className="text-[9px] text-muted-foreground/70 uppercase tracking-[0.15em] font-medium">Risk</span>
-                      <div className="flex gap-[2px] items-center">
-                        {[1, 2, 3, 4].map((bar) => {
-                          const riskLevel = riskByPackId[pack.id]?.bars || 1;
-                          const isActive = bar <= riskLevel;
-                          return (
-                            <div
-                              key={bar}
-                              className={`w-[3px] h-[10px] ${
-                                isActive ? 'bg-primary' : 'bg-white/10'
-                              }`}
-                              style={{ borderRadius: '1px' }}
-                            />
-                          );
-                        })}
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-medium">Risk</span>
+                      <div className="flex gap-0.5 items-end">
+                        {[1, 2, 3, 4].map((bar) => (
+                          <div
+                            key={bar}
+                            className={`w-2 ${
+                              bar <= (riskByPackId[pack.id]?.bars || 1)
+                                ? bar <= 1 ? 'bg-emerald-700' 
+                                  : bar <= 2 ? 'bg-amber-600' 
+                                  : bar <= 3 ? 'bg-orange-700' 
+                                  : 'bg-rose-800'
+                                : 'bg-muted-foreground/20'
+                            }`}
+                            style={{ height: `${bar * 4 + 6}px`, borderRadius: '2px' }}
+                          />
+                        ))}
                       </div>
                     </div>
                   </div>

@@ -178,6 +178,8 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       <div className="starfield" aria-hidden="true" />
+      <div className="galaxy" aria-hidden="true" />
+      <div className="galaxy-2" aria-hidden="true" />
       <div className="relative z-10">
       <Header 
         currentTime={currentTime} 

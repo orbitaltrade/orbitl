@@ -20,12 +20,12 @@ const iconMap: Record<string, typeof Rocket | typeof RocketDown> = {
   parachute: RocketDown,
 };
 
-// Risk based on pack ID strategy, not mission number
+// Risk based on pack ID strategy
 const riskByPackId: Record<string, { label: string; bars: number }> = {
-  "1": { label: "HIGH", bars: 4 },      // LIFT-OFF: Under $5 penny stocks - highest risk
-  "2": { label: "LOW", bars: 1 },       // ACCELERATE: Big Tech - stable, low risk
-  "3": { label: "MED-HIGH", bars: 3 },  // ORBIT: High Float Rotation - medium-high risk
-  "4": { label: "LOW", bars: 1 },       // RE-ENTRY: Slow & Steady - lowest risk
+  "lotto": { label: "HIGH", bars: 4 },     // LIFT-OFF: Under $5 penny stocks - highest risk
+  "bluechip": { label: "LOW", bars: 1 },   // ACCELERATE: Big Tech - stable, low risk
+  "squeeze": { label: "MED-HIGH", bars: 3 }, // ORBIT: High Float Rotation - medium-high risk
+  "safe": { label: "LOW", bars: 1 },       // RE-ENTRY: Slow & Steady - lowest risk
 };
 
 const colorMap: Record<string, { bg: string; border: string; text: string }> = {

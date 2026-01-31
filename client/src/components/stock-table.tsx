@@ -193,7 +193,7 @@ export function StockTable({
 
   return (
     <div className="rounded-lg border border-border bg-card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto scrollbar-hide">
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">

@@ -57,9 +57,6 @@ export interface IStorage {
 }
 
 function getMarketPhase(): MarketPhase {
-  // TEMPORARY: Force liftoff phase for demo
-  return "liftoff";
-  
   const now = new Date();
   
   // Use formatToParts for reliable parsing across locales

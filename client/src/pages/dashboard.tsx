@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Header } from "@/components/header";
+import galaxyImage from "@/assets/galaxy.webp";
 import { ChronoTrigger } from "@/components/chrono-trigger";
 import { MissionPacks } from "@/components/mission-packs";
 import { FlightCommander } from "@/components/flight-commander";
@@ -178,8 +179,20 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       <div className="starfield" aria-hidden="true" />
-      <div className="galaxy" aria-hidden="true" />
-      <div className="galaxy-2" aria-hidden="true" />
+      <img 
+        src={galaxyImage} 
+        alt="" 
+        aria-hidden="true"
+        className="fixed pointer-events-none z-0 opacity-30"
+        style={{
+          width: '500px',
+          height: 'auto',
+          top: '8%',
+          right: '2%',
+          transform: 'rotate(-15deg)',
+          filter: 'blur(1px)'
+        }}
+      />
       <div className="relative z-10">
       <Header 
         currentTime={currentTime} 

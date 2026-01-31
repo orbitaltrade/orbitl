@@ -107,6 +107,12 @@ export function StockTable({
   const [sortColumn, setSortColumn] = useState<SortColumn>("rank");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
+  // Reset sort to rank ascending when mission pack changes
+  useEffect(() => {
+    setSortColumn("rank");
+    setSortDirection("asc");
+  }, [selectedPackName]);
+
   const handleSort = (column: SortColumn) => {
     if (sortColumn === column) {
       setSortDirection(sortDirection === "asc" ? "desc" : "asc");

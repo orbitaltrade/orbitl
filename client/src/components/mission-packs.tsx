@@ -54,11 +54,10 @@ const colorMap: Record<string, { bg: string; border: string; text: string }> = {
 export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacksProps) {
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center">
         <h3 className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground" data-testid="text-mission-packs-header">
           Choose Your Mission
         </h3>
-        <span className="text-[10px] text-muted-foreground uppercase tracking-widest" data-testid="text-mission-packs-hint">Select Mission</span>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

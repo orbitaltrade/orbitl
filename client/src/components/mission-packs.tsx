@@ -93,7 +93,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                           return (
                             <div
                               key={level}
-                              className="w-[10px] h-4 rounded-sm"
+                              className="w-[9px] h-3.5 rounded-sm"
                               style={{ 
                                 backgroundColor: level <= riskLevel ? barColors[level - 1] : '#333',
                                 opacity: level <= riskLevel ? 1 : 0.3
@@ -103,12 +103,12 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                         })}
                       </div>
                       <div 
-                        className="absolute -top-1.5 w-0 h-0"
+                        className="absolute -top-1 w-0 h-0"
                         style={{
-                          left: `${((riskByPackId[pack.id]?.bars || 1) - 0.5) * 12 + 2}px`,
-                          borderLeft: '4px solid transparent',
-                          borderRight: '4px solid transparent',
-                          borderTop: '5px solid white'
+                          left: `${((riskByPackId[pack.id]?.bars || 1) - 0.5) * 11 + 2}px`,
+                          borderLeft: '3px solid transparent',
+                          borderRight: '3px solid transparent',
+                          borderTop: '4px solid white'
                         }}
                       />
                     </div>

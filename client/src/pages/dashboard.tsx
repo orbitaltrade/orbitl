@@ -176,8 +176,9 @@ export default function Dashboard() {
 const watchlistSymbols = watchlist.map((w) => w.stockId);
 
   return (
-    <div className="min-h-screen bg-background relative">
+    <div className="min-h-screen bg-background relative overflow-x-hidden">
       <div className="starfield" aria-hidden="true" />
+      <div className="relative z-10">
       <Header 
         currentTime={currentTime} 
         onOpenSettings={() => setIsSettingsOpen(true)}
@@ -297,6 +298,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
         isOpen={isTutorialOpen}
         onClose={() => setIsTutorialOpen(false)}
       />
+      </div>
     </div>
   );
 }

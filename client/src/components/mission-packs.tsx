@@ -10,7 +10,7 @@ interface MissionPacksProps {
 }
 
 const RocketDown = ({ className }: { className?: string }) => (
-  <Rocket className={`${className} -scale-x-100`} />
+  <Rocket className={`${className} -scale-y-100`} />
 );
 
 const iconMap: Record<string, typeof Rocket | typeof RocketDown> = {

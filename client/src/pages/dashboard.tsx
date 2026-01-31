@@ -176,7 +176,8 @@ export default function Dashboard() {
 const watchlistSymbols = watchlist.map((w) => w.stockId);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      <div className="starfield" aria-hidden="true" />
       <Header 
         currentTime={currentTime} 
         onOpenSettings={() => setIsSettingsOpen(true)}

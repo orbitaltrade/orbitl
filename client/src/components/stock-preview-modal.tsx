@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { TrendingUp, TrendingDown, Plus, BarChart3, Volume2, DollarSign, ExternalLink, Rocket, Loader2, Target, AlertTriangle, Zap, ChevronDown, ChevronUp } from "lucide-react";
+import { TrendingUp, TrendingDown, Plus, BarChart3, Volume2, DollarSign, ExternalLink, Rocket, Loader2, Target, AlertTriangle, Zap, ChevronDown, ChevronUp, Calendar } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   Dialog,
@@ -63,6 +70,8 @@ interface StockForecast {
   summary: string;
 }
 
+type ChartTimeframe = "d" | "w" | "m";
+
 export function StockPreviewModal({ 
   stock, 
   isOpen, 
@@ -72,6 +81,7 @@ export function StockPreviewModal({
   isPending 
 }: StockPreviewModalProps) {
   const [showForecast, setShowForecast] = useState(false);
+  const [chartTimeframe, setChartTimeframe] = useState<ChartTimeframe>("d");
   
   // Fetch AI insight for this stock
   const { data: insight, isLoading: insightLoading } = useQuery<AiInsight>({
@@ -95,7 +105,13 @@ export function StockPreviewModal({
   if (!stock) return null;
 
   const isPositive = stock.changePercent >= 0;
-  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=d&s=l`;
+  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=${chartTimeframe}&s=l`;
+  
+  const timeframeLabels: Record<ChartTimeframe, string> = {
+    d: "Daily",
+    w: "Weekly",
+    m: "Monthly"
+  };
   const finvizUrl = `https://finviz.com/quote.ashx?t=${stock.symbol}`;
   const tradingViewUrl = `https://www.tradingview.com/chart/?symbol=${stock.symbol}`;
 
@@ -169,13 +185,26 @@ export function StockPreviewModal({
           </div>
 
           <div className="rounded-lg border border-border overflow-hidden">
-            <div className="bg-black/30 px-3 py-2 text-xs text-muted-foreground border-b border-border">
-              <span>Daily Chart</span>
+            <div className="bg-black/30 px-3 py-2 text-xs text-muted-foreground border-b border-border flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Calendar className="h-3 w-3" />
+                <span>{timeframeLabels[chartTimeframe]} Chart</span>
+              </div>
+              <Select value={chartTimeframe} onValueChange={(v) => setChartTimeframe(v as ChartTimeframe)}>
+                <SelectTrigger className="h-6 w-24 text-xs bg-black/30 border-border" data-testid="select-chart-timeframe">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="d" data-testid="option-daily">Daily</SelectItem>
+                  <SelectItem value="w" data-testid="option-weekly">Weekly</SelectItem>
+                  <SelectItem value="m" data-testid="option-monthly">Monthly</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div data-testid="chart-container">
               <img 
                 src={chartUrl}
-                alt={`${stock.symbol} chart`}
+                alt={`${stock.symbol} ${timeframeLabels[chartTimeframe].toLowerCase()} chart`}
                 className="w-full h-auto"
                 style={{ filter: 'invert(1) hue-rotate(180deg)', backgroundColor: '#000' }}
                 data-testid="preview-chart"

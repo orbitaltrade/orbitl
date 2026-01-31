@@ -35,7 +35,7 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
             <div className="flex items-center gap-2">
               <Sunrise className="h-5 w-5 text-amber-400/50" />
               <h3 className="font-semibold text-amber-400/50 uppercase tracking-wide text-sm">
-                Pre-Market Movers
+                PRE-MARKET MOVERS
               </h3>
             </div>
             <Badge variant="outline" className="text-[10px] border-amber-800/30 text-amber-400/50">
@@ -64,7 +64,7 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
           <div className="flex items-center gap-2 mb-4">
             <Sunrise className="h-5 w-5 text-amber-400" />
             <h3 className="font-semibold text-amber-400 uppercase tracking-wide text-sm">
-              Pre-Market Movers
+              PRE-MARKET MOVERS
             </h3>
           </div>
           <div className="space-y-2">
@@ -84,7 +84,7 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
           <div className="flex items-center gap-2 mb-4">
             <Sunrise className="h-5 w-5 text-amber-400" />
             <h3 className="font-semibold text-amber-400 uppercase tracking-wide text-sm">
-              Pre-Market Movers
+              PRE-MARKET MOVERS
             </h3>
           </div>
           <p className="text-sm text-muted-foreground text-center py-4">
@@ -102,7 +102,7 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
           <div className="flex items-center gap-2">
             <Sunrise className="h-5 w-5 text-amber-400" />
             <h3 className="font-semibold text-amber-400 uppercase tracking-wide text-sm">
-              Pre-Market Movers
+              PRE-MARKET MOVERS
             </h3>
           </div>
           <Badge variant="outline" className="text-[10px] border-amber-800/50 text-amber-400/80">

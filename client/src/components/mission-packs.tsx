@@ -20,6 +20,13 @@ const iconMap: Record<string, typeof Rocket | typeof RocketDown> = {
   parachute: RocketDown,
 };
 
+const riskLevels: Record<number, { label: string; bars: number }> = {
+  1: { label: "LOW", bars: 1 },
+  2: { label: "MED", bars: 2 },
+  3: { label: "HIGH", bars: 3 },
+  4: { label: "EXTREME", bars: 4 },
+};
+
 const colorMap: Record<string, { bg: string; border: string; text: string }> = {
   amber: {
     bg: "bg-primary/10",
@@ -71,15 +78,36 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                   <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${colors.bg}`}>
                     <Icon className={`h-5 w-5 ${colors.text}`} />
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 ${colors.border} ${colors.text}`}>
-                      MISSION {pack.level}
-                    </Badge>
-                    {isSelected && (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
-                        <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                  <div className="flex flex-col items-end gap-1">
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 ${colors.border} ${colors.text}`}>
+                        MISSION {pack.level}
+                      </Badge>
+                      {isSelected && (
+                        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                          <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[9px] text-muted-foreground uppercase tracking-wide">Risk</span>
+                      <div className="flex gap-0.5">
+                        {[1, 2, 3, 4].map((bar) => (
+                          <div
+                            key={bar}
+                            className={`w-1.5 rounded-sm ${
+                              bar <= (riskLevels[pack.level]?.bars || 1)
+                                ? bar <= 1 ? 'bg-emerald-500' 
+                                  : bar <= 2 ? 'bg-primary' 
+                                  : bar <= 3 ? 'bg-orange-500' 
+                                  : 'bg-rose-500'
+                                : 'bg-muted-foreground/20'
+                            }`}
+                            style={{ height: `${bar * 3 + 4}px` }}
+                          />
+                        ))}
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
 

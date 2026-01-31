@@ -115,9 +115,10 @@ interface StockForecast {
 
 type ChartTimeframe = "d" | "w" | "m" | "q" | "y";
 
+type ExpandedSection = "quicktake" | "forecast" | "chart" | null;
+
 export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModalProps) {
-  const [showForecast, setShowForecast] = useState(false);
-  const [showChart, setShowChart] = useState(false);
+  const [expandedSection, setExpandedSection] = useState<ExpandedSection>("quicktake");
   const [chartTimeframe, setChartTimeframe] = useState<ChartTimeframe>("d");
   
   if (!isOpen || !stock) return null;
@@ -201,10 +202,8 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
             <StockOverviewContent 
               stock={stock} 
               isPositive={isPositive}
-              showForecast={showForecast}
-              setShowForecast={setShowForecast}
-              showChart={showChart}
-              setShowChart={setShowChart}
+              expandedSection={expandedSection}
+              setExpandedSection={setExpandedSection}
               chartTimeframe={chartTimeframe}
               setChartTimeframe={setChartTimeframe}
               chartUrl={chartUrl}
@@ -344,10 +343,8 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
 function StockOverviewContent({ 
   stock, 
   isPositive,
-  showForecast,
-  setShowForecast,
-  showChart,
-  setShowChart,
+  expandedSection,
+  setExpandedSection,
   chartTimeframe,
   setChartTimeframe,
   chartUrl,
@@ -357,10 +354,8 @@ function StockOverviewContent({
 }: { 
   stock: Stock; 
   isPositive: boolean;
-  showForecast: boolean;
-  setShowForecast: (v: boolean) => void;
-  showChart: boolean;
-  setShowChart: (v: boolean) => void;
+  expandedSection: ExpandedSection;
+  setExpandedSection: (v: ExpandedSection) => void;
   chartTimeframe: ChartTimeframe;
   setChartTimeframe: (v: ChartTimeframe) => void;
   chartUrl: string;
@@ -378,11 +373,15 @@ function StockOverviewContent({
     enabled: false,
   });
 
-  const handleToggleForecast = async () => {
-    if (!showForecast && !forecast) {
-      await fetchForecast();
+  const handleToggleSection = async (section: ExpandedSection) => {
+    if (expandedSection === section) {
+      setExpandedSection(null);
+    } else {
+      if (section === "forecast" && !forecast) {
+        await fetchForecast();
+      }
+      setExpandedSection(section);
     }
-    setShowForecast(!showForecast);
   };
 
   return (
@@ -430,30 +429,48 @@ function StockOverviewContent({
         </div>
       </div>
 
-      <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 p-4">
-        <div className="flex items-center gap-2 mb-2">
-          <Rocket className="h-4 w-4 text-primary" />
-          <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-            Quick Take
-          </span>
-        </div>
-        {insightLoading ? (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <span className="text-sm">Generating AI insight...</span>
+      {/* Quick Take - Collapsible */}
+      <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
+        <button
+          onClick={() => handleToggleSection("quicktake")}
+          className="w-full flex items-center justify-between p-3 hover-elevate"
+          data-testid="button-toggle-quicktake"
+        >
+          <div className="flex items-center gap-2">
+            <Rocket className="h-4 w-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Quick Take
+            </span>
           </div>
-        ) : insight ? (
-          <p className="text-sm text-foreground leading-relaxed">{insight.message}</p>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            AI insight not available for this stock.
-          </p>
+          {expandedSection === "quicktake" ? (
+            <ChevronUp className="h-4 w-4 text-primary" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-primary" />
+          )}
+        </button>
+        
+        {expandedSection === "quicktake" && (
+          <div className="border-t border-primary/20 p-3">
+            {insightLoading ? (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span className="text-sm">Generating AI insight...</span>
+              </div>
+            ) : insight ? (
+              <p className="text-sm text-foreground leading-relaxed">{insight.message}</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                AI insight not available for this stock.
+              </p>
+            )}
+          </div>
         )}
       </div>
 
+      {/* 1-Day Move Forecast - Collapsible */}
       <div className="rounded-lg border border-border/50 bg-black/20 overflow-hidden">
         <button
-          onClick={handleToggleForecast}
+          onClick={() => handleToggleSection("forecast")}
           className="w-full flex items-center justify-between p-3 hover-elevate"
           data-testid="button-toggle-forecast"
         >
@@ -463,14 +480,14 @@ function StockOverviewContent({
               1-Day Move Forecast
             </span>
           </div>
-          {showForecast ? (
+          {expandedSection === "forecast" ? (
             <ChevronUp className="h-4 w-4 text-muted-foreground" />
           ) : (
             <ChevronDown className="h-4 w-4 text-muted-foreground" />
           )}
         </button>
         
-        {showForecast && (
+        {expandedSection === "forecast" && (
           <div className="border-t border-border/50 p-3">
             {forecastLoading ? (
               <div className="flex items-center gap-2 text-muted-foreground py-4 justify-center">
@@ -532,9 +549,10 @@ function StockOverviewContent({
         )}
       </div>
 
+      {/* Price Chart - Collapsible */}
       <div className="rounded-lg border border-border/50 bg-black/20 overflow-hidden">
         <button
-          onClick={() => setShowChart(!showChart)}
+          onClick={() => handleToggleSection("chart")}
           className="w-full flex items-center justify-between p-3 hover-elevate"
           data-testid="button-toggle-chart"
         >
@@ -544,14 +562,14 @@ function StockOverviewContent({
               Price Chart
             </span>
           </div>
-          {showChart ? (
+          {expandedSection === "chart" ? (
             <ChevronUp className="h-4 w-4 text-muted-foreground" />
           ) : (
             <ChevronDown className="h-4 w-4 text-muted-foreground" />
           )}
         </button>
         
-        {showChart && (
+        {expandedSection === "chart" && (
           <div className="border-t border-border/50 p-3 space-y-3">
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">Timeframe:</span>

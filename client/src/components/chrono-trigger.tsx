@@ -162,9 +162,18 @@ function getLiftoffCountdown(): { minutes: number; seconds: number } | null {
 
 export function ChronoTrigger({ status }: ChronoTriggerProps) {
   const config = phaseConfig[status.phase];
-  // Show Moon for closed market, otherwise show time-of-day sun icon
-  // Icon positions in image: 0 = sunrise (left), 1 = sun (middle), 2 = moon (right)
-  const iconPosition = status.phase === "closed" ? 2 : getTimeOfDayIconPosition();
+  // Icon based on market phase:
+  // fueling (pre-market) = sunrise, liftoff/orbit (market open) = full sun, closed = moon
+  const getIconForPhase = () => {
+    switch (status.phase) {
+      case "fueling": return 0; // sunrise
+      case "liftoff": return 1; // full sun
+      case "orbit": return 1; // full sun
+      case "closed": return 2; // moon
+      default: return 1;
+    }
+  };
+  const iconPosition = getIconForPhase();
   const [countdown, setCountdown] = useState<{ minutes: number; seconds: number } | null>(null);
   const [marketCountdown, setMarketCountdown] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(() => {

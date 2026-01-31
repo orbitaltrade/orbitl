@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertWatchlistSchema, insertTradeSchema, insertPositionSchema, insertPriceAlertSchema } from "@shared/schema";
+import { insertWatchlistSchema, insertPriceAlertSchema } from "@shared/schema";
 import { isAuthenticated } from "./replit_integrations/auth";
 import { finnhubService } from "./finnhub";
 import OpenAI from "openai";
@@ -160,32 +160,6 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/trades", async (_req, res) => {
-    try {
-      const trades = await storage.getTrades();
-      res.json(trades);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to get trades" });
-    }
-  });
-
-  app.post("/api/trades", isAuthenticated, async (req, res) => {
-    try {
-      const result = insertTradeSchema.safeParse(req.body);
-      if (!result.success) {
-        return res.status(400).json({ error: "Invalid request body" });
-      }
-      const trade = await storage.createTrade(
-        result.data.stockId,
-        result.data.type,
-        result.data.shares
-      );
-      res.status(201).json(trade);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to create trade" });
-    }
-  });
-
   app.get("/api/insight", async (req, res) => {
     try {
       const stockId = req.query.stockId as string;
@@ -196,75 +170,6 @@ export async function registerRoutes(
       res.json(insight);
     } catch (error) {
       res.status(500).json({ error: "Failed to get insight" });
-    }
-  });
-
-  app.get("/api/portfolio", isAuthenticated, async (_req, res) => {
-    try {
-      const portfolio = await storage.getPortfolio();
-      res.json(portfolio);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to get portfolio" });
-    }
-  });
-
-  app.post("/api/portfolio/reset", isAuthenticated, async (req, res) => {
-    try {
-      let initialBalance = req.body.initialBalance;
-      if (initialBalance !== undefined) {
-        initialBalance = Number(initialBalance);
-        if (isNaN(initialBalance) || initialBalance <= 0) {
-          return res.status(400).json({ error: "Initial balance must be a positive number" });
-        }
-      }
-      const portfolio = await storage.resetPortfolio(initialBalance);
-      res.json(portfolio);
-    } catch (error: any) {
-      if (error.message === "Reset cooldown active") {
-        return res.status(400).json({ error: "Reset cooldown active. Wait 24 hours after going bust." });
-      }
-      res.status(500).json({ error: "Failed to reset portfolio" });
-    }
-  });
-
-  app.get("/api/positions", isAuthenticated, async (_req, res) => {
-    try {
-      const positions = await storage.getPositions();
-      res.json(positions);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to get positions" });
-    }
-  });
-
-  app.post("/api/positions", isAuthenticated, async (req, res) => {
-    try {
-      const result = insertPositionSchema.safeParse(req.body);
-      if (!result.success) {
-        return res.status(400).json({ error: "Invalid request body" });
-      }
-      const position = await storage.openPosition(
-        result.data.stockId,
-        result.data.type,
-        result.data.shares
-      );
-      res.status(201).json(position);
-    } catch (error: any) {
-      if (error.message === "Insufficient balance") {
-        return res.status(400).json({ error: "Insufficient balance to open position" });
-      }
-      res.status(500).json({ error: "Failed to open position" });
-    }
-  });
-
-  app.post("/api/positions/:id/close", isAuthenticated, async (req, res) => {
-    try {
-      const trade = await storage.closePosition(req.params.id as string);
-      res.json(trade);
-    } catch (error: any) {
-      if (error.message === "Position not found") {
-        return res.status(404).json({ error: "Position not found" });
-      }
-      res.status(500).json({ error: "Failed to close position" });
     }
   });
 

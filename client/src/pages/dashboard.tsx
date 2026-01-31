@@ -7,10 +7,7 @@ import { FlightCommander } from "@/components/flight-commander";
 import { StockTable } from "@/components/stock-table";
 import { StockSearch } from "@/components/stock-search";
 import { WatchlistPanel } from "@/components/watchlist-panel";
-import { PositionsPanel } from "@/components/positions-panel";
-import { TradeModal } from "@/components/trade-modal";
 import { StockPreviewModal } from "@/components/stock-preview-modal";
-import { MissionReport } from "@/components/mission-report";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
 import { TechnicalPlayModal } from "@/components/technical-play-modal";
@@ -23,8 +20,6 @@ import type {
   Stock, 
   MissionPack, 
   WatchlistItem, 
-  SimulatedTrade,
-  Position,
   AiInsight
 } from "@shared/schema";
 
@@ -33,7 +28,6 @@ export default function Dashboard() {
   const { isAuthenticated } = useAuth();
   const { isLive, lastUpdate } = useLiveData();
   const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
-  const [tradeStock, setTradeStock] = useState<Stock | null>(null);
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
@@ -89,27 +83,6 @@ export default function Dashboard() {
     queryKey: ["/api/watchlist"],
   });
 
-  const { data: trades = [] } = useQuery<SimulatedTrade[]>({
-    queryKey: ["/api/trades"],
-  });
-
-  const { data: positions = [] } = useQuery<Position[]>({
-    queryKey: ["/api/positions"],
-  });
-
-  const [closingPositionId, setClosingPositionId] = useState<string | null>(null);
-
-  interface Portfolio {
-    id: string;
-    balance: number;
-    initialBalance: number;
-    bustAt: string | null;
-  }
-
-  const { data: portfolio } = useQuery<Portfolio>({
-    queryKey: ["/api/portfolio"],
-  });
-
   // Flight Commander uses selected pack's top stock
   // If a pack is selected but has no stocks, show "no missions available"
   const packHasNoStocks = selectedPack && stocks.length === 0;
@@ -153,68 +126,6 @@ export default function Dashboard() {
     },
   });
 
-  const openPositionMutation = useMutation({
-    mutationFn: async (data: { stockId: string; type: "long" | "short"; shares: number }) => {
-      return apiRequest("POST", "/api/positions", data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/positions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
-      setTradeStock(null);
-      toast({
-        title: "Position Opened",
-        description: "Your position is now active. Close it anytime to realize P&L.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Failed to Open Position",
-        description: error.message || "Insufficient balance or error occurred.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const closePositionMutation = useMutation({
-    mutationFn: async (id: string) => {
-      setClosingPositionId(id);
-      return apiRequest("POST", `/api/positions/${id}/close`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/positions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
-      setClosingPositionId(null);
-      toast({
-        title: "Position Closed",
-        description: "Your position has been closed and P&L recorded.",
-      });
-    },
-    onError: () => {
-      setClosingPositionId(null);
-      toast({
-        title: "Failed to Close Position",
-        description: "An error occurred while closing the position.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const resetPortfolioMutation = useMutation({
-    mutationFn: async () => {
-      return apiRequest("POST", "/api/portfolio/reset", {});
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/positions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
-      toast({
-        title: "Portfolio Reset",
-        description: "Your portfolio has been reset to $10,000.",
-      });
-    },
-  });
-
   const handleSelectPack = useCallback((packId: string) => {
     setSelectedPack(packId);
   }, []);
@@ -240,31 +151,13 @@ export default function Dashboard() {
     setPreviewStock(stock);
   }, []);
 
-  const handleWatchlistTrade = useCallback((item: WatchlistItem) => {
-    setTradeStock(item.stock);
+  const handleWatchlistSelect = useCallback((item: WatchlistItem) => {
+    setPreviewStock(item.stock);
   }, []);
 
   const handleViewTechnicalPlay = useCallback((stock: Stock) => {
     setTechnicalPlayStock(stock);
   }, []);
-
-  const handleOpenPosition = useCallback(
-    (stockId: string, type: "long" | "short", shares: number) => {
-      openPositionMutation.mutate({ stockId, type, shares });
-    },
-    [openPositionMutation]
-  );
-
-  const handleClosePosition = useCallback(
-    (id: string) => {
-      closePositionMutation.mutate(id);
-    },
-    [closePositionMutation]
-  );
-
-  const handleResetPortfolio = useCallback(() => {
-    resetPortfolioMutation.mutate();
-  }, [resetPortfolioMutation]);
 
   const defaultStatus: MarketStatus = {
     phase: "fueling",
@@ -348,38 +241,14 @@ export default function Dashboard() {
           </div>
 
           <div className="space-y-6">
-            <PositionsPanel
-              positions={positions}
-              stocks={stocks}
-              onClosePosition={handleClosePosition}
-              isClosing={closingPositionId || undefined}
-            />
-
             <WatchlistPanel
               items={watchlist}
               onRemove={handleRemoveFromWatchlist}
-              onSelect={handleWatchlistTrade}
-            />
-
-            <MissionReport
-              trades={trades}
-              portfolio={portfolio || null}
-              isVisible={true}
-              onResetPortfolio={handleResetPortfolio}
-              isResetting={resetPortfolioMutation.isPending}
+              onSelect={handleWatchlistSelect}
             />
           </div>
         </div>
       </main>
-
-      <TradeModal
-        stock={tradeStock}
-        isOpen={!!tradeStock}
-        onClose={() => setTradeStock(null)}
-        onSubmit={handleOpenPosition}
-        isPending={openPositionMutation.isPending}
-        balance={portfolio?.balance}
-      />
 
       <StockPreviewModal
         stock={previewStock}
@@ -401,11 +270,6 @@ export default function Dashboard() {
         stock={technicalPlayStock}
         isOpen={technicalPlayStock !== null}
         onClose={() => setTechnicalPlayStock(null)}
-        onTrade={(stock) => {
-          setTechnicalPlayStock(null);
-          setTradeStock(stock);
-        }}
-        canTrade={status.phase === "liftoff" || status.phase === "orbit"}
       />
     </div>
   );

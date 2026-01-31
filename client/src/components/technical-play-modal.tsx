@@ -8,8 +8,6 @@ interface TechnicalPlayModalProps {
   stock: Stock | null;
   isOpen: boolean;
   onClose: () => void;
-  onTrade: (stock: Stock) => void;
-  canTrade: boolean;
 }
 
 function calculateTechnicalLevels(stock: Stock) {
@@ -64,7 +62,7 @@ function getPlayType(stock: Stock): { type: string; description: string } {
   }
 }
 
-export function TechnicalPlayModal({ stock, isOpen, onClose, onTrade, canTrade }: TechnicalPlayModalProps) {
+export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModalProps) {
   if (!isOpen || !stock) return null;
   
   const levels = calculateTechnicalLevels(stock);
@@ -211,23 +209,13 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, onTrade, canTrade }
         </div>
 
         <div className="border-t border-border/50 p-4 bg-black/20">
-          <div className="flex gap-3">
-            <Button 
-              variant="outline" 
-              className="flex-1"
-              onClick={onClose}
-            >
-              Close
-            </Button>
-            <Button 
-              className="flex-1"
-              onClick={() => onTrade(stock)}
-              disabled={!canTrade}
-              data-testid="button-open-trade"
-            >
-              {canTrade ? "Open Trade" : "Market Closed"}
-            </Button>
-          </div>
+          <Button 
+            variant="outline" 
+            className="w-full"
+            onClick={onClose}
+          >
+            Close
+          </Button>
         </div>
       </Card>
     </div>

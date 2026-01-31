@@ -31,8 +31,12 @@ interface FinnhubProfile {
 const TOP_STOCKS = [
   // Big Tech / Blue Chip (for Blue Chip Movers pack)
   "NVDA", "TSLA", "AAPL", "AMD", "META", "GOOGL", "MSFT", "AMZN",
+  // Mid caps and growth stocks
+  "COIN", "RIVN", "SHOP", "SQ", "ROKU", "SNAP", "UBER", "LYFT",
   // Penny stocks / small caps under $5 (for Lotto Tickets pack)
-  "SNDL", "CLOV", "WISH", "BB", "PLTR", "SOFI", "NIO", "LCID"
+  "SNDL", "CLOV", "WISH", "BB", "PLTR", "SOFI", "NIO", "LCID",
+  // Additional popular tickers
+  "SPY", "QQQ", "DIS", "NFLX", "PYPL", "INTC", "BA", "F"
 ];
 
 interface LivePriceUpdate {
@@ -72,7 +76,7 @@ class FinnhubService {
   private async prefetchStocks() {
     console.log("[Finnhub] Pre-fetching stocks on startup...");
     try {
-      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 10));
+      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 20));
       if (stocks.length > 0) {
         this.cachedStocks = stocks;
         this.lastFetch = Date.now();
@@ -252,7 +256,7 @@ class FinnhubService {
     this.isFetching = true;
     try {
       // Fetch only 10 stocks to stay within rate limits (2 calls per stock = 20 calls)
-      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 10));
+      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 20));
       
       if (stocks.length > 0) {
         this.cachedStocks = stocks;

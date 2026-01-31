@@ -23,8 +23,8 @@ const iconMap: Record<string, typeof Rocket> = {
 // Risk based on pack ID strategy
 const riskByPackId: Record<string, { label: string; bars: number }> = {
   "lotto": { label: "HIGH", bars: 4 },     // LIFT-OFF: Under $5 penny stocks - highest risk
-  "bluechip": { label: "LOW", bars: 1 },   // ACCELERATE: Big Tech - stable, low risk
-  "squeeze": { label: "MED-HIGH", bars: 3 }, // ORBIT: High Float Rotation - medium-high risk
+  "bluechip": { label: "MED-HIGH", bars: 3 }, // ACCELERATE: High Float Rotation - medium-high risk
+  "squeeze": { label: "LOW", bars: 1 },    // ORBIT: Big Tech - stable, low risk
   "safe": { label: "LOW", bars: 1 },       // RE-ENTRY: Slow & Steady - lowest risk
 };
 

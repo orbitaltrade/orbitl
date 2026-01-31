@@ -186,9 +186,9 @@ const MISSION_PACKS: MissionPack[] = [
   {
     id: "bluechip",
     name: "ACCELERATE",
-    subtitle: "Big Tech",
-    description: "Safer trades on NVDA, TSLA, or AAPL when they are moving fast.",
-    algorithm: "Mkt Cap > 200B, Rel Vol > 2.0",
+    subtitle: "High Float Rotation",
+    description: "Potential squeeze candidates with high short interest and increasing price.",
+    algorithm: "Short Float > 20%, Price increasing",
     icon: "zap",
     color: "rose",
     level: 2
@@ -196,9 +196,9 @@ const MISSION_PACKS: MissionPack[] = [
   {
     id: "squeeze",
     name: "ORBIT",
-    subtitle: "High Float Rotation",
-    description: "Potential squeeze candidates with high short interest and increasing price.",
-    algorithm: "Short Float > 20%, Price increasing",
+    subtitle: "Big Tech",
+    description: "Safer trades on NVDA, TSLA, or AAPL when they are moving fast.",
+    algorithm: "Mkt Cap > 200B, Rel Vol > 2.0",
     icon: "orbit",
     color: "blue",
     level: 3
@@ -285,23 +285,23 @@ export class MemStorage implements IStorage {
 
     switch (packId) {
       case "bluechip": {
-        // Blue Chip: Large cap stocks with volume
-        let blueChips = stocks.filter((s: Stock) => s.marketCap > 200000000000 && s.relativeVolume > 1.5);
-        if (blueChips.length === 0) {
-          // Fallback: largest market cap stocks
-          blueChips = stocks.filter((s: Stock) => s.marketCap > 100000000000);
-        }
-        return blueChips.sort((a: Stock, b: Stock) => b.relativeVolume - a.relativeVolume).slice(0, 10);
-      }
-      case "squeeze": {
-        // Squeeze: High volume + significant price movement (potential squeeze candidates)
+        // ACCELERATE: High Float Rotation - High volume + significant price movement
         // Stocks with high relative volume and positive movement
-        const squeezeStocks = stocks.filter((s: Stock) => 
+        const accelerateStocks = stocks.filter((s: Stock) => 
           s.relativeVolume > 2 && s.changePercent > 3
         );
-        return squeezeStocks.sort((a: Stock, b: Stock) => 
+        return accelerateStocks.sort((a: Stock, b: Stock) => 
           (b.relativeVolume * b.changePercent) - (a.relativeVolume * a.changePercent)
         ).slice(0, 10);
+      }
+      case "squeeze": {
+        // ORBIT: Big Tech - Large cap stocks with volume
+        let bigTech = stocks.filter((s: Stock) => s.marketCap > 200000000000 && s.relativeVolume > 1.5);
+        if (bigTech.length === 0) {
+          // Fallback: largest market cap stocks
+          bigTech = stocks.filter((s: Stock) => s.marketCap > 100000000000);
+        }
+        return bigTech.sort((a: Stock, b: Stock) => b.relativeVolume - a.relativeVolume).slice(0, 10);
       }
       case "safe": {
         // Safe: Large cap, low volatility stocks with small daily moves

@@ -1,5 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, TrendingDown, Plus, BarChart3, Volume2, DollarSign, ExternalLink, Rocket, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { TrendingUp, TrendingDown, Plus, BarChart3, Volume2, DollarSign, ExternalLink, Rocket, Loader2, Target, AlertTriangle, Zap, ChevronDown, ChevronUp } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   Dialog,
   DialogContent,
@@ -46,6 +48,21 @@ function formatMarketCap(cap: number): string {
   return `$${cap.toLocaleString()}`;
 }
 
+interface StockForecast {
+  stockId: string;
+  symbol: string;
+  name: string;
+  currentPrice: number;
+  generatedAt: string;
+  direction: "bullish" | "bearish" | "neutral";
+  confidence: number;
+  priceTarget: number;
+  expectedMove: string;
+  keyFactors: string[];
+  riskLevel: "low" | "medium" | "high";
+  summary: string;
+}
+
 export function StockPreviewModal({ 
   stock, 
   isOpen, 
@@ -54,11 +71,26 @@ export function StockPreviewModal({
   isInWatchlist,
   isPending 
 }: StockPreviewModalProps) {
+  const [showForecast, setShowForecast] = useState(false);
+  
   // Fetch AI insight for this stock
   const { data: insight, isLoading: insightLoading } = useQuery<AiInsight>({
     queryKey: ["/api/ai-insight", stock?.id],
     enabled: !!stock?.id && isOpen,
   });
+
+  // Fetch 1-day forecast only when expanded
+  const { data: forecast, isLoading: forecastLoading, refetch: fetchForecast } = useQuery<StockForecast>({
+    queryKey: ["/api/forecast", stock?.id],
+    enabled: false, // Manual trigger only
+  });
+
+  const handleToggleForecast = async () => {
+    if (!showForecast && !forecast) {
+      await fetchForecast();
+    }
+    setShowForecast(!showForecast);
+  };
   
   if (!stock) return null;
 
@@ -74,7 +106,7 @@ export function StockPreviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg border-border bg-card">
+      <DialogContent className="sm:max-w-lg border-border bg-card max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20 border border-primary/30">
@@ -172,6 +204,132 @@ export function StockPreviewModal({
                   : `${stock.symbol} is consolidating at $${stock.price.toFixed(2)}. Watch for potential reversal opportunities with current volume at ${formatVolume(stock.volume)}.`
                 }
               </p>
+            )}
+          </div>
+
+          {/* 1-Day Forecast Section */}
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 overflow-hidden" data-testid="forecast-section">
+            <button
+              onClick={handleToggleForecast}
+              className="w-full flex items-center justify-between p-3 hover-elevate transition-colors"
+              data-testid="button-toggle-forecast"
+            >
+              <div className="flex items-center gap-2">
+                <Target className="h-4 w-4 text-amber-400" />
+                <span className="text-sm font-semibold text-amber-400">1-Day Move Forecast</span>
+              </div>
+              {forecastLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin text-amber-400" />
+              ) : showForecast ? (
+                <ChevronUp className="h-4 w-4 text-amber-400" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-amber-400" />
+              )}
+            </button>
+            
+            {showForecast && (
+              <div className="px-3 pb-3 space-y-3">
+                {forecastLoading ? (
+                  <div className="flex items-center gap-2 text-muted-foreground text-sm py-2">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Generating AI forecast...
+                  </div>
+                ) : forecast ? (
+                  <>
+                    {/* Direction Badge */}
+                    <div className="flex items-center justify-between">
+                      <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
+                        forecast.direction === 'bullish' 
+                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
+                          : forecast.direction === 'bearish'
+                          ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                          : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                      }`}>
+                        {forecast.direction === 'bullish' ? (
+                          <TrendingUp className="h-3 w-3" />
+                        ) : forecast.direction === 'bearish' ? (
+                          <TrendingDown className="h-3 w-3" />
+                        ) : (
+                          <Zap className="h-3 w-3" />
+                        )}
+                        {forecast.direction.toUpperCase()}
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span>Confidence:</span>
+                        <div className="flex gap-0.5">
+                          {[1, 2, 3, 4, 5].map((level) => (
+                            <div
+                              key={level}
+                              className={`h-2 w-2 rounded-full ${
+                                level <= forecast.confidence
+                                  ? 'bg-amber-400'
+                                  : 'bg-muted'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Price Target & Expected Move */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-md bg-black/30 p-2 border border-border">
+                        <div className="text-xs text-muted-foreground mb-0.5">Price Target</div>
+                        <div className="font-mono font-bold text-foreground" data-testid="forecast-price-target">
+                          ${forecast.priceTarget.toFixed(2)}
+                        </div>
+                      </div>
+                      <div className="rounded-md bg-black/30 p-2 border border-border">
+                        <div className="text-xs text-muted-foreground mb-0.5">Expected Move</div>
+                        <div className={`font-mono font-bold ${
+                          forecast.direction === 'bullish' ? 'text-emerald-400' 
+                          : forecast.direction === 'bearish' ? 'text-rose-400'
+                          : 'text-foreground'
+                        }`} data-testid="forecast-expected-move">
+                          {forecast.expectedMove}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Summary */}
+                    <p className="text-sm text-muted-foreground leading-relaxed" data-testid="forecast-summary">
+                      {forecast.summary}
+                    </p>
+
+                    {/* Key Factors */}
+                    <div className="space-y-1.5">
+                      <div className="text-xs text-muted-foreground font-medium">Key Factors:</div>
+                      <ul className="space-y-1">
+                        {forecast.keyFactors.map((factor, index) => (
+                          <li key={index} className="text-xs text-muted-foreground flex items-start gap-2">
+                            <span className="text-amber-400 mt-0.5">-</span>
+                            {factor}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {/* Risk Level */}
+                    <div className={`inline-flex items-center gap-1.5 text-xs ${
+                      forecast.riskLevel === 'high' ? 'text-rose-400'
+                      : forecast.riskLevel === 'medium' ? 'text-amber-400'
+                      : 'text-emerald-400'
+                    }`}>
+                      <AlertTriangle className="h-3 w-3" />
+                      Risk Level: {forecast.riskLevel.charAt(0).toUpperCase() + forecast.riskLevel.slice(1)}
+                    </div>
+
+                    {/* Disclaimer */}
+                    <p className="text-[10px] text-muted-foreground/60 italic">
+                      For educational purposes only. Not financial advice.
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Click to generate a 1-day price movement forecast using AI analysis.
+                  </p>
+                )}
+              </div>
             )}
           </div>
 

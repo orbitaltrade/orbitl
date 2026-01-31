@@ -4,6 +4,12 @@ import { storage } from "./storage";
 import { insertWatchlistSchema, insertTradeSchema, insertPositionSchema, insertPriceAlertSchema } from "@shared/schema";
 import { isAuthenticated } from "./replit_integrations/auth";
 import { finnhubService } from "./finnhub";
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
 
 // Initialize Finnhub API key from environment
 const finnhubApiKey = process.env.FINNHUB_API_KEY;
@@ -313,6 +319,110 @@ export async function registerRoutes(
       res.json({ triggeredCount: triggered.length });
     } catch (error) {
       res.status(500).json({ error: "Failed to check alerts" });
+    }
+  });
+
+  // 1-Day Move Forecast endpoint using AI
+  app.get("/api/forecast/:stockId", async (req, res) => {
+    try {
+      const stockId = req.params.stockId;
+      const stock = await storage.getStock(stockId);
+      
+      if (!stock) {
+        return res.status(404).json({ error: "Stock not found" });
+      }
+
+      // Generate AI-powered 1-day forecast
+      const prompt = `You are a stock market analyst providing a 1-day price movement forecast. Analyze the following stock data and provide a prediction for tomorrow's price movement.
+
+Stock: ${stock.symbol} (${stock.name})
+Current Price: $${stock.price.toFixed(2)}
+Today's Change: ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%
+Volume: ${stock.volume.toLocaleString()}
+Relative Volume: ${stock.relativeVolume.toFixed(2)}x
+Market Cap: $${(stock.marketCap / 1000000000).toFixed(1)}B
+${stock.beta ? `Beta: ${stock.beta.toFixed(2)}` : ''}
+${stock.shortFloat ? `Short Float: ${stock.shortFloat.toFixed(1)}%` : ''}
+
+Based on technical momentum, volume patterns, and market sentiment, provide a 1-day forecast in JSON format:
+{
+  "direction": "bullish" | "bearish" | "neutral",
+  "confidence": number between 1-5 (1=low, 5=high),
+  "priceTarget": number (predicted closing price tomorrow),
+  "expectedMove": string (e.g., "+2.5% to +4%"),
+  "keyFactors": string[] (2-3 short bullet points explaining the forecast),
+  "riskLevel": "low" | "medium" | "high",
+  "summary": string (1-2 sentence summary of the outlook)
+}
+
+IMPORTANT: Be realistic and conservative. This is for educational/simulation purposes only.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [{ role: "user", content: prompt }],
+        response_format: { type: "json_object" },
+        max_tokens: 500,
+        temperature: 0.7,
+      });
+
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        return res.status(500).json({ error: "Failed to generate forecast" });
+      }
+
+      const forecast = JSON.parse(content);
+      res.json({
+        stockId: stock.id,
+        symbol: stock.symbol,
+        name: stock.name,
+        currentPrice: stock.price,
+        generatedAt: new Date().toISOString(),
+        ...forecast
+      });
+    } catch (error) {
+      console.error("Error generating forecast:", error);
+      res.status(500).json({ error: "Failed to generate forecast" });
+    }
+  });
+
+  // AI Insight for stocks (Quick Take)
+  app.get("/api/ai-insight/:stockId", async (req, res) => {
+    try {
+      const stockId = req.params.stockId;
+      const stock = await storage.getStock(stockId);
+      
+      if (!stock) {
+        return res.status(404).json({ error: "Stock not found" });
+      }
+
+      const prompt = `You are a trading analyst providing a quick market insight. Analyze this stock briefly:
+
+Stock: ${stock.symbol} (${stock.name})
+Price: $${stock.price.toFixed(2)}
+Change: ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%
+Volume: ${stock.volume.toLocaleString()}
+
+Provide a 1-2 sentence "Quick Take" insight about this stock's current momentum and what traders should watch for. Be concise and actionable.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [{ role: "user", content: prompt }],
+        max_tokens: 150,
+        temperature: 0.7,
+      });
+
+      const message = response.choices[0]?.message?.content || "";
+      const sentiment = stock.changePercent > 1 ? "bullish" : stock.changePercent < -1 ? "bearish" : "neutral";
+
+      res.json({
+        stockSymbol: stock.symbol,
+        stockName: stock.name,
+        message: message.trim(),
+        sentiment
+      });
+    } catch (error) {
+      console.error("Error generating AI insight:", error);
+      res.status(500).json({ error: "Failed to generate insight" });
     }
   });
 

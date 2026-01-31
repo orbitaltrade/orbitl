@@ -5,6 +5,9 @@ import { z } from "zod";
 // Export auth models
 export * from "./models/auth";
 
+// Export chat models for AI integration
+export * from "./models/chat";
+
 // Market phase types
 export type MarketPhase = "fueling" | "liftoff" | "orbit" | "closed";
 

@@ -59,26 +59,27 @@ export interface IStorage {
 function getMarketPhase(): MarketPhase {
   const now = new Date();
   
-  // Get day of week in Eastern Time
-  const etDayOptions: Intl.DateTimeFormatOptions = { 
+  // Use formatToParts for reliable parsing across locales
+  const etFormatter = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',
-    weekday: 'short'
-  };
-  const etDay = now.toLocaleString('en-US', etDayOptions);
+    weekday: 'short',
+    hour: 'numeric',
+    minute: 'numeric',
+    hour12: false
+  });
+  
+  const parts = etFormatter.formatToParts(now);
+  const getPart = (type: string) => parts.find(p => p.type === type)?.value || '';
+  
+  const etDay = getPart('weekday');
+  const hours = parseInt(getPart('hour'), 10);
+  const minutes = parseInt(getPart('minute'), 10);
   
   // Check if weekend (market closed)
   if (etDay === 'Sat' || etDay === 'Sun') {
     return "closed";
   }
   
-  const etOptions: Intl.DateTimeFormatOptions = { 
-    timeZone: 'America/New_York',
-    hour: 'numeric',
-    minute: 'numeric',
-    hour12: false
-  };
-  const etTimeStr = now.toLocaleString('en-US', etOptions);
-  const [hours, minutes] = etTimeStr.split(':').map(Number);
   const totalMinutes = hours * 60 + minutes;
 
   const preMarketStart = 4 * 60;

@@ -70,7 +70,7 @@ interface StockForecast {
   summary: string;
 }
 
-type ChartTimeframe = "d" | "w" | "m";
+type ChartTimeframe = "d" | "w" | "m" | "q" | "y";
 
 export function StockPreviewModal({ 
   stock, 
@@ -110,7 +110,9 @@ export function StockPreviewModal({
   const timeframeLabels: Record<ChartTimeframe, string> = {
     d: "Daily",
     w: "Weekly",
-    m: "Monthly"
+    m: "Monthly",
+    q: "Quarterly",
+    y: "Yearly"
   };
   const finvizUrl = `https://finviz.com/quote.ashx?t=${stock.symbol}`;
   const tradingViewUrl = `https://www.tradingview.com/chart/?symbol=${stock.symbol}`;
@@ -198,6 +200,8 @@ export function StockPreviewModal({
                   <SelectItem value="d" data-testid="option-daily">Daily</SelectItem>
                   <SelectItem value="w" data-testid="option-weekly">Weekly</SelectItem>
                   <SelectItem value="m" data-testid="option-monthly">Monthly</SelectItem>
+                  <SelectItem value="q" data-testid="option-quarterly">Quarterly</SelectItem>
+                  <SelectItem value="y" data-testid="option-yearly">Yearly</SelectItem>
                 </SelectContent>
               </Select>
             </div>

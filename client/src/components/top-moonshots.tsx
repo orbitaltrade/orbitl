@@ -1,8 +1,43 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Rocket, TrendingUp, TrendingDown, ArrowUpDown } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Stock } from "@shared/schema";
+
+// Simple price projection based on momentum
+function getPriceProjection(stock: Stock): { target: number; confidence: string; signal: string } {
+  const momentum = stock.changePercent || 0;
+  const volatility = Math.abs(momentum);
+  
+  let multiplier = 1;
+  let confidence = "Low";
+  let signal = "HOLD";
+  
+  if (momentum > 5) {
+    multiplier = 1 + (momentum * 0.3) / 100;
+    confidence = volatility > 10 ? "Medium" : "High";
+    signal = "BULLISH";
+  } else if (momentum > 2) {
+    multiplier = 1 + (momentum * 0.2) / 100;
+    confidence = "Medium";
+    signal = "BULLISH";
+  } else if (momentum < -5) {
+    multiplier = 1 + (momentum * 0.2) / 100;
+    confidence = "Low";
+    signal = "BEARISH";
+  } else if (momentum < -2) {
+    multiplier = 1 + (momentum * 0.15) / 100;
+    confidence = "Medium";
+    signal = "CAUTIOUS";
+  }
+  
+  return {
+    target: stock.price * multiplier,
+    confidence,
+    signal
+  };
+}
 
 type SortField = "change" | "price";
 type SortDirection = "asc" | "desc";
@@ -17,6 +52,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [displayCount, setDisplayCount] = useState(10);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -71,6 +107,15 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
               {sortField === "change" && (
                 <ArrowUpDown className="h-3 w-3 ml-1" />
               )}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsExpanded(true)}
+              className="h-6 w-6 text-muted-foreground hover:text-primary"
+              data-testid="button-expand-moonshots"
+            >
+              <Expand className="h-3 w-3" />
             </Button>
           </div>
         </CardTitle>
@@ -136,6 +181,89 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
           </div>
         )}
       </CardContent>
+
+      {/* Expanded Table Modal */}
+      <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-primary">
+              <Rocket className="h-5 w-5" />
+              TOP MOONSHOTS - Full Analysis
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="flex-1 overflow-auto">
+            <table className="w-full text-sm">
+              <thead className="sticky top-0 bg-background border-b border-primary/20">
+                <tr className="text-left text-xs text-muted-foreground uppercase tracking-wide">
+                  <th className="py-3 px-2">#</th>
+                  <th className="py-3 px-2">Symbol</th>
+                  <th className="py-3 px-2">Name</th>
+                  <th className="py-3 px-2 text-right">Price</th>
+                  <th className="py-3 px-2 text-right">Change</th>
+                  <th className="py-3 px-2 text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <Target className="h-3 w-3 text-primary" />
+                      Price Target
+                    </div>
+                  </th>
+                  <th className="py-3 px-2 text-center">
+                    <div className="flex items-center justify-center gap-1">
+                      <Activity className="h-3 w-3 text-primary" />
+                      Signal
+                    </div>
+                  </th>
+                  <th className="py-3 px-2 text-right">Volume</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedStocks.map((stock, index) => {
+                  const projection = getPriceProjection(stock);
+                  const isPositive = (stock.changePercent || 0) >= 0;
+                  
+                  return (
+                    <tr 
+                      key={stock.id}
+                      onClick={() => {
+                        setIsExpanded(false);
+                        onSelect(stock);
+                      }}
+                      className="border-b border-muted/20 hover:bg-muted/10 cursor-pointer transition-colors"
+                    >
+                      <td className="py-3 px-2 text-muted-foreground">{index + 1}</td>
+                      <td className="py-3 px-2 font-bold text-primary">{stock.symbol}</td>
+                      <td className="py-3 px-2 text-muted-foreground truncate max-w-[150px]">{stock.name}</td>
+                      <td className="py-3 px-2 text-right font-mono">${(stock.price || 0).toFixed(2)}</td>
+                      <td className={`py-3 px-2 text-right font-medium ${isPositive ? 'text-green-500' : 'text-red-500'}`}>
+                        <div className="flex items-center justify-end gap-1">
+                          {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                          {isPositive ? '+' : ''}{(stock.changePercent || 0).toFixed(2)}%
+                        </div>
+                      </td>
+                      <td className="py-3 px-2 text-right font-mono text-primary">
+                        ${projection.target.toFixed(2)}
+                      </td>
+                      <td className="py-3 px-2 text-center">
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded ${
+                          projection.signal === 'BULLISH' ? 'bg-green-500/20 text-green-500' :
+                          projection.signal === 'BEARISH' ? 'bg-red-500/20 text-red-500' :
+                          projection.signal === 'CAUTIOUS' ? 'bg-orange-500/20 text-orange-500' :
+                          'bg-muted text-muted-foreground'
+                        }`}>
+                          {projection.signal}
+                        </span>
+                      </td>
+                      <td className="py-3 px-2 text-right text-muted-foreground">
+                        {((stock.volume || 0) / 1000000).toFixed(1)}M
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

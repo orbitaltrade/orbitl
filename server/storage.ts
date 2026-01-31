@@ -278,7 +278,7 @@ export class MemStorage implements IStorage {
       return lottoStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 10);
     }
     
-    const stocks = liveStocks.length > 0 ? liveStocks : MOCK_STOCKS;
+    const stocks = liveStocks;
     
     if (!packId) return stocks;
 

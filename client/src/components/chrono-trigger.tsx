@@ -310,10 +310,12 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
               </div>
             </div>
           )}
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Clock className="h-4 w-4" />
-            <span className="font-mono text-sm" data-testid="text-time-remaining">{status.timeRemaining}</span>
-          </div>
+          {status.phase !== "closed" && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span className="font-mono text-sm" data-testid="text-time-remaining">{status.timeRemaining}</span>
+            </div>
+          )}
           
           {marketCountdown && (
             <div className="flex items-center gap-2" data-testid="market-open-countdown">

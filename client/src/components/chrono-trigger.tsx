@@ -222,48 +222,35 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
         <div className="flex items-center gap-4">
           <div className={`flex h-14 w-14 items-center justify-center rounded border ${config.borderColor} bg-black/40`}>
             {status.phase === "closed" ? (
-              /* Crescent Moon */
-              <div className="relative h-8 w-8">
-                <div 
-                  className="absolute inset-0 rounded-full"
-                  style={{ 
-                    background: 'linear-gradient(135deg, transparent 40%, #64748b 50%, #94a3b8 100%)',
-                    opacity: 0.7
-                  }} 
-                />
-                <div 
-                  className="absolute rounded-full bg-black/90"
-                  style={{ 
-                    width: '24px',
-                    height: '24px',
-                    top: '2px',
-                    left: '8px'
-                  }} 
-                />
+              /* Crescent Moon - cleaner design */
+              <div className="relative h-8 w-8 flex items-center justify-center">
+                <svg viewBox="0 0 32 32" className="h-7 w-7">
+                  <path
+                    d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
+                    fill="#94a3b8"
+                    opacity="0.9"
+                  />
+                </svg>
               </div>
             ) : status.phase === "fueling" ? (
-              /* Rising Sun - half circle with rays */
-              <div className="relative h-8 w-8 flex items-end justify-center overflow-hidden">
-                <div 
-                  className="absolute bottom-0 w-6 h-3 rounded-t-full"
-                  style={{ backgroundColor: '#f59e0b', opacity: 0.8 }}
-                />
-                {[...Array(5)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="absolute bottom-3"
-                    style={{
-                      width: '2px',
-                      height: '6px',
-                      backgroundColor: '#f59e0b',
-                      opacity: 0.6,
-                      transform: `rotate(${(i - 2) * 30}deg)`,
-                      transformOrigin: 'bottom center',
-                      left: '50%',
-                      marginLeft: '-1px'
-                    }}
+              /* Rising Sun - horizon with half sun and rays */
+              <div className="relative h-8 w-8 flex items-center justify-center">
+                <svg viewBox="0 0 32 32" className="h-7 w-7">
+                  {/* Horizon line */}
+                  <line x1="4" y1="20" x2="28" y2="20" stroke="#f59e0b" strokeWidth="1.5" opacity="0.6" />
+                  {/* Half sun */}
+                  <path
+                    d="M16 20 A6 6 0 0 1 10 20 L22 20 A6 6 0 0 1 16 20"
+                    fill="#f59e0b"
+                    opacity="0.9"
                   />
-                ))}
+                  {/* Rays */}
+                  <line x1="16" y1="6" x2="16" y2="10" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+                  <line x1="8" y1="12" x2="10.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+                  <line x1="24" y1="12" x2="21.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+                  <line x1="5" y1="16" x2="8" y2="16" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+                  <line x1="24" y1="16" x2="27" y2="16" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+                </svg>
               </div>
             ) : (
               /* Full Sun with rays - for liftoff and orbit */

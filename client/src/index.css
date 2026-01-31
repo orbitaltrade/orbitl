@@ -61,7 +61,7 @@
   --font-sans: 'Inter', 'SF Pro Display', system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  --radius: .5rem;
+  --radius: .25rem;
   --shadow-2xs: 0px 2px 4px 0px rgba(0,0,0,0.4);
   --shadow-xs: 0px 2px 6px 0px rgba(0,0,0,0.5);
   --shadow-sm: 0px 2px 8px 0px rgba(0,0,0,0.5), 0px 1px 3px -1px rgba(0,0,0,0.4);
@@ -327,17 +327,81 @@
 
   /* Gradient text for gold */
   .text-gold-gradient {
-    background: linear-gradient(135deg, hsl(45 85% 65%) 0%, hsl(45 85% 50%) 50%, hsl(35 80% 45%) 100%);
+    background: linear-gradient(135deg, hsl(45 85% 70%) 0%, hsl(45 85% 55%) 40%, hsl(40 80% 45%) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
+  /* Premium gold shimmer effect */
+  .gold-shimmer {
+    background: linear-gradient(
+      110deg,
+      hsl(45 85% 50%) 0%,
+      hsl(45 90% 65%) 25%,
+      hsl(45 85% 50%) 50%,
+      hsl(40 80% 45%) 75%,
+      hsl(45 85% 50%) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { background-position: 200% 0; }
+    50% { background-position: 0% 0; }
+  }
+
+  /* Premium gold border glow */
+  .gold-glow {
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.15), 
+                0 0 40px rgba(212, 175, 55, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  /* Premium gold border accent */
+  .gold-border-accent {
+    border: 1px solid rgba(212, 175, 55, 0.2);
+  }
+
+  /* Premium card with subtle gold accent */
+  .premium-card {
+    background: linear-gradient(180deg, hsl(var(--card)) 0%, hsl(220 25% 3%) 100%);
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  /* Subtle inner highlight for depth */
+  .inner-highlight {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  }
+
   /* Glass morphism effect */
   .glass {
-    background: hsl(var(--card) / 0.8);
-    backdrop-filter: blur(12px);
-    border: 1px solid hsl(var(--border) / 0.5);
+    background: hsl(var(--card) / 0.85);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* Premium header style */
+  .premium-header {
+    background: linear-gradient(180deg, hsl(220 25% 5%) 0%, hsl(var(--background)) 100%);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+  }
+
+  /* Refined typography - tracking for headings */
+  .tracking-luxury {
+    letter-spacing: 0.1em;
+    font-weight: 500;
+  }
+
+  /* Subtle divider with gold hint */
+  .divider-gold {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.3) 50%, transparent 100%);
   }
 
   /* Starfield background effect */

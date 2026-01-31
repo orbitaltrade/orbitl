@@ -9,9 +9,10 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "shadcn-card rounded-xl border bg-card border-card-border text-card-foreground shadow-sm",
+      "shadcn-card rounded border bg-card border-card-border text-card-foreground shadow-sm",
       className
     )}
+    style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.03)' }}
     {...props}
   />
 ));

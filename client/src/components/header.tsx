@@ -13,18 +13,18 @@ export function Header({ currentTime, onOpenSettings, onOpenTutorial }: HeaderPr
   const { user, isAuthenticated, isLoading } = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 premium-header backdrop-blur-xl supports-[backdrop-filter]:bg-background/80">
       <div className="flex h-16 items-center justify-between px-6">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/30">
+            <div className="flex h-10 w-10 items-center justify-center bg-gradient-to-br from-primary/25 to-primary/5 border border-primary/40 gold-glow" style={{ borderRadius: '4px' }}>
               <Rocket className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight" data-testid="text-app-title">
+              <h1 className="text-lg font-bold tracking-luxury" data-testid="text-app-title">
                 <span className="text-gold-gradient">ORBITL.</span>
               </h1>
-              <p className="text-xs text-muted-foreground" data-testid="text-app-subtitle">Day Trade Navigator</p>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground" data-testid="text-app-subtitle">Day Trade Navigator</p>
             </div>
           </div>
         </div>

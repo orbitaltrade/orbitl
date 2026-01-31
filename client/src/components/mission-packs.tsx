@@ -55,10 +55,10 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground" data-testid="text-mission-packs-header">
+        <h3 className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground" data-testid="text-mission-packs-header">
           Mission Packs
         </h3>
-        <span className="text-xs text-muted-foreground" data-testid="text-mission-packs-hint">Choose Your Mission Below</span>
+        <span className="text-[10px] text-muted-foreground uppercase tracking-widest" data-testid="text-mission-packs-hint">Select Mission</span>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -76,22 +76,22 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
             >
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${colors.bg}`}>
+                  <div className={`flex h-10 w-10 items-center justify-center rounded ${colors.bg}`}>
                     <Icon className={`h-5 w-5 ${colors.text}`} />
                   </div>
                   <div className="flex flex-col items-end gap-1.5">
                     {isSelected && (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
-                        <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                      <div className="flex h-5 w-5 items-center justify-center rounded bg-primary">
+                        <div className="h-2 w-2 rounded-sm bg-primary-foreground" />
                       </div>
                     )}
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] text-muted-foreground uppercase tracking-wide font-medium">Risk</span>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-medium">Risk</span>
                       <div className="flex gap-0.5 items-end">
                         {[1, 2, 3, 4].map((bar) => (
                           <div
                             key={bar}
-                            className={`w-2 rounded-sm ${
+                            className={`w-2 ${
                               bar <= (riskByPackId[pack.id]?.bars || 1)
                                 ? bar <= 1 ? 'bg-emerald-500' 
                                   : bar <= 2 ? 'bg-primary' 
@@ -99,7 +99,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                                   : 'bg-rose-500'
                                 : 'bg-muted-foreground/20'
                             }`}
-                            style={{ height: `${bar * 4 + 6}px` }}
+                            style={{ height: `${bar * 4 + 6}px`, borderRadius: '2px' }}
                           />
                         ))}
                       </div>
@@ -116,7 +116,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                   {pack.description}
                 </p>
 
-                <div className="mt-3 rounded-md bg-black/30 px-2 py-1">
+                <div className="mt-3 rounded bg-black/40 px-2 py-1 border border-white/5">
                   <p className="font-mono text-[10px] text-muted-foreground truncate">
                     {pack.algorithm}
                   </p>

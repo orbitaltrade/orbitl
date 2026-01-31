@@ -247,14 +247,14 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
 
   return (
     <div 
-      className={`relative overflow-hidden rounded-lg border ${config.borderColor} ${config.bgClass} ${config.glowClass} p-6`}
+      className={`relative overflow-hidden rounded border ${config.borderColor} ${config.bgClass} ${config.glowClass} p-6 inner-highlight`}
       data-testid="chrono-trigger"
     >
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/20" />
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/30" />
       
       <div className="relative flex items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <div className={`flex h-14 w-14 items-center justify-center rounded-full border ${config.borderColor} bg-black/30 overflow-hidden`}>
+          <div className={`flex h-14 w-14 items-center justify-center rounded border ${config.borderColor} bg-black/40 overflow-hidden`}>
             {status.phase === "closed" ? (
               <img 
                 src={moonIconImg} 

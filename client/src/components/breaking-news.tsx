@@ -15,11 +15,8 @@ export function BreakingNews() {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-primary/30 bg-black/95 backdrop-blur-sm">
       <div className="flex items-center h-10 px-4 gap-4 overflow-hidden">
-        <div className="flex items-center gap-2 shrink-0 z-10 bg-black/95 pr-2">
-          <div className="flex items-center gap-1.5 bg-rose-900/80 border border-rose-700/50 px-2 py-0.5 rounded">
-            <Zap className="h-3 w-3 text-white animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider text-white">News</span>
-          </div>
+        <div className="shrink-0 z-10 bg-black/95 pr-3">
+          <Zap className="h-4 w-4 text-primary animate-pulse" />
         </div>
         
         <div className="flex-1 overflow-hidden">
@@ -42,7 +39,7 @@ export function BreakingNews() {
                 <span className="text-sm text-foreground" data-testid={`news-headline-${i}`}>
                   {item.headline}
                 </span>
-                <span className="text-primary/50 mx-2">|</span>
+                <span className="text-primary/30 mx-4">•</span>
               </span>
             ))}
           </div>

@@ -88,17 +88,25 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                     <div className="flex flex-col items-end gap-1">
                       <div className="relative w-10 h-5 overflow-hidden">
                         <div 
-                          className="absolute inset-0 rounded-t-full border-2 border-white/20"
+                          className="absolute inset-0 rounded-t-full"
+                          style={{ 
+                            borderBottom: 'none',
+                            background: 'conic-gradient(from 180deg at 50% 100%, #22c55e 0deg, #eab308 60deg, #f97316 120deg, #ef4444 180deg, transparent 180deg)',
+                            opacity: 0.4
+                          }}
+                        />
+                        <div 
+                          className="absolute inset-[2px] rounded-t-full bg-black/80"
                           style={{ borderBottom: 'none' }}
                         />
                         <div 
-                          className="absolute bottom-0 left-1/2 w-[2px] h-4 bg-white origin-bottom"
+                          className="absolute bottom-0 left-1/2 w-[2px] h-4 bg-primary origin-bottom"
                           style={{ 
                             transform: `translateX(-50%) rotate(${-90 + ((riskByPackId[pack.id]?.bars || 1) / 4) * 180}deg)`,
-                            boxShadow: '0 0 4px rgba(255,255,255,0.5)'
+                            boxShadow: '0 0 6px rgba(234,179,8,0.6)'
                           }}
                         />
-                        <div className="absolute bottom-0 left-1/2 w-1.5 h-1.5 bg-white rounded-full -translate-x-1/2 translate-y-1/2" />
+                        <div className="absolute bottom-0 left-1/2 w-1.5 h-1.5 bg-primary rounded-full -translate-x-1/2 translate-y-1/2" />
                       </div>
                       <span className="text-[8px] text-white/60 uppercase tracking-wide font-medium">Fuel</span>
                     </div>

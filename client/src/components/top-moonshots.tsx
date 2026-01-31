@@ -51,7 +51,7 @@ interface TopMoonshotsProps {
 export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps) {
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
-  const [displayCount, setDisplayCount] = useState(10);
+  const [displayCount, setDisplayCount] = useState(5);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const handleSort = (field: SortField) => {
@@ -217,7 +217,15 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                 </tr>
               </thead>
               <tbody>
-                {sortedStocks.map((stock, index) => {
+                {/* Show ALL sorted stocks in expanded view */}
+                {[...stocks].sort((a, b) => {
+                  const multiplier = sortDirection === "desc" ? 1 : -1;
+                  if (sortField === "change") {
+                    return multiplier * ((b.changePercent || 0) - (a.changePercent || 0));
+                  } else {
+                    return multiplier * ((b.price || 0) - (a.price || 0));
+                  }
+                }).map((stock, index) => {
                   const projection = getPriceProjection(stock);
                   const isPositive = (stock.changePercent || 0) >= 0;
                   

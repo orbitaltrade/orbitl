@@ -21,8 +21,8 @@ export function Header({ currentTime, onOpenSettings }: HeaderProps) {
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight flex items-center" data-testid="text-app-title">
-                <span className="text-gold-gradient">ORBITL</span>
-                <TrendingUp className="h-5 w-5 text-primary -ml-0.5" />
+                <span className="text-gold-gradient">ORBITL.</span>
+                <TrendingUp className="h-5 w-5 text-primary ml-0.5" />
               </h1>
               <p className="text-xs text-muted-foreground" data-testid="text-app-subtitle">Day Trade Navigator</p>
             </div>

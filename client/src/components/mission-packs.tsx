@@ -88,7 +88,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                     <div className="relative">
                       <div className="flex gap-[1px] rounded overflow-hidden">
                         {[1, 2, 3, 4].map((level) => {
-                          const barColors = ['#22c55e', '#eab308', '#f97316', '#ef4444'];
+                          const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
                           const riskLevel = riskByPackId[pack.id]?.bars || 1;
                           return (
                             <div

@@ -1,4 +1,4 @@
-import { Rocket, Zap, Orbit, ArrowUp } from "lucide-react";
+import { Rocket } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { MissionPack } from "@shared/schema";
@@ -13,11 +13,11 @@ const RocketDown = ({ className }: { className?: string }) => (
   <Rocket className={`${className} -scale-y-100`} />
 );
 
-const iconMap: Record<string, typeof Rocket | typeof RocketDown | typeof Zap> = {
+const iconMap: Record<string, typeof Rocket> = {
   rocket: Rocket,
-  zap: Zap,
-  orbit: Orbit,
-  parachute: RocketDown,
+  zap: Rocket,
+  orbit: Rocket,
+  parachute: Rocket,
 };
 
 // Risk based on pack ID strategy

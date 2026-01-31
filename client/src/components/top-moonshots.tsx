@@ -280,6 +280,15 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
               </span>
             </div>
           )}
+          
+          {/* Minimize button */}
+          <button
+            onClick={() => setIsExpanded(false)}
+            className="w-full py-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors border-t border-primary/20"
+            data-testid="button-minimize-moonshots"
+          >
+            MINIMIZE
+          </button>
         </DialogContent>
       </Dialog>
     </Card>

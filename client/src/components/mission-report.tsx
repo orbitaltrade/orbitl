@@ -300,7 +300,7 @@ export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, 
           </div>
         </div>
 
-        {isBust && !isMarketOpen && marketCountdown && (
+        {!isMarketOpen && marketCountdown && (
           <div className="rounded-lg bg-primary/10 border border-primary/30 p-4">
             <div className="flex items-center gap-3">
               <Clock className="h-6 w-6 text-primary" />

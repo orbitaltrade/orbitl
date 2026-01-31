@@ -194,14 +194,16 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
           </div>
         )}
         
-        {/* Small yellow minimize line */}
-        <button
-          onClick={() => setIsMinimized(true)}
-          className="w-full mt-3 flex justify-center"
-          data-testid="button-minimize-panel"
-        >
-          <div className="w-12 h-1 bg-primary rounded-full hover:bg-primary/80 transition-colors" />
-        </button>
+        {/* Small yellow minimize line - only show when more than 10 loaded */}
+        {displayCount > 10 && (
+          <button
+            onClick={() => setDisplayCount(10)}
+            className="w-full mt-3 flex justify-center"
+            data-testid="button-collapse-list"
+          >
+            <div className="w-12 h-1 bg-primary rounded-full hover:bg-primary/80 transition-colors" />
+          </button>
+        )}
       </CardContent>
       )}
 

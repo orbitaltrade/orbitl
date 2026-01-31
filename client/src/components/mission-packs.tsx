@@ -87,11 +87,10 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                     )}
                     <div className="flex flex-col items-end gap-0.5">
                       <div className="relative w-12 h-6">
-                        <svg viewBox="0 0 100 50" className="w-full h-full">
-                          <path d="M 10 50 A 40 40 0 0 1 90 50" fill="#22c55e" />
-                          <path d="M 10 50 A 40 40 0 0 1 50 10" fill="#22c55e" />
-                          <path d="M 50 10 A 40 40 0 0 1 75 17" fill="#eab308" />
-                          <path d="M 75 17 A 40 40 0 0 1 90 50" fill="#ef4444" />
+                        <svg viewBox="0 0 100 55" className="w-full h-full">
+                          <path d="M 10 50 A 40 40 0 0 1 30 18" fill="#22c55e" />
+                          <path d="M 30 18 A 40 40 0 0 1 70 18" fill="#eab308" />
+                          <path d="M 70 18 A 40 40 0 0 1 90 50" fill="#ef4444" />
                           <circle cx="50" cy="50" r="6" fill="#1a1a1a" />
                           <line 
                             x1="50" 

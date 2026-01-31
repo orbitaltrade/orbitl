@@ -194,13 +194,13 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
           </div>
         )}
         
-        {/* Yellow minimize line */}
+        {/* Small yellow minimize line */}
         <button
           onClick={() => setIsMinimized(true)}
-          className="w-full py-1 mt-2 border-t-2 border-primary text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+          className="w-full mt-3 flex justify-center"
           data-testid="button-minimize-panel"
         >
-          MINIMIZE
+          <div className="w-12 h-1 bg-primary rounded-full hover:bg-primary/80 transition-colors" />
         </button>
       </CardContent>
       )}

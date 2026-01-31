@@ -402,7 +402,7 @@ Price: $${stock.price.toFixed(2)}
 Change: ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%
 Volume: ${stock.volume.toLocaleString()}
 
-Provide a 1-2 sentence "Quick Take" insight about this stock's current momentum and what traders should watch for. Be concise and actionable.`;
+Provide a 1-2 sentence insight about this stock's current momentum and what traders should watch for. Be concise and actionable. Do NOT include any prefix like "Quick Take:" - just provide the insight directly.`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o-mini",

@@ -68,7 +68,7 @@ export function StockSearch({ onStockFound }: StockSearchProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value.toUpperCase())}
           onKeyDown={handleKeyDown}
-          className="pl-9 pr-8 font-mono uppercase"
+          className="pl-9 pr-8 font-mono uppercase border border-white/20"
           maxLength={10}
           disabled={isSearching}
           data-testid="input-stock-search"

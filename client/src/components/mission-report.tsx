@@ -34,10 +34,83 @@ function formatCountdown(ms: number): string {
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 }
 
+function getNextMarketOpen(): Date {
+  const now = new Date();
+  const etFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+  
+  const parts = etFormatter.formatToParts(now);
+  const getPart = (type: string) => parts.find(p => p.type === type)?.value || '0';
+  
+  const etYear = parseInt(getPart('year'));
+  const etMonth = parseInt(getPart('month')) - 1;
+  const etDay = parseInt(getPart('day'));
+  const etHour = parseInt(getPart('hour'));
+  const etMinute = parseInt(getPart('minute'));
+  const etDayOfWeek = new Date(etYear, etMonth, etDay).getDay();
+  
+  let daysToAdd = 0;
+  const marketOpenHour = 9;
+  const marketOpenMinute = 30;
+  const marketCloseHour = 16;
+  
+  const isBeforeOpen = etHour < marketOpenHour || (etHour === marketOpenHour && etMinute < marketOpenMinute);
+  const isAfterClose = etHour >= marketCloseHour;
+  const isWeekend = etDayOfWeek === 0 || etDayOfWeek === 6;
+  const isMarketOpen = !isWeekend && !isBeforeOpen && !isAfterClose;
+  
+  if (isMarketOpen) {
+    return now;
+  }
+  
+  if (isWeekend) {
+    daysToAdd = etDayOfWeek === 0 ? 1 : 2;
+  } else if (isAfterClose) {
+    daysToAdd = etDayOfWeek === 5 ? 3 : 1;
+  }
+  
+  const nextOpen = new Date(etYear, etMonth, etDay + daysToAdd, marketOpenHour, marketOpenMinute, 0, 0);
+  const etOffset = new Date().toLocaleString('en-US', { timeZone: 'America/New_York' });
+  const localOffset = new Date().toLocaleString('en-US');
+  const diff = new Date(localOffset).getTime() - new Date(etOffset).getTime();
+  
+  return new Date(nextOpen.getTime() + diff);
+}
+
 export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, isResetting }: MissionReportProps) {
   const [countdown, setCountdown] = useState<string | null>(null);
   const [canReset, setCanReset] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [marketCountdown, setMarketCountdown] = useState<string | null>(null);
+  const [isMarketOpen, setIsMarketOpen] = useState(false);
+
+  useEffect(() => {
+    const updateMarketCountdown = () => {
+      const nextOpen = getNextMarketOpen();
+      const now = new Date();
+      const diff = nextOpen.getTime() - now.getTime();
+      
+      if (diff <= 0) {
+        setIsMarketOpen(true);
+        setMarketCountdown(null);
+      } else {
+        setIsMarketOpen(false);
+        setMarketCountdown(formatCountdown(diff));
+      }
+    };
+
+    updateMarketCountdown();
+    const interval = setInterval(updateMarketCountdown, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     if (!portfolio?.bustAt) {
@@ -226,6 +299,37 @@ export function MissionReport({ trades, portfolio, isVisible, onResetPortfolio, 
             })}
           </div>
         </div>
+
+        {!isMarketOpen && marketCountdown && (
+          <div className="rounded-lg bg-primary/10 border border-primary/30 p-4">
+            <div className="flex items-center gap-3">
+              <Clock className="h-6 w-6 text-primary" />
+              <div>
+                <p className="text-xs text-primary uppercase tracking-wider font-semibold">Next Market Open</p>
+                <p className="font-mono text-2xl font-bold text-primary" data-testid="market-countdown">
+                  {marketCountdown}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Until 9:30 AM ET
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isMarketOpen && (
+          <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-4">
+            <div className="flex items-center gap-3">
+              <TrendingUp className="h-6 w-6 text-emerald-400" />
+              <div>
+                <p className="text-xs text-emerald-400 uppercase tracking-wider font-semibold">Market Status</p>
+                <p className="font-mono text-lg font-bold text-emerald-400">
+                  Markets Open
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <Dialog open={isExpanded} onOpenChange={setIsExpanded}>

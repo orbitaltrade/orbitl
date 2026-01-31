@@ -323,12 +323,12 @@ export class MemStorage implements IStorage {
     const liveMatch = liveStocks.find(s => s.id === id) || liveStocks.find(s => s.symbol === id);
     if (liveMatch) return liveMatch;
     // Also check mock stocks (used by squeeze and safe packs)
-    return MOCK_STOCKS.find(s => s.id === id) || MOCK_STOCKS.find(s => s.symbol === id);
+    return undefined;
   }
 
   private async getStockList(): Promise<Stock[]> {
     const liveStocks = await finnhubService.getStocks();
-    return liveStocks.length > 0 ? liveStocks : MOCK_STOCKS;
+    return liveStocks;
   }
 
   async getWatchlist(): Promise<WatchlistItem[]> {

@@ -131,9 +131,10 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
             ))}
           </div>
         ) : topPerformers.length === 0 ? (
-          <p className="text-xs text-muted-foreground text-center py-4">
-            No stock data available
-          </p>
+          <div className="text-center py-6">
+            <p className="text-sm font-semibold text-primary">MARKET DATA UNAVAILABLE</p>
+            <p className="text-xs text-muted-foreground mt-1">Real-time data will appear when market opens</p>
+          </div>
         ) : (
           <div className="space-y-1">
             {topPerformers.map((stock, index) => (

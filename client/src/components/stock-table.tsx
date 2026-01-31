@@ -174,10 +174,10 @@ export function StockTable({
   if (stocks.length === 0) {
     return (
       <div className="rounded-lg border border-border bg-card p-12 text-center">
-        <BarChart3 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-        <h3 className="text-lg font-semibold text-foreground mb-2">No Stocks Found</h3>
+        <BarChart3 className="h-12 w-12 mx-auto text-primary/50 mb-4" />
+        <h3 className="text-lg font-semibold text-primary mb-2">MARKET DATA UNAVAILABLE</h3>
         <p className="text-sm text-muted-foreground">
-          No stocks currently match this mission pack's criteria.
+          Real-time data will appear when market opens
         </p>
         <RefreshCountdown />
       </div>

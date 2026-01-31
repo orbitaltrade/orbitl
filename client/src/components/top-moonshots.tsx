@@ -294,11 +294,11 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
             </table>
           </div>
           
-          {/* Yellow line indicator when more than 10 stocks loaded */}
+          {/* Stock count indicator */}
           {stocks.length > 10 && (
-            <div className="border-t-2 border-primary py-2 text-center">
-              <span className="text-xs text-primary font-medium">
-                {stocks.length} STOCKS LOADED
+            <div className="py-2 text-center">
+              <span className="text-xs text-muted-foreground">
+                {stocks.length} stocks loaded
               </span>
             </div>
           )}
@@ -306,10 +306,10 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
           {/* Minimize button */}
           <button
             onClick={() => setIsExpanded(false)}
-            className="w-full py-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors border-t border-primary/20"
+            className="w-full py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
             data-testid="button-minimize-moonshots"
           >
-            MINIMIZE
+            Close
           </button>
         </DialogContent>
       </Dialog>

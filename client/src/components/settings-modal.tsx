@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { X, Bell, User, LogOut, LogIn, Clock, Volume2, VolumeX, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -6,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { useMarketAlerts } from "@/hooks/use-market-alerts";
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -25,57 +25,18 @@ const ALERT_TIMES = [
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
+  const { 
+    settings, 
+    setAlertEnabled, 
+    setSoundEnabled, 
+    toggleAlertTime, 
+    playTestSound 
+  } = useMarketAlerts();
   
-  const [alertEnabled, setAlertEnabled] = useState(() => {
-    const saved = localStorage.getItem("marketOpenAlertEnabled");
-    return saved === "true";
-  });
-  
-  const [alertTimes, setAlertTimes] = useState<string[]>(() => {
-    const saved = localStorage.getItem("marketOpenAlertTimes");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return ["15"];
-      }
-    }
-    return ["15"];
-  });
-  
-  const [soundEnabled, setSoundEnabled] = useState(() => {
-    const saved = localStorage.getItem("marketOpenSoundEnabled");
-    return saved !== "false";
-  });
-
-  useEffect(() => {
-    localStorage.setItem("marketOpenAlertEnabled", String(alertEnabled));
-  }, [alertEnabled]);
-
-  useEffect(() => {
-    localStorage.setItem("marketOpenAlertTimes", JSON.stringify(alertTimes));
-  }, [alertTimes]);
-
-  const toggleAlertTime = (value: string) => {
-    setAlertTimes(prev => {
-      if (prev.includes(value)) {
-        if (prev.length === 1) return prev;
-        return prev.filter(t => t !== value);
-      }
-      return [...prev, value];
-    });
-  };
-
-  useEffect(() => {
-    localStorage.setItem("marketOpenSoundEnabled", String(soundEnabled));
-  }, [soundEnabled]);
+  const { alertEnabled, alertTimes, soundEnabled } = settings;
 
   const handleTestAlert = () => {
-    if (soundEnabled) {
-      const audio = new Audio("data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleQAAz/GN/+6E+5+prrGEPSUpTHWy3e2aRQAAfOD0jaP7lOebzrZ6XCoYMWee0OqdYgAAcNbnhHnpjeGo0K5hPyYeP3Om0++NYAAAYc3lgGvjhN+03aRVOSEfSoK03d6bdwAAU8DgfFzcfdu75ZdRNCMkVpG93sqogQAARLXbdE3SdNfB5JBPLyQpZqLA0rmzkAAAOKrSbD/HatXI4YpRKyMtdLfA0Mm8nAAA");
-      audio.volume = 0.5;
-      audio.play().catch(() => {});
-    }
+    playTestSound();
     
     const selectedLabels = alertTimes
       .map(t => ALERT_TIMES.find(at => at.value === t)?.label)

@@ -271,6 +271,15 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
               </tbody>
             </table>
           </div>
+          
+          {/* Yellow line indicator when more than 10 stocks loaded */}
+          {stocks.length > 10 && (
+            <div className="border-t-2 border-primary py-2 text-center">
+              <span className="text-xs text-primary font-medium">
+                {stocks.length} STOCKS LOADED
+              </span>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </Card>

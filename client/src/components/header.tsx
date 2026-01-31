@@ -24,7 +24,7 @@ export function Header({ currentTime, onOpenSettings, onOpenTutorial }: HeaderPr
               <h1 className="text-lg font-bold tracking-luxury" data-testid="text-app-title">
                 <span className="text-gold-gradient">ORBITL.</span>
               </h1>
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground" data-testid="text-app-subtitle">Day Trade Navigator</p>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground" data-testid="text-app-subtitle">Momentum Trading Tool</p>
             </div>
           </div>
         </div>

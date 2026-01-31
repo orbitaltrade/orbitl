@@ -1,6 +1,11 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Rocket, TrendingUp, TrendingDown } from "lucide-react";
+import { Rocket, TrendingUp, TrendingDown, ArrowUpDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { Stock } from "@shared/schema";
+
+type SortField = "change" | "price";
+type SortDirection = "asc" | "desc";
 
 interface TopMoonshotsProps {
   stocks: Stock[];
@@ -9,16 +14,63 @@ interface TopMoonshotsProps {
 }
 
 export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps) {
+  const [sortField, setSortField] = useState<SortField>("change");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === "desc" ? "asc" : "desc");
+    } else {
+      setSortField(field);
+      setSortDirection("desc");
+    }
+  };
+
   const topPerformers = [...stocks]
-    .sort((a, b) => (b.changePercent || 0) - (a.changePercent || 0))
+    .sort((a, b) => {
+      const multiplier = sortDirection === "desc" ? 1 : -1;
+      if (sortField === "change") {
+        return multiplier * ((b.changePercent || 0) - (a.changePercent || 0));
+      } else {
+        return multiplier * ((b.price || 0) - (a.price || 0));
+      }
+    })
     .slice(0, 10);
 
   return (
     <Card className="bg-card/50 border-primary/20">
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-          <Rocket className="h-4 w-4 text-primary" />
-          <span className="text-primary">TOP MOONSHOTS</span>
+      <CardHeader className="pb-2">
+        <CardTitle className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <Rocket className="h-4 w-4 text-primary" />
+            <span className="text-primary">TOP MOONSHOTS</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleSort("price")}
+              className={`h-6 px-2 text-[10px] ${sortField === "price" ? "text-primary" : "text-muted-foreground"}`}
+              data-testid="sort-moonshots-price"
+            >
+              Price
+              {sortField === "price" && (
+                <ArrowUpDown className="h-3 w-3 ml-1" />
+              )}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleSort("change")}
+              className={`h-6 px-2 text-[10px] ${sortField === "change" ? "text-primary" : "text-muted-foreground"}`}
+              data-testid="sort-moonshots-change"
+            >
+              Change
+              {sortField === "change" && (
+                <ArrowUpDown className="h-3 w-3 ml-1" />
+              )}
+            </Button>
+          </div>
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-0">
@@ -48,20 +100,25 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                   <span className="text-xs text-muted-foreground w-4">{index + 1}</span>
                   <span className="font-medium text-sm">{stock.symbol}</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  {(stock.changePercent || 0) >= 0 ? (
-                    <TrendingUp className="h-3 w-3 text-green-500" />
-                  ) : (
-                    <TrendingDown className="h-3 w-3 text-red-500" />
-                  )}
-                  <span
-                    className={`text-sm font-medium ${
-                      (stock.changePercent || 0) >= 0 ? "text-green-500" : "text-red-500"
-                    }`}
-                  >
-                    {(stock.changePercent || 0) >= 0 ? "+" : ""}
-                    {(stock.changePercent || 0).toFixed(2)}%
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-mono text-muted-foreground">
+                    ${(stock.price || 0).toFixed(2)}
                   </span>
+                  <div className="flex items-center gap-1 min-w-[70px] justify-end">
+                    {(stock.changePercent || 0) >= 0 ? (
+                      <TrendingUp className="h-3 w-3 text-green-500" />
+                    ) : (
+                      <TrendingDown className="h-3 w-3 text-red-500" />
+                    )}
+                    <span
+                      className={`text-sm font-medium ${
+                        (stock.changePercent || 0) >= 0 ? "text-green-500" : "text-red-500"
+                      }`}
+                    >
+                      {(stock.changePercent || 0) >= 0 ? "+" : ""}
+                      {(stock.changePercent || 0).toFixed(2)}%
+                    </span>
+                  </div>
                 </div>
               </button>
             ))}

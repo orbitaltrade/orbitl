@@ -109,7 +109,7 @@ function getPhaseDetails(phase: MarketPhase): Omit<MarketStatus, "phase"> {
       };
     case "closed":
       return {
-        statusText: "Market Closed",
+        statusText: "Mission Standby",
         description: "Review your mission report. Markets reopen at 9:30 AM ET.",
         timeRemaining: getTimeUntil(9, 30, true),
         actionsEnabled: { watchlist: false, trade: false }

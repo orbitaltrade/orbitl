@@ -84,9 +84,9 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll }: Watchl
                       {isPositive ? (
                         <TrendingUp className="h-3 w-3 text-emerald-400" />
                       ) : (
-                        <TrendingDown className="h-3 w-3 text-rose-400" />
+                        <TrendingDown className="h-3 w-3 text-red-500" />
                       )}
-                      <span className={`font-mono text-xs ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      <span className={`font-mono text-xs ${isPositive ? 'text-emerald-400' : 'text-red-500'}`}>
                         {isPositive ? '+' : ''}{item.stock.changePercent.toFixed(2)}%
                       </span>
                     </div>

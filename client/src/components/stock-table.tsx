@@ -317,9 +317,9 @@ export function StockTable({
                       {isPositive ? (
                         <TrendingUp className="h-4 w-4 text-emerald-400" />
                       ) : (
-                        <TrendingDown className="h-4 w-4 text-rose-400" />
+                        <TrendingDown className="h-4 w-4 text-red-500" />
                       )}
-                      <span className={`font-mono font-semibold ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      <span className={`font-mono font-semibold ${isPositive ? 'text-emerald-400' : 'text-red-500'}`}>
                         {isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%
                       </span>
                     </div>
@@ -352,7 +352,7 @@ export function StockTable({
                         title={isInWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}
                       >
                         {isInWatchlist ? (
-                          <div className="w-4 h-0.5 bg-rose-500 rounded-full" />
+                          <div className="w-4 h-0.5 bg-red-600 rounded-full" />
                         ) : (
                           <Plus className="h-4 w-4" />
                         )}

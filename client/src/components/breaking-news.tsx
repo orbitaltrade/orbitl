@@ -30,7 +30,7 @@ export function BreakingNews() {
                   {item.isUp ? (
                     <TrendingUp className="h-5 w-5 text-emerald-500" />
                   ) : (
-                    <TrendingDown className="h-5 w-5 text-rose-500" />
+                    <TrendingDown className="h-5 w-5 text-red-600" />
                   )}
                   <span className="font-mono font-bold text-primary" data-testid={`news-symbol-${item.symbol}-${i}`}>
                     {item.symbol}

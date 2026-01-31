@@ -47,8 +47,8 @@ const colorMap: Record<string, { bg: string; bgSelected: string; border: string;
     bg: "bg-rose-950/30",
     bgSelected: "bg-rose-900/50",
     border: "border-rose-800/40",
-    borderSelected: "border-rose-400",
-    text: "text-rose-400",
+    borderSelected: "border-red-500",
+    text: "text-red-500",
   },
   emerald: {
     bg: "bg-emerald-950/30",

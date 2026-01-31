@@ -154,10 +154,10 @@ export function StockPreviewModal({
                 {isPositive ? (
                   <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
                 ) : (
-                  <TrendingDown className="h-3.5 w-3.5 text-rose-400" />
+                  <TrendingDown className="h-3.5 w-3.5 text-red-500" />
                 )}
                 <span 
-                  className={`font-mono text-sm ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}
+                  className={`font-mono text-sm ${isPositive ? 'text-emerald-400' : 'text-red-500'}`}
                   data-testid="preview-change"
                 >
                   {isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%
@@ -246,7 +246,7 @@ export function StockPreviewModal({
                         forecast.direction === 'bullish' 
                           ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
                           : forecast.direction === 'bearish'
-                          ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                          ? 'bg-red-600/20 text-red-500 border border-red-600/30'
                           : 'bg-primary/20 text-primary border border-primary/30'
                       }`}>
                         {forecast.direction === 'bullish' ? (
@@ -287,7 +287,7 @@ export function StockPreviewModal({
                         <div className="text-xs text-muted-foreground mb-0.5">Expected Move</div>
                         <div className={`font-mono font-bold ${
                           forecast.direction === 'bullish' ? 'text-emerald-400' 
-                          : forecast.direction === 'bearish' ? 'text-rose-400'
+                          : forecast.direction === 'bearish' ? 'text-red-500'
                           : 'text-foreground'
                         }`} data-testid="forecast-expected-move">
                           {forecast.expectedMove}
@@ -315,7 +315,7 @@ export function StockPreviewModal({
 
                     {/* Risk Level */}
                     <div className={`inline-flex items-center gap-1.5 text-xs ${
-                      forecast.riskLevel === 'high' ? 'text-rose-400'
+                      forecast.riskLevel === 'high' ? 'text-red-500'
                       : forecast.riskLevel === 'medium' ? 'text-primary'
                       : 'text-emerald-400'
                     }`}>

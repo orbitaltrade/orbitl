@@ -198,7 +198,7 @@ export function NotificationsPanel({ isOpen, onClose, watchlistStocks }: Notific
                             {alert.direction === "above" ? (
                               <TrendingUp className="h-5 w-5 text-emerald-400" />
                             ) : (
-                              <TrendingDown className="h-5 w-5 text-rose-400" />
+                              <TrendingDown className="h-5 w-5 text-red-500" />
                             )}
                             <div>
                               <p className="font-semibold text-foreground">{alert.stockSymbol}</p>
@@ -214,7 +214,7 @@ export function NotificationsPanel({ isOpen, onClose, watchlistStocks }: Notific
                             <Button
                               size="icon"
                               variant="ghost"
-                              className="h-8 w-8 text-muted-foreground hover:text-rose-400"
+                              className="h-8 w-8 text-muted-foreground hover:text-red-500"
                               onClick={() => deleteAlertMutation.mutate(alert.id)}
                               disabled={deleteAlertMutation.isPending}
                               data-testid={`button-delete-alert-${alert.id}`}
@@ -250,7 +250,7 @@ export function NotificationsPanel({ isOpen, onClose, watchlistStocks }: Notific
                           <Button
                             size="icon"
                             variant="ghost"
-                            className="h-8 w-8 text-muted-foreground hover:text-rose-400"
+                            className="h-8 w-8 text-muted-foreground hover:text-red-500"
                             onClick={() => deleteAlertMutation.mutate(alert.id)}
                             disabled={deleteAlertMutation.isPending}
                             data-testid={`button-delete-triggered-${alert.id}`}

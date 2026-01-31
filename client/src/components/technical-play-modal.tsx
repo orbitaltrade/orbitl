@@ -154,7 +154,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
                 <h2 className="text-lg font-bold text-foreground">{stock.symbol}</h2>
                 <Badge 
                   variant="outline" 
-                  className={isPositive ? "border-emerald-500/30 text-emerald-400" : "border-rose-500/30 text-rose-400"}
+                  className={isPositive ? "border-emerald-500/30 text-emerald-400" : "border-red-600/30 text-red-500"}
                 >
                   {isPositive ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />}
                   {isPositive ? "+" : ""}{stock.changePercent.toFixed(2)}%
@@ -296,12 +296,12 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
             <p className="text-xl font-bold font-mono text-emerald-400">${levels.entry}</p>
           </div>
           
-          <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-3">
+          <div className="bg-red-600/10 border border-red-600/20 rounded-lg p-3">
             <div className="flex items-center gap-1 mb-1">
-              <Shield className="h-3 w-3 text-rose-400" />
-              <span className="text-xs text-rose-400 font-semibold">Stop Loss</span>
+              <Shield className="h-3 w-3 text-red-500" />
+              <span className="text-xs text-red-500 font-semibold">Stop Loss</span>
             </div>
-            <p className="text-xl font-bold font-mono text-rose-400">${levels.stopLoss}</p>
+            <p className="text-xl font-bold font-mono text-red-500">${levels.stopLoss}</p>
           </div>
         </div>
         
@@ -325,7 +325,7 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
         </div>
         <Badge 
           variant="outline" 
-          className={parseFloat(levels.riskReward) >= 2 ? "border-emerald-500/30 text-emerald-400" : parseFloat(levels.riskReward) >= 1.5 ? "border-primary/30 text-primary" : "border-rose-500/30 text-rose-400"}
+          className={parseFloat(levels.riskReward) >= 2 ? "border-emerald-500/30 text-emerald-400" : parseFloat(levels.riskReward) >= 1.5 ? "border-primary/30 text-primary" : "border-red-600/30 text-red-500"}
         >
           1:{levels.riskReward}
         </Badge>
@@ -400,9 +400,9 @@ function StockOverviewContent({
             {isPositive ? (
               <TrendingUp className="h-4 w-4 text-emerald-400" />
             ) : (
-              <TrendingDown className="h-4 w-4 text-rose-400" />
+              <TrendingDown className="h-4 w-4 text-red-500" />
             )}
-            <span className={`text-sm font-medium ${isPositive ? "text-emerald-400" : "text-rose-400"}`}>
+            <span className={`text-sm font-medium ${isPositive ? "text-emerald-400" : "text-red-500"}`}>
               {isPositive ? "+" : ""}{stock.changePercent.toFixed(2)}%
             </span>
           </div>
@@ -484,13 +484,13 @@ function StockOverviewContent({
                     {forecast.direction === "bullish" ? (
                       <TrendingUp className="h-5 w-5 text-emerald-400" />
                     ) : forecast.direction === "bearish" ? (
-                      <TrendingDown className="h-5 w-5 text-rose-400" />
+                      <TrendingDown className="h-5 w-5 text-red-500" />
                     ) : (
                       <Activity className="h-5 w-5 text-yellow-400" />
                     )}
                     <span className={`font-semibold capitalize ${
                       forecast.direction === "bullish" ? "text-emerald-400" : 
-                      forecast.direction === "bearish" ? "text-rose-400" : 
+                      forecast.direction === "bearish" ? "text-red-500" : 
                       "text-yellow-400"
                     }`}>
                       {forecast.direction}
@@ -516,7 +516,7 @@ function StockOverviewContent({
                 
                 <div className="flex items-center gap-2">
                   <AlertTriangle className={`h-4 w-4 ${
-                    forecast.riskLevel === "high" ? "text-rose-400" :
+                    forecast.riskLevel === "high" ? "text-red-500" :
                     forecast.riskLevel === "medium" ? "text-yellow-400" :
                     "text-emerald-400"
                   }`} />

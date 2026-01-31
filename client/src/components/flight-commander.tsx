@@ -18,7 +18,7 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
     },
     bearish: {
       icon: TrendingDown,
-      color: "text-rose-400",
+      color: "text-red-500",
       label: "BEARISH"
     },
     neutral: {

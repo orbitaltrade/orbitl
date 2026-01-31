@@ -78,7 +78,7 @@ class FinnhubService {
     console.log("[Finnhub] Pre-fetching stocks on startup...");
     this.isFetching = true;
     try {
-      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 20));
+      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 30));
       if (stocks.length > 0) {
         this.cachedStocks = stocks;
         this.lastFetch = Date.now();
@@ -242,6 +242,12 @@ class FinnhubService {
       return [];
     }
 
+    // Wait for initial fetch to complete if it's still running
+    if (this.initialFetchPromise) {
+      await this.initialFetchPromise;
+      this.initialFetchPromise = null;
+    }
+
     const now = Date.now();
     const cacheExpired = (now - this.lastFetch) >= this.cacheTimeout;
     const marketTimeRefresh = this.shouldRefreshForMarketTime();
@@ -259,8 +265,8 @@ class FinnhubService {
 
     this.isFetching = true;
     try {
-      // Fetch only 10 stocks to stay within rate limits (2 calls per stock = 20 calls)
-      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 20));
+      // Fetch 30 stocks for better coverage
+      const stocks = await this.fetchMultipleQuotes(TOP_STOCKS.slice(0, 30));
       
       if (stocks.length > 0) {
         this.cachedStocks = stocks;

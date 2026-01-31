@@ -28,25 +28,33 @@ const riskByPackId: Record<string, { label: string; bars: number }> = {
   "safe": { label: "LOW", bars: 1 },       // RE-ENTRY: Slow & Steady - lowest risk
 };
 
-const colorMap: Record<string, { bg: string; border: string; text: string }> = {
+const colorMap: Record<string, { bg: string; bgSelected: string; border: string; borderSelected: string; text: string }> = {
   amber: {
     bg: "bg-primary/10",
+    bgSelected: "bg-primary/30",
     border: "border-primary/40",
+    borderSelected: "border-primary",
     text: "text-primary",
   },
   blue: {
     bg: "bg-blue-950/30",
+    bgSelected: "bg-blue-900/50",
     border: "border-blue-800/40",
+    borderSelected: "border-blue-400",
     text: "text-blue-400",
   },
   rose: {
     bg: "bg-rose-950/30",
+    bgSelected: "bg-rose-900/50",
     border: "border-rose-800/40",
+    borderSelected: "border-rose-400",
     text: "text-rose-400",
   },
   emerald: {
     bg: "bg-emerald-950/30",
+    bgSelected: "bg-emerald-900/50",
     border: "border-emerald-800/40",
+    borderSelected: "border-emerald-400",
     text: "text-emerald-400",
   },
 };
@@ -70,7 +78,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
             <Card
               key={pack.id}
               onClick={() => onSelectPack(pack.id)}
-              className={`group cursor-pointer border transition-all duration-300 ${isSelected ? 'border-primary' : colors.border} ${colors.bg}`}
+              className={`group cursor-pointer border transition-all duration-300 ${isSelected ? colors.borderSelected : colors.border} ${isSelected ? colors.bgSelected : colors.bg}`}
               data-testid={`mission-pack-${pack.id}`}
             >
               <div className="p-4">

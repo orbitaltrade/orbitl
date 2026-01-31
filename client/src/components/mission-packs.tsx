@@ -117,12 +117,12 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                   <p className={`text-xs font-medium ${colors.text}`}>{pack.subtitle}</p>
                 </div>
 
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground line-clamp-2">
+                <p className="mt-2 text-xs leading-relaxed text-white/70 line-clamp-2">
                   {pack.description}
                 </p>
 
                 <div className="mt-3 rounded bg-black/40 px-2 py-1 border border-white/5">
-                  <p className="font-mono text-[10px] text-muted-foreground truncate">
+                  <p className="font-mono text-[10px] text-white/60 truncate">
                     {pack.algorithm}
                   </p>
                 </div>

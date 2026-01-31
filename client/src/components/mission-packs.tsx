@@ -106,8 +106,8 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                     </div>
                   </div>
                   {isSelected && (
-                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
-                      <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                    <div className={`flex h-8 w-8 items-center justify-center rounded ${colors.bg}`}>
+                      <Icon className={`h-4 w-4 ${colors.text}`} />
                     </div>
                   )}
                 </div>

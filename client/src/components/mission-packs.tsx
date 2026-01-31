@@ -75,46 +75,41 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
             >
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded ${colors.bg}`}>
-                    <Icon className={`h-5 w-5 ${colors.text}`} />
-                  </div>
-                  <div className="flex flex-col items-end gap-1.5">
-                    {isSelected && (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
-                        <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                  <div className="flex flex-col items-start gap-1">
+                    <span className="text-[7px] text-white/50 uppercase tracking-wide font-medium">Risk</span>
+                    <div className="relative">
+                      <div className="flex gap-[1px] rounded overflow-hidden">
+                        {[1, 2, 3, 4].map((level) => {
+                          const barColors = ['#22c55e', '#eab308', '#f97316', '#ef4444'];
+                          const riskLevel = riskByPackId[pack.id]?.bars || 1;
+                          return (
+                            <div
+                              key={level}
+                              className="w-[6px] h-3"
+                              style={{ 
+                                backgroundColor: level <= riskLevel ? barColors[level - 1] : '#333',
+                                opacity: level <= riskLevel ? 1 : 0.3
+                              }}
+                            />
+                          );
+                        })}
                       </div>
-                    )}
-                    <div className="flex flex-col items-end gap-1">
-                      <span className="text-[7px] text-white/50 uppercase tracking-wide font-medium">Risk</span>
-                      <div className="relative">
-                        <div className="flex gap-[1px] rounded overflow-hidden">
-                          {[1, 2, 3, 4].map((level) => {
-                            const colors = ['#22c55e', '#eab308', '#f97316', '#ef4444'];
-                            const riskLevel = riskByPackId[pack.id]?.bars || 1;
-                            return (
-                              <div
-                                key={level}
-                                className="w-[6px] h-3"
-                                style={{ 
-                                  backgroundColor: level <= riskLevel ? colors[level - 1] : '#333',
-                                  opacity: level <= riskLevel ? 1 : 0.3
-                                }}
-                              />
-                            );
-                          })}
-                        </div>
-                        <div 
-                          className="absolute -top-1 w-0 h-0"
-                          style={{
-                            left: `${((riskByPackId[pack.id]?.bars || 1) - 0.5) * 7}px`,
-                            borderLeft: '3px solid transparent',
-                            borderRight: '3px solid transparent',
-                            borderTop: '4px solid white'
-                          }}
-                        />
-                      </div>
+                      <div 
+                        className="absolute -top-1 w-0 h-0"
+                        style={{
+                          left: `${((riskByPackId[pack.id]?.bars || 1) - 0.5) * 7}px`,
+                          borderLeft: '3px solid transparent',
+                          borderRight: '3px solid transparent',
+                          borderTop: '4px solid white'
+                        }}
+                      />
                     </div>
                   </div>
+                  {isSelected && (
+                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                      <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-3 space-y-1">

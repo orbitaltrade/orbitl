@@ -13,9 +13,9 @@ const RocketDown = ({ className }: { className?: string }) => (
   <Rocket className={`${className} -scale-y-100`} />
 );
 
-const iconMap: Record<string, typeof Rocket | typeof RocketDown | typeof ArrowUp> = {
+const iconMap: Record<string, typeof Rocket | typeof RocketDown | typeof Zap> = {
   rocket: Rocket,
-  zap: ArrowUp,
+  zap: Zap,
   orbit: Orbit,
   parachute: RocketDown,
 };

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity } from "lucide-react";
+import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Stock } from "@shared/schema";
 
@@ -53,6 +53,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [displayCount, setDisplayCount] = useState(10);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -79,10 +80,19 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
     <Card className="bg-card/50 border-primary/20">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-semibold">
+          <button 
+            onClick={() => setIsMinimized(!isMinimized)}
+            className="flex items-center gap-2 text-sm font-semibold hover:opacity-80 transition-opacity"
+            data-testid="button-toggle-moonshots"
+          >
             <Rocket className="h-4 w-4 text-primary" />
             <span className="text-primary">TOP MOONSHOTS</span>
-          </div>
+            {isMinimized ? (
+              <ChevronDown className="h-3 w-3 text-primary" />
+            ) : (
+              <ChevronUp className="h-3 w-3 text-primary" />
+            )}
+          </button>
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
@@ -120,6 +130,8 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
           </div>
         </CardTitle>
       </CardHeader>
+      
+      {!isMinimized && (
       <CardContent className="pt-0">
         {isLoading ? (
           <div className="space-y-2">
@@ -181,7 +193,17 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
             )}
           </div>
         )}
+        
+        {/* Yellow minimize line */}
+        <button
+          onClick={() => setIsMinimized(true)}
+          className="w-full py-1 mt-2 border-t-2 border-primary text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+          data-testid="button-minimize-panel"
+        >
+          MINIMIZE
+        </button>
       </CardContent>
+      )}
 
       {/* Expanded Table Modal */}
       <Dialog open={isExpanded} onOpenChange={setIsExpanded}>

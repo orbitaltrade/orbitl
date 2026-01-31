@@ -202,7 +202,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
         aria-hidden="true"
         className="fixed pointer-events-none z-0 opacity-30"
         style={{
-          width: '500px',
+          width: '250px',
           height: 'auto',
           top: '8%',
           right: '2%',

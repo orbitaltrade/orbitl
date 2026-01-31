@@ -86,7 +86,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                       </div>
                     )}
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-medium">Risk</span>
+                      <span className="text-[15px] text-white uppercase tracking-widest font-medium">Risk</span>
                       <div className="flex gap-0.5 items-end">
                         {[1, 2, 3, 4].map((bar) => (
                           <div

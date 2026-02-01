@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { TrendingUp, TrendingDown, Sunrise, ChevronDown, ChevronUp, Clock } from "lucide-react";
+import { TrendingUp, TrendingDown, Sunrise, ChevronDown, ChevronUp, Clock, Pin } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { Stock } from "@shared/schema";
 
 interface PreMarketMoversProps {
@@ -10,6 +11,8 @@ interface PreMarketMoversProps {
   isLoading?: boolean;
   isPreMarket?: boolean;
   demoMode?: boolean;
+  pinnedSymbols?: string[];
+  onPinStock?: (symbol: string) => void;
 }
 
 // Sample demo data for preview
@@ -26,7 +29,7 @@ const DEMO_STOCKS: Stock[] = [
   { id: "demo10", symbol: "RIVN", name: "Rivian Automotive", price: 13.20, change: -0.95, changePercent: -6.71, volume: 19800000, relativeVolume: 2.2, marketCap: 16500000000, beta: 3.5, shortFloat: 12.3 },
 ];
 
-export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = false, demoMode = false }: PreMarketMoversProps) {
+export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = false, demoMode = false, pinnedSymbols = [], onPinStock }: PreMarketMoversProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   
   // Use demo stocks if in demo mode
@@ -138,25 +141,44 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
             </div>
             <div className="space-y-1.5">
               {displayGainers.map((stock, index) => (
-                <button
+                <div
                   key={stock.symbol}
-                  onClick={() => onSelect(stock)}
                   className="w-full flex items-center justify-between p-2 rounded-md bg-green-950/20 border border-green-900/30 hover-elevate transition-all"
-                  data-testid={`premarket-gainer-${stock.symbol}`}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-green-500/60 w-4">
-                      #{index + 1}
-                    </span>
-                    <span className="font-semibold text-sm text-foreground">{stock.symbol}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">${stock.price.toFixed(2)}</span>
-                    <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">
-                      +{stock.changePercent.toFixed(2)}%
-                    </Badge>
-                  </div>
-                </button>
+                  <button
+                    onClick={() => onSelect(stock)}
+                    className="flex-1 flex items-center justify-between"
+                    data-testid={`premarket-gainer-${stock.symbol}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-green-500/60 w-4">
+                        #{index + 1}
+                      </span>
+                      <span className="font-semibold text-sm text-foreground">{stock.symbol}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium">${stock.price.toFixed(2)}</span>
+                      <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">
+                        +{stock.changePercent.toFixed(2)}%
+                      </Badge>
+                    </div>
+                  </button>
+                  {onPinStock && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onPinStock(stock.symbol);
+                      }}
+                      disabled={pinnedSymbols.includes(stock.symbol)}
+                      className={`ml-2 h-7 w-7 ${pinnedSymbols.includes(stock.symbol) ? "text-primary" : ""}`}
+                      data-testid={`pin-premarket-${stock.symbol}`}
+                    >
+                      <Pin className={`h-3.5 w-3.5 ${pinnedSymbols.includes(stock.symbol) ? "fill-primary" : ""}`} />
+                    </Button>
+                  )}
+                </div>
               ))}
             </div>
           </div>
@@ -171,25 +193,44 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
             </div>
             <div className="space-y-1.5">
               {displayLosers.map((stock, index) => (
-                <button
+                <div
                   key={stock.symbol}
-                  onClick={() => onSelect(stock)}
                   className="w-full flex items-center justify-between p-2 rounded-md bg-red-950/20 border border-red-900/30 hover-elevate transition-all"
-                  data-testid={`premarket-loser-${stock.symbol}`}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-red-500/60 w-4">
-                      #{index + 1}
-                    </span>
-                    <span className="font-semibold text-sm text-foreground">{stock.symbol}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">${stock.price.toFixed(2)}</span>
-                    <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-xs">
-                      {stock.changePercent.toFixed(2)}%
-                    </Badge>
-                  </div>
-                </button>
+                  <button
+                    onClick={() => onSelect(stock)}
+                    className="flex-1 flex items-center justify-between"
+                    data-testid={`premarket-loser-${stock.symbol}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-red-500/60 w-4">
+                        #{index + 1}
+                      </span>
+                      <span className="font-semibold text-sm text-foreground">{stock.symbol}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium">${stock.price.toFixed(2)}</span>
+                      <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-xs">
+                        {stock.changePercent.toFixed(2)}%
+                      </Badge>
+                    </div>
+                  </button>
+                  {onPinStock && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onPinStock(stock.symbol);
+                      }}
+                      disabled={pinnedSymbols.includes(stock.symbol)}
+                      className={`ml-2 h-7 w-7 ${pinnedSymbols.includes(stock.symbol) ? "text-primary" : ""}`}
+                      data-testid={`pin-premarket-loser-${stock.symbol}`}
+                    >
+                      <Pin className={`h-3.5 w-3.5 ${pinnedSymbols.includes(stock.symbol) ? "fill-primary" : ""}`} />
+                    </Button>
+                  )}
+                </div>
               ))}
             </div>
           </div>

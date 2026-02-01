@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, X, TrendingUp, TrendingDown, Trash2, Maximize2, ArrowUpDown } from "lucide-react";
+import { Eye, X, TrendingUp, TrendingDown, Trash2, Maximize2, ArrowUpDown, Pin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -11,6 +11,8 @@ interface WatchlistPanelProps {
   onRemove: (id: string) => void;
   onSelect: (item: WatchlistItem) => void;
   onClearAll?: () => void;
+  pinnedSymbols?: string[];
+  onPinStock?: (symbol: string) => void;
 }
 
 type SortField = "symbol" | "price" | "change" | "volume";
@@ -28,7 +30,7 @@ function formatMarketCap(cap: number): string {
   return `$${cap.toLocaleString()}`;
 }
 
-export function WatchlistPanel({ items, onRemove, onSelect, onClearAll }: WatchlistPanelProps) {
+export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSymbols = [], onPinStock }: WatchlistPanelProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortAsc, setSortAsc] = useState(false);
@@ -233,7 +235,8 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll }: Watchl
                       </div>
                     </th>
                     <th className="py-3 px-2 text-right">Mkt Cap</th>
-                    <th className="py-3 px-2 text-center">Actions</th>
+                    {onPinStock && <th className="py-3 px-2 text-center">Pin</th>}
+                    <th className="py-3 px-2 text-center">Remove</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -273,6 +276,23 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll }: Watchl
                         <td className="py-3 px-2 text-right font-mono text-muted-foreground">
                           {formatMarketCap(item.stock.marketCap)}
                         </td>
+                        {onPinStock && (
+                          <td className="py-3 px-2 text-center">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onPinStock(item.stock.symbol);
+                              }}
+                              disabled={pinnedSymbols.includes(item.stock.symbol)}
+                              className={pinnedSymbols.includes(item.stock.symbol) ? "text-primary" : ""}
+                              data-testid={`watchlist-pin-${item.stock.symbol}`}
+                            >
+                              <Pin className={`h-4 w-4 ${pinnedSymbols.includes(item.stock.symbol) ? "fill-primary" : ""}`} />
+                            </Button>
+                          </td>
+                        )}
                         <td className="py-3 px-2 text-center">
                           <Button
                             size="icon"

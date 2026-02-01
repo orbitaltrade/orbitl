@@ -290,6 +290,8 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
               onSelect={handleStockPreview}
               isLoading={isStocksLoading}
               isPreMarket={status.phase === "fueling"}
+              pinnedSymbols={pinnedSymbols}
+              onPinStock={handlePinStock}
             />
             
             <WatchlistPanel
@@ -297,12 +299,16 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
               onRemove={handleRemoveFromWatchlist}
               onSelect={handleWatchlistSelect}
               onClearAll={handleClearWatchlist}
+              pinnedSymbols={pinnedSymbols}
+              onPinStock={handlePinStock}
             />
             
             <TopMoonshots
               stocks={allStocks}
               onSelect={handleStockPreview}
               isLoading={isStocksLoading}
+              pinnedSymbols={pinnedSymbols}
+              onPinStock={handlePinStock}
             />
           </div>
         </div>

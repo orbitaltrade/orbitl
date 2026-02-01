@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, ChevronDown, ChevronUp } from "lucide-react";
+import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, ChevronDown, ChevronUp, Pin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Stock } from "@shared/schema";
 
@@ -46,6 +46,8 @@ interface TopMoonshotsProps {
   stocks: Stock[];
   onSelect: (stock: Stock) => void;
   isLoading: boolean;
+  pinnedSymbols?: string[];
+  onPinStock?: (symbol: string) => void;
 }
 
 function getSignalRank(signal: string): number {
@@ -58,7 +60,7 @@ function getSignalRank(signal: string): number {
   }
 }
 
-export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps) {
+export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], onPinStock }: TopMoonshotsProps) {
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [displayCount, setDisplayCount] = useState(5);
@@ -305,6 +307,9 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                       {sortField === "signal" && <ArrowUpDown className="h-3 w-3 text-primary" />}
                     </div>
                   </th>
+                  {onPinStock && (
+                    <th className="py-3 px-2 text-center whitespace-nowrap">Pin</th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -355,6 +360,23 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                           {projection.signal}
                         </span>
                       </td>
+                      {onPinStock && (
+                        <td className="py-3 px-2 text-center">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onPinStock(stock.symbol);
+                            }}
+                            disabled={pinnedSymbols.includes(stock.symbol)}
+                            className={pinnedSymbols.includes(stock.symbol) ? "text-primary" : ""}
+                            data-testid={`pin-moonshot-${stock.symbol}`}
+                          >
+                            <Pin className={`h-4 w-4 ${pinnedSymbols.includes(stock.symbol) ? "fill-primary" : ""}`} />
+                          </Button>
+                        </td>
+                      )}
                     </tr>
                   );
                 })}

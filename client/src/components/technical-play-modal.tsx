@@ -91,6 +91,33 @@ function formatMarketCap(cap: number): string {
   return `$${cap.toLocaleString()}`;
 }
 
+function calculateProjectedEOD(stock: Stock): number {
+  const currentPrice = stock.price;
+  const changePercent = stock.changePercent;
+  const relVol = stock.relativeVolume || 1;
+  
+  // Simple momentum-based projection
+  // If strong volume and positive momentum, project continuation
+  // If weak volume, project mean reversion
+  let projectedMove = 0;
+  
+  if (relVol > 2 && changePercent > 0) {
+    // Strong volume + positive = continuation
+    projectedMove = changePercent * 0.3;
+  } else if (relVol > 2 && changePercent < 0) {
+    // Strong volume + negative = continuation down
+    projectedMove = changePercent * 0.2;
+  } else if (relVol < 1 && Math.abs(changePercent) > 3) {
+    // Weak volume + extended = mean reversion
+    projectedMove = -changePercent * 0.15;
+  } else {
+    // Normal conditions = slight continuation
+    projectedMove = changePercent * 0.1;
+  }
+  
+  return currentPrice * (1 + projectedMove / 100);
+}
+
 interface StockForecast {
   stockId: string;
   symbol: string;
@@ -242,16 +269,16 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
         
         <div className="bg-black/20 border border-border/30 rounded-lg p-4">
           <div className="flex items-center gap-2 mb-3">
-            <Activity className="h-4 w-4 text-muted-foreground" />
+            <Target className="h-4 w-4 text-muted-foreground" />
             <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Relative Volume
+              Projected EOD
             </span>
           </div>
           <p className="text-2xl font-bold font-mono text-foreground">
-            {stock.relativeVolume?.toFixed(1) || "N/A"}x
+            ${calculateProjectedEOD(stock).toFixed(2)}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            vs. average
+            end of day estimate
           </p>
         </div>
       </div>

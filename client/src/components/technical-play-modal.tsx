@@ -11,6 +11,7 @@ interface TechnicalPlayModalProps {
   stock: Stock | null;
   isOpen: boolean;
   onClose: () => void;
+  defaultTab?: "overview" | "range-trade";
 }
 
 function calculateTechnicalLevels(stock: Stock) {
@@ -135,7 +136,7 @@ interface StockForecast {
 
 type ExpandedSection = "quicktake" | "forecast" | null;
 
-export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModalProps) {
+export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range-trade" }: TechnicalPlayModalProps) {
   const [expandedSection, setExpandedSection] = useState<ExpandedSection>("quicktake");
   
   if (!isOpen || !stock) return null;
@@ -183,7 +184,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
           </Button>
         </div>
 
-        <Tabs defaultValue="range-trade" className="flex-1 flex flex-col overflow-hidden">
+        <Tabs key={`${stock.symbol}-${defaultTab}`} defaultValue={defaultTab} className="flex-1 flex flex-col overflow-hidden">
           <TabsList className="w-full justify-start rounded-none border-b border-border/50 bg-transparent p-0 h-auto">
             <TabsTrigger 
               value="range-trade" 

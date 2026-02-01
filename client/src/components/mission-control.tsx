@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { X, Plus, Target, TrendingUp, TrendingDown, Zap, AlertTriangle, Clock, Rocket, Eye } from "lucide-react";
+import { X, Plus, Target, TrendingUp, TrendingDown, Zap, AlertTriangle, Clock, Rocket, Eye, ArrowUpDown, Search } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
 import type { Stock, WatchlistItem } from "@shared/schema";
+
+type PickerSortField = "symbol" | "price" | "change";
+type PickerSortDirection = "asc" | "desc";
 
 interface MissionControlProps {
   stocks: Stock[];
@@ -167,6 +171,9 @@ function EmptySlot({ onAdd }: { onAdd: () => void }) {
 
 export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock, onSelectStock, watchlist = [] }: MissionControlProps) {
   const [showWatchlistPicker, setShowWatchlistPicker] = useState(false);
+  const [pickerSearch, setPickerSearch] = useState("");
+  const [pickerSortField, setPickerSortField] = useState<PickerSortField>("change");
+  const [pickerSortDir, setPickerSortDir] = useState<PickerSortDirection>("desc");
   
   const pinnedStocks = pinnedSymbols
     .map(symbol => stocks.find(s => s.symbol === symbol))
@@ -177,18 +184,54 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
   // Filter out already pinned stocks from watchlist
   const availableWatchlist = watchlist.filter(item => !pinnedSymbols.includes(item.stock.symbol));
   
+  // Filter by search
+  const filteredWatchlist = availableWatchlist.filter(item => 
+    item.stock.symbol.toLowerCase().includes(pickerSearch.toLowerCase()) ||
+    item.stock.name.toLowerCase().includes(pickerSearch.toLowerCase())
+  );
+  
+  // Sort watchlist
+  const sortedWatchlist = [...filteredWatchlist].sort((a, b) => {
+    let comparison = 0;
+    switch (pickerSortField) {
+      case "symbol":
+        comparison = a.stock.symbol.localeCompare(b.stock.symbol);
+        break;
+      case "price":
+        comparison = b.stock.price - a.stock.price;
+        break;
+      case "change":
+        comparison = b.stock.changePercent - a.stock.changePercent;
+        break;
+    }
+    return pickerSortDir === "asc" ? -comparison : comparison;
+  });
+  
+  const handlePickerSort = (field: PickerSortField) => {
+    if (pickerSortField === field) {
+      setPickerSortDir(pickerSortDir === "desc" ? "asc" : "desc");
+    } else {
+      setPickerSortField(field);
+      setPickerSortDir("desc");
+    }
+  };
+  
   const handleAddFromWatchlist = (symbol: string) => {
     onPinStock(symbol);
     setShowWatchlistPicker(false);
+    setPickerSearch("");
   };
 
   const WatchlistPickerDialog = (
-    <Dialog open={showWatchlistPicker} onOpenChange={setShowWatchlistPicker}>
-      <DialogContent className="sm:max-w-md bg-card border-primary/30">
-        <DialogHeader>
+    <Dialog open={showWatchlistPicker} onOpenChange={(open) => {
+      setShowWatchlistPicker(open);
+      if (!open) setPickerSearch("");
+    }}>
+      <DialogContent className="sm:max-w-lg bg-background/95 backdrop-blur-xl border-primary/30">
+        <DialogHeader className="border-b border-primary/20 pb-3">
           <DialogTitle className="flex items-center gap-2 text-primary">
-            <Eye className="h-5 w-5" />
-            Select from Watchlist
+            <Target className="h-5 w-5" />
+            Pin to Mission Control
           </DialogTitle>
         </DialogHeader>
         
@@ -202,32 +245,116 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
             </p>
           </div>
         ) : (
-          <ScrollArea className="max-h-[300px]">
-            <div className="space-y-2 p-1">
-              {availableWatchlist.map((item) => {
-                const isPositive = item.stock.changePercent >= 0;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleAddFromWatchlist(item.stock.symbol)}
-                    className="w-full flex items-center justify-between p-3 rounded-lg bg-muted/5 hover:bg-primary/10 transition-all"
-                    data-testid={`watchlist-pick-${item.stock.symbol}`}
-                  >
-                    <div className="flex flex-col items-start">
-                      <span className="font-bold text-primary">{item.stock.symbol}</span>
-                      <span className="text-xs text-muted-foreground truncate max-w-[150px]">{item.stock.name}</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-sm">${item.stock.price.toFixed(2)}</span>
-                      <Badge className={isPositive ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" : "bg-rose-500/20 text-rose-400 border-rose-500/30"}>
-                        {isPositive ? "+" : ""}{item.stock.changePercent.toFixed(2)}%
-                      </Badge>
-                    </div>
-                  </button>
-                );
-              })}
+          <div className="space-y-3">
+            {/* Search */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search watchlist..."
+                value={pickerSearch}
+                onChange={(e) => setPickerSearch(e.target.value)}
+                className="pl-9 bg-black/40 border-border/50 focus:border-primary/50"
+                data-testid="input-picker-search"
+              />
             </div>
-          </ScrollArea>
+            
+            {/* Sort Headers */}
+            <div className="flex items-center gap-2 px-3 py-2 bg-black/40 rounded-md text-xs font-medium text-muted-foreground">
+              <button
+                onClick={() => handlePickerSort("symbol")}
+                className="flex items-center gap-1 hover:text-primary transition-colors flex-1"
+                data-testid="button-sort-symbol"
+              >
+                SYMBOL
+                {pickerSortField === "symbol" && (
+                  <ArrowUpDown className="h-3 w-3 text-primary" />
+                )}
+              </button>
+              <button
+                onClick={() => handlePickerSort("price")}
+                className="flex items-center gap-1 hover:text-primary transition-colors w-20 justify-end"
+                data-testid="button-sort-price"
+              >
+                PRICE
+                {pickerSortField === "price" && (
+                  <ArrowUpDown className="h-3 w-3 text-primary" />
+                )}
+              </button>
+              <button
+                onClick={() => handlePickerSort("change")}
+                className="flex items-center gap-1 hover:text-primary transition-colors w-24 justify-end"
+                data-testid="button-sort-change"
+              >
+                CHANGE
+                {pickerSortField === "change" && (
+                  <ArrowUpDown className="h-3 w-3 text-primary" />
+                )}
+              </button>
+            </div>
+            
+            {/* Stock List */}
+            <ScrollArea className="max-h-[280px]">
+              {sortedWatchlist.length === 0 ? (
+                <div className="py-6 text-center text-sm text-muted-foreground">
+                  No stocks match your search
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {sortedWatchlist.map((item) => {
+                    const isPositive = item.stock.changePercent >= 0;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => handleAddFromWatchlist(item.stock.symbol)}
+                        className="w-full flex items-center gap-2 px-3 py-2.5 rounded-md bg-black/20 hover:bg-primary/10 hover:border-primary/30 border border-transparent transition-all group"
+                        data-testid={`watchlist-pick-${item.stock.symbol}`}
+                      >
+                        <div className="flex-1 flex items-center gap-3 min-w-0">
+                          <div className="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center">
+                            <span className="text-xs font-bold text-primary">
+                              {item.stock.symbol.slice(0, 2)}
+                            </span>
+                          </div>
+                          <div className="flex flex-col items-start min-w-0">
+                            <span className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                              {item.stock.symbol}
+                            </span>
+                            <span className="text-xs text-muted-foreground truncate max-w-[180px]">
+                              {item.stock.name}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="w-20 text-right">
+                          <span className="font-mono text-sm text-foreground">
+                            ${item.stock.price.toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="w-24 flex justify-end">
+                          <div className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium ${
+                            isPositive 
+                              ? "bg-emerald-500/15 text-emerald-400" 
+                              : "bg-rose-500/15 text-rose-400"
+                          }`}>
+                            {isPositive ? (
+                              <TrendingUp className="h-3 w-3" />
+                            ) : (
+                              <TrendingDown className="h-3 w-3" />
+                            )}
+                            {isPositive ? "+" : ""}{item.stock.changePercent.toFixed(2)}%
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </ScrollArea>
+            
+            {/* Footer hint */}
+            <div className="text-center text-xs text-muted-foreground pt-2 border-t border-border/30">
+              Click a stock to pin it to Mission Control
+            </div>
+          </div>
         )}
       </DialogContent>
     </Dialog>

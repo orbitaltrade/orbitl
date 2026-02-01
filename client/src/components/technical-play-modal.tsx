@@ -5,13 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { Stock, AiInsight } from "@shared/schema";
 
 interface TechnicalPlayModalProps {
@@ -113,13 +106,10 @@ interface StockForecast {
   summary: string;
 }
 
-type ChartTimeframe = "d" | "w" | "m" | "q" | "y";
-
-type ExpandedSection = "quicktake" | "forecast" | "chart" | null;
+type ExpandedSection = "quicktake" | "forecast" | null;
 
 export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModalProps) {
   const [expandedSection, setExpandedSection] = useState<ExpandedSection>("quicktake");
-  const [chartTimeframe, setChartTimeframe] = useState<ChartTimeframe>("d");
   
   if (!isOpen || !stock) return null;
   
@@ -127,14 +117,6 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
   const play = getPlayType(stock);
   const isPositive = stock.changePercent >= 0;
   
-  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=${chartTimeframe}&s=l&th=d`;
-  const timeframeLabels: Record<ChartTimeframe, string> = {
-    d: "Daily",
-    w: "Weekly",
-    m: "Monthly",
-    q: "Quarterly",
-    y: "Yearly"
-  };
   const finvizUrl = `https://finviz.com/quote.ashx?t=${stock.symbol}`;
   const tradingViewUrl = `https://www.tradingview.com/chart/?symbol=${stock.symbol}`;
 
@@ -204,10 +186,6 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
               isPositive={isPositive}
               expandedSection={expandedSection}
               setExpandedSection={setExpandedSection}
-              chartTimeframe={chartTimeframe}
-              setChartTimeframe={setChartTimeframe}
-              chartUrl={chartUrl}
-              timeframeLabels={timeframeLabels}
               finvizUrl={finvizUrl}
               tradingViewUrl={tradingViewUrl}
             />
@@ -345,10 +323,6 @@ function StockOverviewContent({
   isPositive,
   expandedSection,
   setExpandedSection,
-  chartTimeframe,
-  setChartTimeframe,
-  chartUrl,
-  timeframeLabels,
   finvizUrl,
   tradingViewUrl
 }: { 
@@ -356,10 +330,6 @@ function StockOverviewContent({
   isPositive: boolean;
   expandedSection: ExpandedSection;
   setExpandedSection: (v: ExpandedSection) => void;
-  chartTimeframe: ChartTimeframe;
-  setChartTimeframe: (v: ChartTimeframe) => void;
-  chartUrl: string;
-  timeframeLabels: Record<ChartTimeframe, string>;
   finvizUrl: string;
   tradingViewUrl: string;
 }) {
@@ -545,52 +515,6 @@ function StockOverviewContent({
                 Forecast not available for this stock.
               </p>
             )}
-          </div>
-        )}
-      </div>
-
-      {/* Price Chart - Collapsible */}
-      <div className="rounded-lg border border-border/50 bg-black/20 overflow-hidden">
-        <button
-          onClick={() => handleToggleSection("chart")}
-          className="w-full flex items-center justify-between p-3 hover-elevate"
-          data-testid="button-toggle-chart"
-        >
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-primary" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Price Chart
-            </span>
-          </div>
-          {expandedSection === "chart" ? (
-            <ChevronUp className="h-4 w-4 text-muted-foreground" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-muted-foreground" />
-          )}
-        </button>
-        
-        {expandedSection === "chart" && (
-          <div className="border-t border-border/50 p-3 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Timeframe:</span>
-              <Select value={chartTimeframe} onValueChange={(v) => setChartTimeframe(v as ChartTimeframe)}>
-                <SelectTrigger className="w-[120px] h-8 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(timeframeLabels).map(([value, label]) => (
-                    <SelectItem key={value} value={value}>{label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="rounded-lg overflow-hidden border border-primary/20">
-              <img 
-                src={chartUrl} 
-                alt={`${stock.symbol} chart`}
-                className="w-full h-auto"
-              />
-            </div>
           </div>
         )}
       </div>

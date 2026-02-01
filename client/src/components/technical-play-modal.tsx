@@ -428,8 +428,31 @@ function StockOverviewContent({
     <>
       <div className="flex items-center justify-between rounded-lg border border-border bg-black/20 p-4">
         <div>
-          <h4 className="text-lg font-bold text-foreground">{stock.symbol}</h4>
-          <p className="text-sm text-muted-foreground">{stock.name}</p>
+          <div className="flex items-center gap-2 text-muted-foreground mb-1">
+            <Calendar className="h-4 w-4" />
+            <span className="text-xs uppercase tracking-wide">1-Day Forecast</span>
+          </div>
+          {forecastLoading ? (
+            <div className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin text-primary" />
+              <span className="text-sm text-muted-foreground">Loading...</span>
+            </div>
+          ) : forecast ? (
+            <p className={`text-lg font-mono font-bold ${
+              forecast.direction === "bullish" ? "text-emerald-400" : 
+              forecast.direction === "bearish" ? "text-red-500" : 
+              "text-yellow-400"
+            }`}>
+              {forecast.expectedMove}
+            </p>
+          ) : (
+            <button 
+              onClick={() => fetchForecast()}
+              className="text-sm text-primary hover:underline"
+            >
+              Generate forecast
+            </button>
+          )}
         </div>
         <div className="text-right">
           <p className="text-lg font-mono font-bold text-foreground">

@@ -85,14 +85,14 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-col items-start gap-1">
                     <span className="text-[10px] text-white uppercase tracking-wide font-semibold">Risk Meter</span>
-                    <div className="flex gap-[1px] rounded overflow-hidden border border-white/50 p-[1px]">
+                    <div className="flex gap-[2px] rounded overflow-hidden border border-white/50 p-[2px]">
                       {[1, 2, 3, 4].map((level) => {
                         const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
                         const riskLevel = riskByPackId[pack.id]?.bars || 1;
                         return (
                           <div
                             key={level}
-                            className="w-[8px] h-3 rounded-sm"
+                            className="w-[13px] h-3 rounded-sm"
                             style={{ 
                               backgroundColor: level <= riskLevel ? barColors[level - 1] : '#333',
                               opacity: level <= riskLevel ? 1 : 0.3

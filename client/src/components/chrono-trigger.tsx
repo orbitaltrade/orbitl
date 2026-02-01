@@ -15,31 +15,31 @@ const phaseConfig: Record<MarketPhase, {
   iconColor: string;
 }> = {
   fueling: {
-    bgClass: "bg-gradient-to-r from-yellow-500/20 via-yellow-400/30 to-yellow-500/20",
+    bgClass: "bg-gradient-to-r from-yellow-500/30 via-yellow-400/50 to-yellow-500/30",
     glowClass: "pulse-gold",
     textColor: "text-yellow-400",
-    borderColor: "border-yellow-500/40",
+    borderColor: "border-yellow-500/60",
     iconColor: "#facc15"
   },
   liftoff: {
-    bgClass: "bg-gradient-to-r from-emerald-500/20 via-green-500/30 to-emerald-500/20",
+    bgClass: "bg-gradient-to-r from-emerald-500/30 via-green-500/50 to-emerald-500/30",
     glowClass: "pulse-green",
     textColor: "text-emerald-400",
-    borderColor: "border-emerald-500/40",
+    borderColor: "border-emerald-500/60",
     iconColor: "#22c55e"
   },
   orbit: {
-    bgClass: "bg-gradient-to-r from-red-500/20 via-red-400/30 to-red-500/20",
+    bgClass: "bg-gradient-to-r from-red-500/30 via-red-400/50 to-red-500/30",
     glowClass: "",
     textColor: "text-red-400",
-    borderColor: "border-red-500/40",
+    borderColor: "border-red-500/60",
     iconColor: "#f87171"
   },
   closed: {
-    bgClass: "bg-gradient-to-r from-slate-600/15 via-slate-500/20 to-slate-600/15",
+    bgClass: "bg-gradient-to-r from-slate-600/25 via-slate-500/40 to-slate-600/25",
     glowClass: "",
     textColor: "text-slate-400",
-    borderColor: "border-slate-500/30",
+    borderColor: "border-slate-500/50",
     iconColor: "#94a3b8"
   }
 };

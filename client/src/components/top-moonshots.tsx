@@ -372,9 +372,9 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
               <button
                 onClick={() => setExpandedDisplayCount(prev => prev + 10)}
                 className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
-                data-testid="button-load-more-expanded"
+                data-testid="button-show-more-expanded"
               >
-                LOAD MORE ({sortedStocks.length - expandedDisplayCount} remaining)
+                SHOW MORE ({sortedStocks.length - expandedDisplayCount} remaining)
               </button>
             )}
             {expandedDisplayCount > 10 && (

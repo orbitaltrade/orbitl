@@ -28,15 +28,14 @@ interface FinnhubProfile {
 }
 
 // Mix of big movers, small caps, and penny stocks for different mission packs
+// Total: 30 stocks for consistent display
 const TOP_STOCKS = [
-  // Big Tech / Blue Chip (for Blue Chip Movers pack)
-  "NVDA", "TSLA", "AAPL", "AMD", "META", "GOOGL", "MSFT", "AMZN",
-  // Mid caps and growth stocks
-  "COIN", "RIVN", "SHOP", "SQ", "ROKU", "SNAP", "UBER", "LYFT",
-  // Penny stocks / small caps under $5 (for Lotto Tickets pack)
-  "SNDL", "CLOV", "WISH", "BB", "PLTR", "SOFI", "NIO", "LCID",
-  // Additional popular tickers
-  "SPY", "QQQ", "DIS", "NFLX", "PYPL", "INTC", "BA", "F"
+  // Big Tech / Blue Chip (10 stocks)
+  "NVDA", "TSLA", "AAPL", "AMD", "META", "GOOGL", "MSFT", "AMZN", "NFLX", "DIS",
+  // Mid caps and growth stocks (10 stocks)
+  "COIN", "RIVN", "SHOP", "SQ", "ROKU", "SNAP", "UBER", "LYFT", "PLTR", "SOFI",
+  // Small caps and additional tickers (10 stocks)
+  "SNDL", "CLOV", "BB", "NIO", "LCID", "SPY", "QQQ", "PYPL", "INTC", "BA"
 ];
 
 interface LivePriceUpdate {

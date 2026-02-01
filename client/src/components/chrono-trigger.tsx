@@ -213,7 +213,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
 
   return (
     <div 
-      className={`relative overflow-hidden rounded-lg border border-border/50 bg-card/75 ${config.glowClass} p-6 shadow-[0_0_15px_rgba(255,255,255,0.08)]`}
+      className={`relative overflow-hidden rounded-lg border border-border/50 bg-card/75 ${config.glowClass} p-6 shadow-[0_0_15px_rgba(234,179,8,0.15)]`}
       data-testid="chrono-trigger"
     >
       

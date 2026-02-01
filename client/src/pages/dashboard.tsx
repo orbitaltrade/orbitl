@@ -10,10 +10,9 @@ import { StockSearch } from "@/components/stock-search";
 import { WatchlistPanel } from "@/components/watchlist-panel";
 import { TopMoonshots } from "@/components/top-moonshots";
 import { PreMarketMovers } from "@/components/premarket-movers";
-import { StockPreviewModal } from "@/components/stock-preview-modal";
+import { UnifiedStockModal } from "@/components/unified-stock-modal";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
-import { TechnicalPlayModal } from "@/components/technical-play-modal";
 import { TutorialModal } from "@/components/tutorial-modal";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
@@ -32,8 +31,7 @@ export default function Dashboard() {
   const { isAuthenticated } = useAuth();
   const { isLive, lastUpdate } = useLiveData();
   const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
-  const [previewStock, setPreviewStock] = useState<Stock | null>(null);
-  const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
+  const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
@@ -204,16 +202,12 @@ export default function Dashboard() {
     }
   }, [watchlist, addToWatchlistMutation, removeFromWatchlistMutation]);
 
-  const handleStockPreview = useCallback((stock: Stock) => {
-    setPreviewStock(stock);
+  const handleSelectStock = useCallback((stock: Stock) => {
+    setSelectedStock(stock);
   }, []);
 
   const handleWatchlistSelect = useCallback((item: WatchlistItem) => {
-    setTechnicalPlayStock(item.stock);
-  }, []);
-
-  const handleViewTechnicalPlay = useCallback((stock: Stock) => {
-    setTechnicalPlayStock(stock);
+    setSelectedStock(item.stock);
   }, []);
 
   const defaultStatus: MarketStatus = {
@@ -264,14 +258,14 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
           <div className="grid gap-6 lg:grid-cols-2">
             <TopMoonshots
               stocks={allStocks}
-              onSelect={handleStockPreview}
+              onSelect={handleSelectStock}
               isLoading={isStocksLoading}
               pinnedSymbols={pinnedSymbols}
               onPinStock={handlePinStock}
             />
             <PreMarketMovers
               stocks={allStocks}
-              onSelect={handleStockPreview}
+              onSelect={handleSelectStock}
               isLoading={isStocksLoading}
               isPreMarket={status.phase === "fueling"}
               pinnedSymbols={pinnedSymbols}
@@ -289,7 +283,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
           <div className="space-y-3">
             <div>
               <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
-              <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
+              <StockSearch onStockFound={(stock) => setSelectedStock(stock)} />
             </div>
             <StockTable
               stocks={stocks}
@@ -298,8 +292,8 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
               pinnedSymbols={pinnedSymbols}
               onToggleWatchlist={handleToggleWatchlist}
               onPinStock={handlePinStock}
-              onSimulateTrade={handleStockPreview}
-              onViewTechnicalPlay={handleViewTechnicalPlay}
+              onSimulateTrade={handleSelectStock}
+              onViewTechnicalPlay={handleSelectStock}
               isLoading={isStocksLoading}
               selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
             />
@@ -326,7 +320,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
               pinnedSymbols={pinnedSymbols}
               onPinStock={handlePinStock}
               onUnpinStock={handleUnpinStock}
-              onSelectStock={handleViewTechnicalPlay}
+              onSelectStock={handleSelectStock}
               watchlist={watchlist}
             />
             
@@ -342,12 +336,12 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
         </section>
       </main>
 
-      <StockPreviewModal
-        stock={previewStock}
-        isOpen={!!previewStock}
-        onClose={() => setPreviewStock(null)}
+      <UnifiedStockModal
+        stock={selectedStock}
+        isOpen={!!selectedStock}
+        onClose={() => setSelectedStock(null)}
         onToggleWatchlist={handleToggleWatchlist}
-        isInWatchlist={previewStock ? watchlistSymbols.includes(previewStock.symbol) : false}
+        isInWatchlist={selectedStock ? watchlistSymbols.includes(selectedStock.symbol) : false}
         isPending={addToWatchlistMutation.isPending}
       />
 
@@ -356,12 +350,6 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
       <SettingsModal 
         isOpen={isSettingsOpen} 
         onClose={() => setIsSettingsOpen(false)}
-      />
-
-      <TechnicalPlayModal
-        stock={technicalPlayStock}
-        isOpen={technicalPlayStock !== null}
-        onClose={() => setTechnicalPlayStock(null)}
       />
 
       <TutorialModal

@@ -9,13 +9,32 @@ interface PreMarketMoversProps {
   onSelect: (stock: Stock) => void;
   isLoading?: boolean;
   isPreMarket?: boolean;
+  demoMode?: boolean;
 }
 
-export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = false }: PreMarketMoversProps) {
+// Sample demo data for preview
+const DEMO_STOCKS: Stock[] = [
+  { id: "demo1", symbol: "NVDA", name: "NVIDIA Corp", price: 195.42, change: 8.75, changePercent: 4.69, volume: 12500000, relativeVolume: 3.2, marketCap: 4800000000000, beta: 1.8, shortFloat: 1.2 },
+  { id: "demo2", symbol: "TSLA", name: "Tesla Inc", price: 445.80, change: 15.20, changePercent: 3.53, volume: 18200000, relativeVolume: 2.8, marketCap: 1420000000000, beta: 2.1, shortFloat: 2.5 },
+  { id: "demo3", symbol: "AMD", name: "Advanced Micro Devices", price: 248.15, change: 6.35, changePercent: 2.63, volume: 8900000, relativeVolume: 2.1, marketCap: 400000000000, beta: 1.9, shortFloat: 1.8 },
+  { id: "demo4", symbol: "PLTR", name: "Palantir Technologies", price: 152.30, change: 3.80, changePercent: 2.56, volume: 15600000, relativeVolume: 1.9, marketCap: 350000000000, beta: 2.4, shortFloat: 3.1 },
+  { id: "demo5", symbol: "COIN", name: "Coinbase Global", price: 198.45, change: 4.25, changePercent: 2.19, volume: 7800000, relativeVolume: 2.4, marketCap: 52000000000, beta: 3.2, shortFloat: 4.5 },
+  { id: "demo6", symbol: "META", name: "Meta Platforms", price: 698.20, change: -18.50, changePercent: -2.58, volume: 14200000, relativeVolume: 1.7, marketCap: 1780000000000, beta: 1.3, shortFloat: 0.8 },
+  { id: "demo7", symbol: "GOOGL", name: "Alphabet Inc", price: 325.40, change: -9.80, changePercent: -2.92, volume: 11500000, relativeVolume: 1.5, marketCap: 4000000000000, beta: 1.1, shortFloat: 0.5 },
+  { id: "demo8", symbol: "SHOP", name: "Shopify Inc", price: 118.75, change: -5.65, changePercent: -4.54, volume: 22000000, relativeVolume: 3.8, marketCap: 155000000000, beta: 2.5, shortFloat: 5.2 },
+  { id: "demo9", symbol: "SOFI", name: "SoFi Technologies", price: 20.85, change: -1.15, changePercent: -5.22, volume: 28500000, relativeVolume: 2.9, marketCap: 26000000000, beta: 2.8, shortFloat: 8.5 },
+  { id: "demo10", symbol: "RIVN", name: "Rivian Automotive", price: 13.20, change: -0.95, changePercent: -6.71, volume: 19800000, relativeVolume: 2.2, marketCap: 16500000000, beta: 3.5, shortFloat: 12.3 },
+];
+
+export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = false, demoMode = false }: PreMarketMoversProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   
+  // Use demo stocks if in demo mode
+  const dataToUse = demoMode ? DEMO_STOCKS : stocks;
+  const showAsPreMarket = demoMode || isPreMarket;
+  
   // Sort by absolute change percentage to show biggest movers
-  const sortedStocks = [...stocks]
+  const sortedStocks = [...dataToUse]
     .filter(s => s.changePercent !== 0)
     .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent));
   
@@ -26,8 +45,8 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
   const displayGainers = isExpanded ? gainers : gainers.slice(0, 3);
   const displayLosers = isExpanded ? losers : losers.slice(0, 3);
 
-  // Show unavailable state when not pre-market
-  if (!isPreMarket) {
+  // Show unavailable state when not pre-market (unless in demo mode)
+  if (!showAsPreMarket) {
     return (
       <Card className="border-amber-900/30 bg-gradient-to-b from-amber-950/20 to-background">
         <div className="p-4">
@@ -106,7 +125,7 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
             </h3>
           </div>
           <Badge variant="outline" className="text-[10px] border-amber-800/50 text-amber-400/80">
-            EXTENDED HOURS
+            {demoMode ? "DEMO PREVIEW" : "EXTENDED HOURS"}
           </Badge>
         </div>
         

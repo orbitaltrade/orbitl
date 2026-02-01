@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, BarChart3, Eye, RefreshCw, Plus } from "lucide-react";
+import { TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, BarChart3, Eye, RefreshCw, Plus, ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -106,6 +106,7 @@ export function StockTable({
   const canWatch = marketPhase !== "closed";
   const [sortColumn, setSortColumn] = useState<SortColumn>("rank");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+  const [selectedChartSymbol, setSelectedChartSymbol] = useState<string | null>(null);
 
   // Reset sort to rank ascending when mission pack changes
   useEffect(() => {
@@ -199,6 +200,46 @@ export function StockTable({
 
   return (
     <div className="rounded-lg border border-border bg-card overflow-hidden">
+      {/* TradingView Chart Section */}
+      {selectedChartSymbol && (
+        <div className="border-b border-primary/30 bg-black overflow-hidden" data-testid="stocktable-tradingview-widget">
+          <div className="p-2 border-b border-primary/20 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-primary" />
+              <span className="text-sm font-semibold text-primary">LIVE CHART: {selectedChartSymbol}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <a 
+                href={`https://www.tradingview.com/chart/?symbol=${selectedChartSymbol}`} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                data-testid="stocktable-tradingview-link"
+              >
+                <Button size="sm" variant="ghost" className="h-7 text-xs">
+                  <ExternalLink className="h-3 w-3 mr-1" />
+                  Open TradingView
+                </Button>
+              </a>
+              <Button 
+                size="icon" 
+                variant="ghost" 
+                className="h-6 w-6" 
+                onClick={() => setSelectedChartSymbol(null)}
+                data-testid="stocktable-close-chart"
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </div>
+          </div>
+          <iframe
+            src={`https://s.tradingview.com/widgetembed/?symbol=${selectedChartSymbol}&interval=D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=000000&studies=[]&theme=dark&style=1&timezone=America/New_York&withdateranges=0&hidevolume=0&width=100%25&height=280&colorTheme=dark`}
+            title={`${selectedChartSymbol} TradingView Chart`}
+            className="w-full"
+            style={{ height: "280px", border: "none" }}
+            data-testid="stocktable-tradingview-iframe"
+          />
+        </div>
+      )}
       <div>
         <Table>
           <TableHeader>
@@ -263,6 +304,9 @@ export function StockTable({
                   <SortIcon column="relVol" />
                 </div>
               </TableHead>
+              <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Chart
+              </TableHead>
               <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Actions
               </TableHead>
@@ -324,6 +368,22 @@ export function StockTable({
                     >
                       {stock.relativeVolume.toFixed(1)}x
                     </Badge>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedChartSymbol(
+                          selectedChartSymbol === stock.symbol ? null : stock.symbol
+                        );
+                      }}
+                      className={selectedChartSymbol === stock.symbol ? "text-primary" : ""}
+                      data-testid={`chart-btn-${stock.symbol}`}
+                    >
+                      <BarChart3 className={`h-4 w-4 ${selectedChartSymbol === stock.symbol ? "fill-primary" : ""}`} />
+                    </Button>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">

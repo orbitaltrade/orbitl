@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, ChevronDown, ChevronUp, Pin } from "lucide-react";
+import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, ChevronDown, ChevronUp, Pin, BarChart3, ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Stock } from "@shared/schema";
 
@@ -67,6 +67,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
   const [expandedDisplayCount, setExpandedDisplayCount] = useState(10);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [selectedChartSymbol, setSelectedChartSymbol] = useState<string | null>(null);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -238,16 +239,60 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
       )}
 
       {/* Expanded Table Modal */}
-      <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col">
-          <DialogHeader>
+      <Dialog open={isExpanded} onOpenChange={(open) => {
+        setIsExpanded(open);
+        if (!open) setSelectedChartSymbol(null);
+      }}>
+        <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col bg-background/95 backdrop-blur-xl border-primary/30">
+          <DialogHeader className="border-b border-primary/20 pb-3">
             <DialogTitle className="flex items-center gap-2 text-primary">
               <Rocket className="h-5 w-5" />
               TOP MOONSHOTS | ANALYSIS
             </DialogTitle>
           </DialogHeader>
           
-          <div className="flex-1 overflow-auto">
+          {/* TradingView Chart Section */}
+          {selectedChartSymbol && (
+            <div className="rounded-lg border border-primary/30 bg-black overflow-hidden mb-3" data-testid="moonshots-tradingview-widget">
+              <div className="p-2 border-b border-primary/20 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-semibold text-primary">LIVE CHART: {selectedChartSymbol}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a 
+                    href={`https://www.tradingview.com/chart/?symbol=${selectedChartSymbol}`} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    data-testid="moonshots-tradingview-link"
+                  >
+                    <Button size="sm" variant="ghost" className="h-7 text-xs">
+                      <ExternalLink className="h-3 w-3 mr-1" />
+                      Open TradingView
+                    </Button>
+                  </a>
+                  <Button 
+                    size="icon" 
+                    variant="ghost" 
+                    className="h-6 w-6" 
+                    onClick={() => setSelectedChartSymbol(null)}
+                    data-testid="moonshots-close-chart"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </div>
+              </div>
+              <iframe
+                src={`https://s.tradingview.com/widgetembed/?symbol=${selectedChartSymbol}&interval=D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=000000&studies=[]&theme=dark&style=1&timezone=America/New_York&withdateranges=0&hidevolume=0&width=100%25&height=280&colorTheme=dark`}
+                title={`${selectedChartSymbol} TradingView Chart`}
+                className="w-full"
+                style={{ height: "280px", border: "none" }}
+                data-testid="moonshots-tradingview-iframe"
+              />
+            </div>
+          )}
+
+          <div className="flex-1 overflow-auto max-h-[45vh]">
             <div className="overflow-x-auto pb-2" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--primary) / 0.3) transparent' }}>
             <table className="w-full text-sm min-w-[600px]">
               <thead className="sticky top-0 bg-background border-b border-primary/20">
@@ -307,6 +352,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
                       {sortField === "signal" && <ArrowUpDown className="h-3 w-3 text-primary" />}
                     </div>
                   </th>
+                  <th className="py-3 px-2 text-center whitespace-nowrap">Chart</th>
                   {onPinStock && (
                     <th className="py-3 px-2 text-center whitespace-nowrap">Pin</th>
                   )}
@@ -359,6 +405,22 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
                         }`}>
                           {projection.signal}
                         </span>
+                      </td>
+                      <td className="py-3 px-2 text-center">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedChartSymbol(
+                              selectedChartSymbol === stock.symbol ? null : stock.symbol
+                            );
+                          }}
+                          className={selectedChartSymbol === stock.symbol ? "text-primary" : ""}
+                          data-testid={`chart-moonshot-${stock.symbol}`}
+                        >
+                          <BarChart3 className={`h-4 w-4 ${selectedChartSymbol === stock.symbol ? "fill-primary" : ""}`} />
+                        </Button>
                       </td>
                       {onPinStock && (
                         <td className="py-3 px-2 text-center">

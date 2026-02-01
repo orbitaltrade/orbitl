@@ -195,34 +195,24 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
           </div>
         )}
         
-        {/* Expand/Collapse Button */}
+        {/* Expand/Collapse or View All link */}
         {(gainers.length > 3 || losers.length > 3) && (
           <>
-            <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="w-full mt-3 flex items-center justify-center gap-1 py-2 text-xs text-amber-400/80 hover:text-amber-400 transition-colors"
-              data-testid="button-expand-premarket"
-            >
-              {isExpanded ? (
-                <>
-                  <ChevronUp className="h-3.5 w-3.5" />
-                  Show Less
-                </>
-              ) : (
-                <>
-                  <ChevronDown className="h-3.5 w-3.5" />
-                  Show More
-                </>
-              )}
-            </button>
-            
-            {/* View all stocks link - only when expanded */}
-            {isExpanded && (
+            {!isExpanded ? (
+              <button
+                onClick={() => setIsExpanded(true)}
+                className="w-full mt-3 flex items-center justify-center gap-1 py-2 text-xs text-amber-400/80 hover:text-amber-400 transition-colors"
+                data-testid="button-expand-premarket"
+              >
+                <ChevronDown className="h-3.5 w-3.5" />
+                Show More
+              </button>
+            ) : (
               <a
                 href="https://elite.finviz.com/screener.ashx"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full mt-2 py-2 text-center text-sm font-bold text-primary hover:text-primary/80 transition-colors"
+                className="block w-full mt-3 py-2 text-center text-sm font-bold text-primary hover:text-primary/80 transition-colors"
                 data-testid="link-view-all-stocks-premarket"
               >
                 CLICK TO VIEW ALL STOCKS

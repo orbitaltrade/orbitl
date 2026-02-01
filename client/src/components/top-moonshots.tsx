@@ -363,45 +363,16 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
             </div>
           </div>
           
-          {/* Load more / Show less controls */}
-          <div className="py-2 flex items-center justify-center gap-4">
-            {sortedStocks.length > expandedDisplayCount && (
-              <button
-                onClick={() => setExpandedDisplayCount(prev => prev + 10)}
-                className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
-                data-testid="button-show-more-expanded"
-              >
-                SHOW MORE ({sortedStocks.length - expandedDisplayCount} remaining)
-              </button>
-            )}
-            {expandedDisplayCount > 10 && (
-              <button
-                onClick={() => setExpandedDisplayCount(10)}
-                className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-                data-testid="button-show-less-expanded"
-              >
-                SHOW LESS
-              </button>
-            )}
-            {sortedStocks.length <= expandedDisplayCount && expandedDisplayCount <= 10 && (
-              <span className="text-xs text-muted-foreground">
-                {sortedStocks.length} stocks
-              </span>
-            )}
-          </div>
-          
-          {/* View all stocks link - only when fully expanded */}
-          {expandedDisplayCount >= sortedStocks.length && (
-            <a
-              href="https://elite.finviz.com/screener.ashx"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block w-full py-3 text-center text-sm font-bold text-primary hover:text-primary/80 transition-colors border-t border-muted/20"
-              data-testid="link-view-all-stocks"
-            >
-              CLICK TO VIEW ALL STOCKS
-            </a>
-          )}
+          {/* View all stocks link */}
+          <a
+            href="https://elite.finviz.com/screener.ashx"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full py-3 text-center text-sm font-bold text-primary hover:text-primary/80 transition-colors border-t border-muted/20"
+            data-testid="link-view-all-stocks"
+          >
+            CLICK TO VIEW ALL STOCKS
+          </a>
           
           {/* Close button */}
           <button

@@ -403,6 +403,8 @@ function StockOverviewContent({
   finvizUrl: string;
   tradingViewUrl: string;
 }) {
+  const [showChart, setShowChart] = useState(false);
+  
   const { data: insight, isLoading: insightLoading } = useQuery<AiInsight>({
     queryKey: ["/api/ai-insight", stock?.id],
     enabled: !!stock?.id,
@@ -426,6 +428,85 @@ function StockOverviewContent({
 
   return (
     <>
+      {/* Quick Take - At Top */}
+      <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
+        <button
+          onClick={() => handleToggleSection("quicktake")}
+          className="w-full flex items-center justify-between p-3 hover-elevate"
+          data-testid="button-toggle-quicktake-overview"
+        >
+          <div className="flex items-center gap-2">
+            <Rocket className="h-4 w-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Quick Take
+            </span>
+          </div>
+          {expandedSection === "quicktake" ? (
+            <ChevronUp className="h-4 w-4 text-primary" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-primary" />
+          )}
+        </button>
+        
+        {expandedSection === "quicktake" && (
+          <div className="border-t border-primary/20 p-3">
+            {insightLoading ? (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span className="text-sm">Generating AI insight...</span>
+              </div>
+            ) : insight ? (
+              <p className="text-sm text-foreground leading-relaxed">{insight.message}</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                AI insight not available for this stock.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Live TradingView Chart - Collapsible */}
+      <div className="rounded-lg border border-primary/30 bg-black overflow-hidden">
+        <button
+          onClick={() => setShowChart(!showChart)}
+          className="w-full flex items-center justify-between px-3 py-2 bg-black/50 hover:bg-primary/10 transition-colors"
+          data-testid="button-toggle-chart-overview"
+        >
+          <div className="flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Live Chart: {stock.symbol}
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <a 
+              href={`https://www.tradingview.com/chart/?symbol=${stock.symbol}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+              data-testid="link-tradingview-chart-overview"
+            >
+              <ExternalLink className="h-3 w-3" />
+              Open TradingView
+            </a>
+            {showChart ? <ChevronUp className="h-4 w-4 text-primary" /> : <ChevronDown className="h-4 w-4 text-primary" />}
+          </div>
+        </button>
+        {showChart && (
+          <iframe
+            src={`https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${stock.symbol}&interval=D&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=f1f3f6&studies=[]&theme=dark&style=1&timezone=America%2FNew_York&withdateranges=1&showpopupbutton=0&studies_overrides={}&overrides={}&enabled_features=[]&disabled_features=[]&locale=en&utm_source=&utm_medium=widget&utm_campaign=chart`}
+            className="w-full h-[280px]"
+            frameBorder="0"
+            allowTransparency={true}
+            scrolling="no"
+            data-testid="tradingview-chart-iframe-overview"
+          />
+        )}
+      </div>
+
+      {/* Price & 1-Day Forecast */}
       <div className="flex items-center justify-between rounded-lg border border-border bg-black/20 p-4">
         <div>
           <div className="flex items-center gap-2 text-muted-foreground mb-1">
@@ -490,44 +571,6 @@ function StockOverviewContent({
             {stock.marketCap ? formatMarketCap(stock.marketCap) : "N/A"}
           </p>
         </div>
-      </div>
-
-      {/* Quick Take - Collapsible */}
-      <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
-        <button
-          onClick={() => handleToggleSection("quicktake")}
-          className="w-full flex items-center justify-between p-3 hover-elevate"
-          data-testid="button-toggle-quicktake"
-        >
-          <div className="flex items-center gap-2">
-            <Rocket className="h-4 w-4 text-primary" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-              Quick Take
-            </span>
-          </div>
-          {expandedSection === "quicktake" ? (
-            <ChevronUp className="h-4 w-4 text-primary" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-primary" />
-          )}
-        </button>
-        
-        {expandedSection === "quicktake" && (
-          <div className="border-t border-primary/20 p-3">
-            {insightLoading ? (
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="text-sm">Generating AI insight...</span>
-              </div>
-            ) : insight ? (
-              <p className="text-sm text-foreground leading-relaxed">{insight.message}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                AI insight not available for this stock.
-              </p>
-            )}
-          </div>
-        )}
       </div>
 
       {/* 1-Day Move Forecast - Collapsible */}

@@ -253,6 +253,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
           onPinStock={handlePinStock}
           onUnpinStock={handleUnpinStock}
           onSelectStock={handleStockPreview}
+          watchlist={watchlist}
         />
 
         <div className="grid gap-6 lg:grid-cols-3">

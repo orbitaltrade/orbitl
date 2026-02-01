@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { X, Plus, Target, TrendingUp, TrendingDown, Zap, AlertTriangle, Clock, Rocket } from "lucide-react";
+import { X, Plus, Target, TrendingUp, TrendingDown, Zap, AlertTriangle, Clock, Rocket, Eye } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import type { Stock } from "@shared/schema";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import type { Stock, WatchlistItem } from "@shared/schema";
 
 interface MissionControlProps {
   stocks: Stock[];
@@ -12,6 +14,7 @@ interface MissionControlProps {
   onPinStock: (symbol: string) => void;
   onUnpinStock: (symbol: string) => void;
   onSelectStock: (stock: Stock) => void;
+  watchlist?: WatchlistItem[];
 }
 
 type SignalType = "BUY" | "HOLD" | "WAIT" | "CAUTION";
@@ -162,58 +165,125 @@ function EmptySlot({ onAdd }: { onAdd: () => void }) {
   );
 }
 
-export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock, onSelectStock }: MissionControlProps) {
+export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock, onSelectStock, watchlist = [] }: MissionControlProps) {
+  const [showWatchlistPicker, setShowWatchlistPicker] = useState(false);
+  
   const pinnedStocks = pinnedSymbols
     .map(symbol => stocks.find(s => s.symbol === symbol))
     .filter((s): s is Stock => s !== undefined);
   
   const emptySlots = Math.max(0, 3 - pinnedStocks.length);
   
+  // Filter out already pinned stocks from watchlist
+  const availableWatchlist = watchlist.filter(item => !pinnedSymbols.includes(item.stock.symbol));
+  
+  const handleAddFromWatchlist = (symbol: string) => {
+    onPinStock(symbol);
+    setShowWatchlistPicker(false);
+  };
+
+  const WatchlistPickerDialog = (
+    <Dialog open={showWatchlistPicker} onOpenChange={setShowWatchlistPicker}>
+      <DialogContent className="sm:max-w-md bg-card border-primary/30">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-primary">
+            <Eye className="h-5 w-5" />
+            Select from Watchlist
+          </DialogTitle>
+        </DialogHeader>
+        
+        {availableWatchlist.length === 0 ? (
+          <div className="py-8 text-center">
+            <Eye className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />
+            <p className="text-sm text-muted-foreground">
+              {watchlist.length === 0 
+                ? "Your watchlist is empty. Add stocks to your watchlist first."
+                : "All watchlist stocks are already pinned."}
+            </p>
+          </div>
+        ) : (
+          <ScrollArea className="max-h-[300px]">
+            <div className="space-y-2 p-1">
+              {availableWatchlist.map((item) => {
+                const isPositive = item.stock.changePercent >= 0;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleAddFromWatchlist(item.stock.symbol)}
+                    className="w-full flex items-center justify-between p-3 rounded-lg border border-muted/30 bg-muted/5 hover:bg-primary/10 hover:border-primary/40 transition-all"
+                    data-testid={`watchlist-pick-${item.stock.symbol}`}
+                  >
+                    <div className="flex flex-col items-start">
+                      <span className="font-bold text-primary">{item.stock.symbol}</span>
+                      <span className="text-xs text-muted-foreground truncate max-w-[150px]">{item.stock.name}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-sm">${item.stock.price.toFixed(2)}</span>
+                      <Badge className={isPositive ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" : "bg-rose-500/20 text-rose-400 border-rose-500/30"}>
+                        {isPositive ? "+" : ""}{item.stock.changePercent.toFixed(2)}%
+                      </Badge>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </ScrollArea>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+  
   if (pinnedStocks.length === 0) {
     return (
+      <>
+        <Card className="p-4 bg-card/50 border-primary/20">
+          <div className="flex items-center gap-2 mb-4">
+            <Target className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-bold text-primary tracking-wide">MISSION CONTROL</h2>
+            <Badge variant="outline" className="ml-2 text-xs border-primary/30 text-primary/70">
+              Pin up to 3 stocks
+            </Badge>
+          </div>
+          <div className="flex gap-4 flex-wrap">
+            <EmptySlot onAdd={() => setShowWatchlistPicker(true)} />
+            <EmptySlot onAdd={() => setShowWatchlistPicker(true)} />
+            <EmptySlot onAdd={() => setShowWatchlistPicker(true)} />
+          </div>
+          <p className="text-xs text-muted-foreground mt-4 text-center">
+            Click to add from your watchlist, or use the pin icon on any stock
+          </p>
+        </Card>
+        {WatchlistPickerDialog}
+      </>
+    );
+  }
+
+  return (
+    <>
       <Card className="p-4 bg-card/50 border-primary/20">
         <div className="flex items-center gap-2 mb-4">
           <Target className="h-5 w-5 text-primary" />
           <h2 className="text-lg font-bold text-primary tracking-wide">MISSION CONTROL</h2>
           <Badge variant="outline" className="ml-2 text-xs border-primary/30 text-primary/70">
-            Pin up to 3 stocks
+            {pinnedStocks.length}/3 stocks
           </Badge>
         </div>
+        
         <div className="flex gap-4 flex-wrap">
-          <EmptySlot onAdd={() => {}} />
-          <EmptySlot onAdd={() => {}} />
-          <EmptySlot onAdd={() => {}} />
+          {pinnedStocks.map(stock => (
+            <StockPanel 
+              key={stock.symbol}
+              stock={stock}
+              onUnpin={() => onUnpinStock(stock.symbol)}
+              onSelect={() => onSelectStock(stock)}
+            />
+          ))}
+          {Array.from({ length: emptySlots }).map((_, i) => (
+            <EmptySlot key={`empty-${i}`} onAdd={() => setShowWatchlistPicker(true)} />
+          ))}
         </div>
-        <p className="text-xs text-muted-foreground mt-4 text-center">
-          Click the pin icon on any stock in the table to add it here for quick monitoring
-        </p>
       </Card>
-    );
-  }
-
-  return (
-    <Card className="p-4 bg-card/50 border-primary/20">
-      <div className="flex items-center gap-2 mb-4">
-        <Target className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-bold text-primary tracking-wide">MISSION CONTROL</h2>
-        <Badge variant="outline" className="ml-2 text-xs border-primary/30 text-primary/70">
-          {pinnedStocks.length}/3 stocks
-        </Badge>
-      </div>
-      
-      <div className="flex gap-4 flex-wrap">
-        {pinnedStocks.map(stock => (
-          <StockPanel 
-            key={stock.symbol}
-            stock={stock}
-            onUnpin={() => onUnpinStock(stock.symbol)}
-            onSelect={() => onSelectStock(stock)}
-          />
-        ))}
-        {Array.from({ length: emptySlots }).map((_, i) => (
-          <EmptySlot key={`empty-${i}`} onAdd={() => {}} />
-        ))}
-      </div>
-    </Card>
+      {WatchlistPickerDialog}
+    </>
   );
 }

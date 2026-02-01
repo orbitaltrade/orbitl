@@ -428,44 +428,6 @@ function StockOverviewContent({
 
   return (
     <>
-      {/* Quick Take - At Top */}
-      <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
-        <button
-          onClick={() => handleToggleSection("quicktake")}
-          className="w-full flex items-center justify-between p-3 hover-elevate"
-          data-testid="button-toggle-quicktake-overview"
-        >
-          <div className="flex items-center gap-2">
-            <Rocket className="h-4 w-4 text-primary" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-              Quick Take
-            </span>
-          </div>
-          {expandedSection === "quicktake" ? (
-            <ChevronUp className="h-4 w-4 text-primary" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-primary" />
-          )}
-        </button>
-        
-        {expandedSection === "quicktake" && (
-          <div className="border-t border-primary/20 p-3">
-            {insightLoading ? (
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="text-sm">Generating AI insight...</span>
-              </div>
-            ) : insight ? (
-              <p className="text-sm text-foreground leading-relaxed">{insight.message}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                AI insight not available for this stock.
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-
       {/* Live TradingView Chart - Collapsible */}
       <div className="rounded-lg border border-primary/30 bg-black overflow-hidden">
         <button
@@ -503,6 +465,44 @@ function StockOverviewContent({
             scrolling="no"
             data-testid="tradingview-chart-iframe-overview"
           />
+        )}
+      </div>
+
+      {/* Quick Take */}
+      <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
+        <button
+          onClick={() => handleToggleSection("quicktake")}
+          className="w-full flex items-center justify-between p-3 hover-elevate"
+          data-testid="button-toggle-quicktake-overview"
+        >
+          <div className="flex items-center gap-2">
+            <Rocket className="h-4 w-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Quick Take
+            </span>
+          </div>
+          {expandedSection === "quicktake" ? (
+            <ChevronUp className="h-4 w-4 text-primary" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-primary" />
+          )}
+        </button>
+        
+        {expandedSection === "quicktake" && (
+          <div className="border-t border-primary/20 p-3">
+            {insightLoading ? (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span className="text-sm">Generating AI insight...</span>
+              </div>
+            ) : insight ? (
+              <p className="text-sm text-foreground leading-relaxed">{insight.message}</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                AI insight not available for this stock.
+              </p>
+            )}
+          </div>
         )}
       </div>
 

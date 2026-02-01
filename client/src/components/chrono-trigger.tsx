@@ -35,7 +35,7 @@ const phaseConfig: Record<MarketPhase, {
     glowClass: "",
     textColor: "text-slate-500",
     shadowColor: "rgba(100,116,139,0.15)",
-    iconColor: "#64748b"
+    iconColor: "#c9a227"
   }
 };
 

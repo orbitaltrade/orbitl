@@ -267,16 +267,6 @@ export function StockTable({
                   <SortIcon column="relVol" />
                 </div>
               </TableHead>
-              <TableHead 
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
-                onClick={() => handleSort("mktCap")}
-                data-testid="sort-mktcap"
-              >
-                <div className="flex items-center gap-1">
-                  Mkt Cap
-                  <SortIcon column="mktCap" />
-                </div>
-              </TableHead>
               {onPinStock && (
                 <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Pin
@@ -343,9 +333,6 @@ export function StockTable({
                     >
                       {stock.relativeVolume.toFixed(1)}x
                     </Badge>
-                  </TableCell>
-                  <TableCell className="font-mono text-sm text-muted-foreground" data-testid={`text-mktcap-${stock.symbol}`}>
-                    {formatMarketCap(stock.marketCap)}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">

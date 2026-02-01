@@ -241,7 +241,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-primary">
               <Rocket className="h-5 w-5" />
-              TOP MOONSHOTS - Full Analysis
+              TOP MOONSHOTS | FULL ANALYSIS
             </DialogTitle>
           </DialogHeader>
           

@@ -48,6 +48,7 @@ export function Header({ currentTime, onOpenSettings, onOpenTutorial }: HeaderPr
               size="icon" 
               variant="ghost" 
               onClick={onOpenSettings}
+              aria-label="Open settings"
               data-testid="button-settings"
             >
               <Settings className="h-5 w-5" />

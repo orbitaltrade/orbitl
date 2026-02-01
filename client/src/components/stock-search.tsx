@@ -166,6 +166,7 @@ export function StockSearch({ onStockFound }: StockSearchProps) {
       <Button
         onClick={() => query.trim() && handleSelectStock(query.trim().toUpperCase())}
         disabled={!query.trim() || isSearching}
+        aria-label="Search for stock"
         data-testid="button-search-stock"
       >
         {isSearching ? (

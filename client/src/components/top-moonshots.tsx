@@ -123,6 +123,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
               size="icon"
               onClick={() => setIsExpanded(true)}
               className="h-6 w-6 text-muted-foreground hover:text-primary"
+              aria-label="Expand moonshots table"
               data-testid="button-expand-moonshots"
             >
               <Expand className="h-3 w-3" />

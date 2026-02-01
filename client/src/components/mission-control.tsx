@@ -210,7 +210,7 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
                   <button
                     key={item.id}
                     onClick={() => handleAddFromWatchlist(item.stock.symbol)}
-                    className="w-full flex items-center justify-between p-3 rounded-lg border border-muted/30 bg-muted/5 hover:bg-primary/10 hover:border-primary/40 transition-all"
+                    className="w-full flex items-center justify-between p-3 rounded-lg bg-muted/5 hover:bg-primary/10 transition-all"
                     data-testid={`watchlist-pick-${item.stock.symbol}`}
                   >
                     <div className="flex flex-col items-start">

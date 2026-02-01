@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, BarChart3, Eye, RefreshCw, Plus, Pin } from "lucide-react";
+import { TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, BarChart3, Eye, RefreshCw, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,9 +20,7 @@ interface StockTableProps {
   stocks: Stock[];
   marketPhase: MarketPhase;
   watchlist: string[];
-  pinnedSymbols?: string[];
   onToggleWatchlist: (stockId: string) => void;
-  onPinStock?: (symbol: string) => void;
   onSimulateTrade: (stock: Stock) => void;
   onViewTechnicalPlay: (stock: Stock) => void;
   isLoading?: boolean;
@@ -99,9 +97,7 @@ export function StockTable({
   stocks,
   marketPhase,
   watchlist,
-  pinnedSymbols = [],
   onToggleWatchlist,
-  onPinStock,
   onSimulateTrade,
   onViewTechnicalPlay,
   isLoading,
@@ -267,11 +263,6 @@ export function StockTable({
                   <SortIcon column="relVol" />
                 </div>
               </TableHead>
-              {onPinStock && (
-                <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Pin
-                </TableHead>
-              )}
               <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Actions
               </TableHead>
@@ -336,22 +327,6 @@ export function StockTable({
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                      {onPinStock && (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onPinStock(stock.symbol);
-                          }}
-                          data-testid={`pin-btn-${stock.symbol}`}
-                          title={pinnedSymbols.includes(stock.symbol) ? "Already Pinned" : "Pin to Mission Control"}
-                          disabled={pinnedSymbols.includes(stock.symbol)}
-                          className={pinnedSymbols.includes(stock.symbol) ? "text-primary" : ""}
-                        >
-                          <Pin className={`h-4 w-4 ${pinnedSymbols.includes(stock.symbol) ? "fill-primary" : ""}`} />
-                        </Button>
-                      )}
                       <Button
                         size="icon"
                         variant="ghost"

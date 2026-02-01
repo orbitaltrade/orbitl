@@ -274,9 +274,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
                 stocks={stocks}
                 marketPhase={status.phase}
                 watchlist={watchlistSymbols}
-                pinnedSymbols={pinnedSymbols}
                 onToggleWatchlist={handleToggleWatchlist}
-                onPinStock={handlePinStock}
                 onSimulateTrade={handleStockPreview}
                 onViewTechnicalPlay={handleViewTechnicalPlay}
                 isLoading={isStocksLoading}

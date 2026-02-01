@@ -1,10 +1,14 @@
 import express, { type Request, Response, NextFunction } from "express";
+import compression from "compression";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 
 const app = express();
+
+// Enable gzip/brotli compression for all responses
+app.use(compression());
 const httpServer = createServer(app);
 
 declare module "http" {

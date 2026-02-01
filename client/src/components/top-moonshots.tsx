@@ -77,7 +77,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
   const hasMore = sortedStocks.length > displayCount;
 
   return (
-    <Card className="bg-card/50 border-primary/20">
+    <Card className="bg-card/75 border-primary/20">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center justify-between">
           <button 

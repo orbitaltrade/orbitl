@@ -129,7 +129,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                   {pack.description}
                 </p>
 
-                <div className="mt-3 rounded bg-black/40 px-2 py-1 border border-white/5">
+                <div className="mt-3 rounded bg-black/70 px-2 py-1 border border-white/5">
                   <p className="font-mono text-[10px] text-white/60 truncate">
                     {pack.algorithm}
                   </p>

@@ -14,7 +14,7 @@ interface WatchlistPanelProps {
 export function WatchlistPanel({ items, onRemove, onSelect, onClearAll }: WatchlistPanelProps) {
   if (items.length === 0) {
     return (
-      <Card className="border-border/50 bg-card/50">
+      <Card className="border-border/50 bg-card/75">
         <div className="p-6 text-center">
           <Eye className="h-10 w-10 mx-auto text-muted-foreground/30 mb-3" />
           <h4 className="text-sm font-medium text-foreground mb-1">Your Watchlist is Empty</h4>
@@ -27,8 +27,8 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll }: Watchl
   }
 
   return (
-    <Card className="border-border/50 bg-card/50 overflow-hidden">
-      <div className="border-b border-border/50 bg-black/20 px-4 py-2">
+    <Card className="border-border/50 bg-card/75 overflow-hidden">
+      <div className="border-b border-border/50 bg-black/60 px-4 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4 text-primary" />
@@ -63,7 +63,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll }: Watchl
               <div
                 key={item.id}
                 onClick={() => onSelect(item)}
-                className="flex items-center justify-between rounded-md p-3 hover-elevate cursor-pointer bg-black/20 border border-transparent hover:border-border/30"
+                className="flex items-center justify-between rounded-md p-3 hover-elevate cursor-pointer bg-black/60 border border-transparent hover:border-border/30"
                 data-testid={`watchlist-item-${item.stock.symbol}`}
               >
                 <div className="flex items-center gap-3 min-w-0">

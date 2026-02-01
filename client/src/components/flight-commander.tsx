@@ -33,7 +33,7 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
 
   return (
     <Card className="border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 overflow-hidden">
-      <div className="border-b border-border/50 bg-black/20 px-4 py-2">
+      <div className="border-b border-border/50 bg-black/60 px-4 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Terminal className="h-4 w-4 text-primary" />

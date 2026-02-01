@@ -168,6 +168,7 @@ export function StockSearch({ onStockFound }: StockSearchProps) {
         disabled={!query.trim() || isSearching}
         aria-label="Search for stock"
         data-testid="button-search-stock"
+        className="bg-yellow-500 hover:bg-yellow-400 text-black"
       >
         {isSearching ? (
           <Loader2 className="h-4 w-4 animate-spin" />

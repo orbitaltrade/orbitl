@@ -220,7 +220,7 @@ const MISSION_PACKS: MissionPack[] = [
     description: "Potential squeeze candidates with high short interest and increasing price.",
     algorithm: "Short Float > 20%, Price increasing",
     icon: "zap",
-    color: "rose",
+    color: "emerald",
     level: 2
   },
   {
@@ -240,7 +240,7 @@ const MISSION_PACKS: MissionPack[] = [
     description: "Low volatility stocks with steady uptrends for risk-averse beginners.",
     algorithm: "Low Beta, Steady uptrend",
     icon: "parachute",
-    color: "emerald",
+    color: "rose",
     level: 4
   }
 ];

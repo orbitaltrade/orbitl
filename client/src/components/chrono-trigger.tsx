@@ -213,10 +213,9 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
 
   return (
     <div 
-      className={`relative overflow-hidden rounded border ${config.borderColor} ${config.bgClass} ${config.glowClass} p-6 inner-highlight`}
+      className={`relative overflow-hidden rounded-lg border border-border/50 bg-card/75 ${config.glowClass} p-6`}
       data-testid="chrono-trigger"
     >
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/30" />
       
       <div className="relative flex items-center justify-between gap-6">
         <div className="flex items-center gap-4">

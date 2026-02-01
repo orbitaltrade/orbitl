@@ -363,16 +363,28 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
             </div>
           </div>
           
-          {/* View all stocks link */}
-          <a
-            href="https://elite.finviz.com/screener.ashx"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block w-full py-3 text-center text-sm font-bold text-primary hover:text-primary/80 transition-colors border-t border-muted/20"
-            data-testid="link-view-all-stocks"
-          >
-            CLICK TO VIEW ALL STOCKS
-          </a>
+          {/* Show More or View All Stocks link */}
+          <div className="py-3 text-center border-t border-muted/20">
+            {sortedStocks.length > expandedDisplayCount ? (
+              <button
+                onClick={() => setExpandedDisplayCount(prev => prev + 10)}
+                className="text-sm font-bold text-primary hover:text-primary/80 transition-colors"
+                data-testid="button-show-more-expanded"
+              >
+                SHOW MORE ({sortedStocks.length - expandedDisplayCount} remaining)
+              </button>
+            ) : (
+              <a
+                href="https://elite.finviz.com/screener.ashx"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-bold text-primary hover:text-primary/80 transition-colors"
+                data-testid="link-view-all-stocks"
+              >
+                CLICK TO VIEW ALL STOCKS
+              </a>
+            )}
+          </div>
           
           {/* Close button */}
           <button

@@ -231,7 +231,7 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
         <DialogHeader className="border-b border-primary/20 pb-3">
           <DialogTitle className="flex items-center gap-2 text-primary">
             <Target className="h-5 w-5" />
-            Pin to Mission Control
+            Add to Mission Control
           </DialogTitle>
         </DialogHeader>
         

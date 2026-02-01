@@ -283,7 +283,6 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                     onClick={() => handleSort("target")}
                   >
                     <div className="flex items-center justify-end gap-1">
-                      <Target className="h-3 w-3 text-primary" />
                       Price Target
                       {sortField === "target" && <ArrowUpDown className="h-3 w-3 text-primary" />}
                     </div>
@@ -293,7 +292,6 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                     onClick={() => handleSort("jump")}
                   >
                     <div className="flex items-center justify-end gap-1">
-                      <TrendingUp className="h-3 w-3 text-primary" />
                       Est. Jump
                       {sortField === "jump" && <ArrowUpDown className="h-3 w-3 text-primary" />}
                     </div>
@@ -303,7 +301,6 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                     onClick={() => handleSort("signal")}
                   >
                     <div className="flex items-center justify-center gap-1">
-                      <Activity className="h-3 w-3 text-primary" />
                       Signal
                       {sortField === "signal" && <ArrowUpDown className="h-3 w-3 text-primary" />}
                     </div>

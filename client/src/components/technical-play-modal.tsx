@@ -278,7 +278,7 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
             ${calculateProjectedEOD(stock).toFixed(2)}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            end of day estimate
+            End Of Day Estimate
           </p>
         </div>
       </div>

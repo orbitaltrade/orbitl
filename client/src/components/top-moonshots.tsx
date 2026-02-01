@@ -219,13 +219,12 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
           </DialogHeader>
           
           <div className="flex-1 overflow-auto">
-            <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-primary/30 scrollbar-track-transparent">
-            <table className="w-full text-sm min-w-[800px]">
+            <div className="overflow-x-auto pb-2" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--primary) / 0.3) transparent' }}>
+            <table className="w-full text-sm min-w-[600px]">
               <thead className="sticky top-0 bg-background border-b border-primary/20">
                 <tr className="text-left text-xs text-muted-foreground uppercase tracking-wide">
                   <th className="py-3 px-2 whitespace-nowrap">#</th>
                   <th className="py-3 px-2 whitespace-nowrap">Symbol</th>
-                  <th className="py-3 px-2 whitespace-nowrap">Name</th>
                   <th className="py-3 px-2 text-right whitespace-nowrap">Price</th>
                   <th className="py-3 px-2 text-right whitespace-nowrap">Change</th>
                   <th className="py-3 px-2 text-right whitespace-nowrap">
@@ -246,9 +245,6 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                       Signal
                     </div>
                   </th>
-                  <th className="py-3 px-2 text-right whitespace-nowrap">Volume</th>
-                  <th className="py-3 px-2 text-right whitespace-nowrap">Rel Vol</th>
-                  <th className="py-3 px-2 text-right whitespace-nowrap">Mkt Cap</th>
                 </tr>
               </thead>
               <tbody>
@@ -266,7 +262,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                   
                   return (
                     <tr 
-                      key={stock.id}
+                      key={`${stock.symbol}-${index}`}
                       onClick={() => {
                         setIsExpanded(false);
                         onSelect(stock);
@@ -274,8 +270,12 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                       className="border-b border-muted/20 hover:bg-muted/10 cursor-pointer transition-colors"
                     >
                       <td className="py-3 px-2 text-muted-foreground">{index + 1}</td>
-                      <td className="py-3 px-2 font-bold text-primary">{stock.symbol}</td>
-                      <td className="py-3 px-2 text-muted-foreground truncate max-w-[150px]">{stock.name}</td>
+                      <td className="py-3 px-2">
+                        <div className="flex flex-col">
+                          <span className="font-bold text-primary">{stock.symbol}</span>
+                          <span className="text-xs text-muted-foreground truncate max-w-[120px]">{stock.name}</span>
+                        </div>
+                      </td>
                       <td className="py-3 px-2 text-right font-mono">${(stock.price || 0).toFixed(2)}</td>
                       <td className={`py-3 px-2 text-right font-medium ${isPositive ? 'text-green-500' : 'text-red-500'}`}>
                         <div className="flex items-center justify-end gap-1">
@@ -301,17 +301,6 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                         }`}>
                           {projection.signal}
                         </span>
-                      </td>
-                      <td className="py-3 px-2 text-right text-muted-foreground whitespace-nowrap">
-                        {((stock.volume || 0) / 1000000).toFixed(1)}M
-                      </td>
-                      <td className="py-3 px-2 text-right text-muted-foreground whitespace-nowrap">
-                        {(stock.relativeVolume || 0).toFixed(1)}x
-                      </td>
-                      <td className="py-3 px-2 text-right text-muted-foreground whitespace-nowrap">
-                        {(stock.marketCap || 0) >= 1e12 ? `$${((stock.marketCap || 0) / 1e12).toFixed(1)}T` :
-                         (stock.marketCap || 0) >= 1e9 ? `$${((stock.marketCap || 0) / 1e9).toFixed(1)}B` :
-                         (stock.marketCap || 0) >= 1e6 ? `$${((stock.marketCap || 0) / 1e6).toFixed(0)}M` : '-'}
                       </td>
                     </tr>
                   );

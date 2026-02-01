@@ -92,7 +92,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
                         return (
                           <div
                             key={level}
-                            className="w-[10px] h-[9px] rounded-sm"
+                            className="w-[8px] h-3 rounded-sm"
                             style={{ 
                               backgroundColor: level <= riskLevel ? barColors[level - 1] : '#333',
                               opacity: level <= riskLevel ? 1 : 0.3

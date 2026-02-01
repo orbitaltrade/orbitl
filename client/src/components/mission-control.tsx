@@ -293,7 +293,7 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
             </div>
             
             {/* Stock List */}
-            <ScrollArea className="max-h-[280px]">
+            <ScrollArea className="h-[320px]">
               {sortedWatchlist.length === 0 ? (
                 <div className="py-6 text-center text-sm text-muted-foreground">
                   No stocks match your search

@@ -8,34 +8,34 @@ interface ChronoTriggerProps {
 }
 
 const phaseConfig: Record<MarketPhase, { 
-  bgClass: string; 
   glowClass: string;
   textColor: string;
-  borderColor: string;
+  shadowColor: string;
+  iconColor: string;
 }> = {
   fueling: {
-    bgClass: "bg-gradient-to-r from-primary/60 via-primary/65 to-primary/60",
     glowClass: "pulse-gold",
-    textColor: "text-primary",
-    borderColor: "border-primary/70"
+    textColor: "text-yellow-400",
+    shadowColor: "rgba(234,179,8,0.2)",
+    iconColor: "#facc15"
   },
   liftoff: {
-    bgClass: "bg-gradient-to-r from-emerald-500/60 via-green-500/65 to-emerald-500/60",
-    glowClass: "pulse-green",
-    textColor: "text-emerald-400",
-    borderColor: "border-emerald-500/70"
+    glowClass: "",
+    textColor: "text-red-400",
+    shadowColor: "rgba(239,68,68,0.2)",
+    iconColor: "#f87171"
   },
   orbit: {
-    bgClass: "bg-gradient-to-r from-slate-400/55 via-slate-300/60 to-slate-400/55",
     glowClass: "",
-    textColor: "text-slate-300",
-    borderColor: "border-slate-400/65"
+    textColor: "text-blue-400",
+    shadowColor: "rgba(59,130,246,0.2)",
+    iconColor: "#60a5fa"
   },
   closed: {
-    bgClass: "bg-gradient-to-r from-slate-600/55 via-slate-500/60 to-slate-600/55",
     glowClass: "",
-    textColor: "text-slate-500",
-    borderColor: "border-slate-600/65"
+    textColor: "text-emerald-400",
+    shadowColor: "rgba(52,211,153,0.2)",
+    iconColor: "#34d399"
   }
 };
 
@@ -213,7 +213,8 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
 
   return (
     <div 
-      className={`relative overflow-hidden rounded-lg border border-border/50 bg-card/75 ${config.glowClass} p-6 shadow-[0_0_15px_rgba(234,179,8,0.15)]`}
+      className={`relative overflow-hidden rounded-lg border border-border/50 bg-card/75 ${config.glowClass} p-6`}
+      style={{ boxShadow: `0 0 15px ${config.shadowColor}` }}
       data-testid="chrono-trigger"
     >
       
@@ -221,43 +222,43 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
         <div className="flex items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center">
             {status.phase === "closed" ? (
-              /* Crescent Moon - cleaner design */
+              /* Crescent Moon - green for closed */
               <div className="relative h-8 w-8 flex items-center justify-center">
                 <svg viewBox="0 0 32 32" className="h-7 w-7">
                   <path
                     d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
-                    fill="#94a3b8"
+                    fill={config.iconColor}
                     opacity="0.9"
                   />
                 </svg>
               </div>
             ) : status.phase === "fueling" ? (
-              /* Rising Sun - horizon with half sun and rays */
+              /* Rising Sun - yellow for fueling */
               <div className="relative h-8 w-8 flex items-center justify-center">
                 <svg viewBox="0 0 32 32" className="h-7 w-7">
                   {/* Horizon line */}
-                  <line x1="4" y1="20" x2="28" y2="20" stroke="#f59e0b" strokeWidth="1.5" opacity="0.6" />
+                  <line x1="4" y1="20" x2="28" y2="20" stroke={config.iconColor} strokeWidth="1.5" opacity="0.6" />
                   {/* Half sun */}
                   <path
                     d="M16 20 A6 6 0 0 1 10 20 L22 20 A6 6 0 0 1 16 20"
-                    fill="#f59e0b"
+                    fill={config.iconColor}
                     opacity="0.9"
                   />
                   {/* Rays */}
-                  <line x1="16" y1="6" x2="16" y2="10" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
-                  <line x1="8" y1="12" x2="10.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-                  <line x1="24" y1="12" x2="21.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-                  <line x1="5" y1="16" x2="8" y2="16" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-                  <line x1="24" y1="16" x2="27" y2="16" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+                  <line x1="16" y1="6" x2="16" y2="10" stroke={config.iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+                  <line x1="8" y1="12" x2="10.5" y2="14.5" stroke={config.iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+                  <line x1="24" y1="12" x2="21.5" y2="14.5" stroke={config.iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+                  <line x1="5" y1="16" x2="8" y2="16" stroke={config.iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+                  <line x1="24" y1="16" x2="27" y2="16" stroke={config.iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
                 </svg>
               </div>
             ) : (
-              /* Full Sun with rays - for liftoff and orbit */
+              /* Full Sun with rays - for liftoff (red) and orbit (blue) */
               <div className="relative h-8 w-8 flex items-center justify-center">
                 <div 
                   className="absolute w-4 h-4 rounded-full"
                   style={{ 
-                    backgroundColor: status.phase === "liftoff" ? '#22c55e' : '#3b82f6',
+                    backgroundColor: config.iconColor,
                     opacity: 0.9
                   }}
                 />
@@ -268,7 +269,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
                     style={{
                       width: '2px',
                       height: '5px',
-                      backgroundColor: status.phase === "liftoff" ? '#22c55e' : '#3b82f6',
+                      backgroundColor: config.iconColor,
                       opacity: 0.6,
                       transform: `rotate(${i * 45}deg) translateY(-12px)`,
                       transformOrigin: 'center center'

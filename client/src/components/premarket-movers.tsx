@@ -121,12 +121,16 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
     <Card className="border-amber-900/30 bg-gradient-to-b from-amber-950/20 to-background">
       <div className="p-4">
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
+          <button 
+            onClick={() => setIsExpanded(true)}
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer"
+            data-testid="button-expand-premarketmovers-header"
+          >
             <Sunrise className="h-5 w-5 text-amber-400" />
             <h3 className="font-semibold text-amber-400 uppercase tracking-wide text-sm">
               PRE-MARKET MOVERS
             </h3>
-          </div>
+          </button>
           <Badge variant="outline" className="text-[10px] border-amber-800/50 text-amber-400/80">
             {demoMode ? "DEMO PREVIEW" : "EXTENDED HOURS"}
           </Badge>

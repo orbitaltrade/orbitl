@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, ChevronDown, ChevronUp, Pin, BarChart3, ExternalLink, X } from "lucide-react";
+import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, Pin, BarChart3, ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Stock } from "@shared/schema";
 
@@ -66,7 +66,6 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
   const [displayCount, setDisplayCount] = useState(5);
   const [expandedDisplayCount, setExpandedDisplayCount] = useState(10);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
   const [selectedChartSymbol, setSelectedChartSymbol] = useState<string | null>(null);
 
   const handleSort = (field: SortField) => {
@@ -111,17 +110,12 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center justify-between">
           <button 
-            onClick={() => setIsMinimized(!isMinimized)}
-            className="flex items-center gap-2 text-sm font-semibold hover:opacity-80 transition-opacity"
-            data-testid="button-toggle-moonshots"
+            onClick={() => setIsExpanded(true)}
+            className="flex items-center gap-2 text-sm font-semibold hover:opacity-80 transition-opacity cursor-pointer"
+            data-testid="button-expand-moonshots-header"
           >
             <Rocket className="h-4 w-4 text-primary" />
             <span className="text-primary">TOP MOONSHOTS</span>
-            {isMinimized ? (
-              <ChevronDown className="h-3 w-3 text-primary" />
-            ) : (
-              <ChevronUp className="h-3 w-3 text-primary" />
-            )}
           </button>
           <div className="flex items-center gap-1">
             <Button
@@ -162,7 +156,6 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
         </CardTitle>
       </CardHeader>
       
-      {!isMinimized && (
       <CardContent className="pt-0">
         {isLoading ? (
           <div className="space-y-2">
@@ -236,7 +229,6 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
           </button>
         )}
       </CardContent>
-      )}
 
       {/* Expanded Table Modal */}
       <Dialog open={isExpanded} onOpenChange={(open) => {

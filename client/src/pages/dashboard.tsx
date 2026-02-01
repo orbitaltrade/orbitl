@@ -244,7 +244,6 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
               onSelect={handleStockPreview}
               isLoading={isStocksLoading}
               isPreMarket={status.phase === "fueling"}
-              demoMode={true}
             />
             
             <WatchlistPanel

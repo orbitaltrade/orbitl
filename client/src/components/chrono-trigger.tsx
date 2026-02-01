@@ -15,27 +15,27 @@ const phaseConfig: Record<MarketPhase, {
 }> = {
   fueling: {
     glowClass: "pulse-gold",
-    textColor: "text-yellow-400",
+    textColor: "text-primary",
     shadowColor: "rgba(234,179,8,0.2)",
-    iconColor: "#facc15"
+    iconColor: "#f59e0b"
   },
   liftoff: {
-    glowClass: "",
-    textColor: "text-red-400",
-    shadowColor: "rgba(239,68,68,0.2)",
-    iconColor: "#f87171"
+    glowClass: "pulse-green",
+    textColor: "text-emerald-400",
+    shadowColor: "rgba(52,211,153,0.2)",
+    iconColor: "#22c55e"
   },
   orbit: {
     glowClass: "",
-    textColor: "text-blue-400",
-    shadowColor: "rgba(59,130,246,0.2)",
-    iconColor: "#60a5fa"
+    textColor: "text-slate-300",
+    shadowColor: "rgba(148,163,184,0.15)",
+    iconColor: "#94a3b8"
   },
   closed: {
     glowClass: "",
-    textColor: "text-emerald-400",
-    shadowColor: "rgba(52,211,153,0.2)",
-    iconColor: "#34d399"
+    textColor: "text-slate-500",
+    shadowColor: "rgba(100,116,139,0.15)",
+    iconColor: "#64748b"
   }
 };
 

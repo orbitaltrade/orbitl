@@ -293,7 +293,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
           
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className={`text-xs font-semibold uppercase tracking-widest ${status.phase === "closed" ? "text-[#F7B500]" : config.textColor}`} data-testid="text-market-phase">
+              <span className={`text-xs font-semibold uppercase tracking-widest ${config.textColor}`} data-testid="text-market-phase">
                 {status.phase === "fueling" && "Pre-Market Fueling"}
                 {status.phase === "liftoff" && "Market Open"}
                 {status.phase === "orbit" && "Mid-Day Orbit"}
@@ -301,7 +301,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
                 {status.phase === "closed" && "Market Closed"}
               </span>
             </div>
-            <h2 className="text-xl font-bold tracking-tight text-foreground" data-testid="text-status">
+            <h2 className={`text-xl font-bold tracking-tight ${status.phase === "closed" ? "text-[#F7B500]" : "text-foreground"}`} data-testid="text-status">
               {status.statusText}
             </h2>
             <p className="text-sm text-muted-foreground" data-testid="text-description">

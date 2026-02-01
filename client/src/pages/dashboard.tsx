@@ -238,54 +238,37 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
         onOpenTutorial={() => setIsTutorialOpen(true)}
       />
 
-      <main className="container mx-auto px-4 py-6 pb-16 space-y-6 max-w-7xl">
+      <main className="container mx-auto px-4 py-6 pb-16 space-y-8 max-w-7xl">
         <ChronoTrigger status={status} />
 
-        <MissionPacks
-          packs={missionPacks}
-          selectedPack={selectedPack}
-          onSelectPack={handleSelectPack}
-        />
-
-        <MissionControl
-          stocks={allStocks}
-          pinnedSymbols={pinnedSymbols}
-          onPinStock={handlePinStock}
-          onUnpinStock={handleUnpinStock}
-          onSelectStock={handleStockPreview}
-          watchlist={watchlist}
-        />
-
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-6">
-            <FlightCommander 
-              insight={insight || null} 
-              isLoading={isInsightLoading}
-              noMissionsAvailable={!!packHasNoStocks}
-              selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
-            />
-            
-            <div className="space-y-2">
-              <div className="mb-4">
-                <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
-                <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
-              </div>
-              <StockTable
-                stocks={stocks}
-                marketPhase={status.phase}
-                watchlist={watchlistSymbols}
-                pinnedSymbols={pinnedSymbols}
-                onToggleWatchlist={handleToggleWatchlist}
-                onPinStock={handlePinStock}
-                onSimulateTrade={handleStockPreview}
-                onViewTechnicalPlay={handleViewTechnicalPlay}
-                isLoading={isStocksLoading}
-                selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
-              />
-            </div>
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        {/* STAGE 1: STOCK DISCOVERY */}
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        <section className="space-y-6" data-testid="section-discovery">
+          <div className="border-b border-primary/30 pb-3">
+            <h2 className="text-lg font-bold text-primary tracking-wider flex items-center gap-2">
+              <span className="inline-block w-2 h-2 bg-primary rounded-full animate-pulse" />
+              STAGE 1: STOCK DISCOVERY
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Find candidates to add to your Watchlist
+            </p>
           </div>
 
-          <div className="space-y-6">
+          <MissionPacks
+            packs={missionPacks}
+            selectedPack={selectedPack}
+            onSelectPack={handleSelectPack}
+          />
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <TopMoonshots
+              stocks={allStocks}
+              onSelect={handleStockPreview}
+              isLoading={isStocksLoading}
+              pinnedSymbols={pinnedSymbols}
+              onPinStock={handlePinStock}
+            />
             <PreMarketMovers
               stocks={allStocks}
               onSelect={handleStockPreview}
@@ -293,6 +276,58 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
               isPreMarket={status.phase === "fueling"}
               pinnedSymbols={pinnedSymbols}
               onPinStock={handlePinStock}
+            />
+          </div>
+
+          <FlightCommander 
+            insight={insight || null} 
+            isLoading={isInsightLoading}
+            noMissionsAvailable={!!packHasNoStocks}
+            selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+          />
+
+          <div className="space-y-3">
+            <div>
+              <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
+              <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
+            </div>
+            <StockTable
+              stocks={stocks}
+              marketPhase={status.phase}
+              watchlist={watchlistSymbols}
+              pinnedSymbols={pinnedSymbols}
+              onToggleWatchlist={handleToggleWatchlist}
+              onPinStock={handlePinStock}
+              onSimulateTrade={handleStockPreview}
+              onViewTechnicalPlay={handleViewTechnicalPlay}
+              isLoading={isStocksLoading}
+              selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+            />
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        {/* STAGE 2: TRADE DECISION */}
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        <section className="space-y-6" data-testid="section-trade-decision">
+          <div className="border-b border-primary/30 pb-3">
+            <h2 className="text-lg font-bold text-primary tracking-wider flex items-center gap-2">
+              <span className="inline-block w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+              STAGE 2: TRADE DECISION
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Analyze your Watchlist stocks for entry signals
+            </p>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <MissionControl
+              stocks={allStocks}
+              pinnedSymbols={pinnedSymbols}
+              onPinStock={handlePinStock}
+              onUnpinStock={handleUnpinStock}
+              onSelectStock={handleViewTechnicalPlay}
+              watchlist={watchlist}
             />
             
             <WatchlistPanel
@@ -303,16 +338,8 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
               pinnedSymbols={pinnedSymbols}
               onPinStock={handlePinStock}
             />
-            
-            <TopMoonshots
-              stocks={allStocks}
-              onSelect={handleStockPreview}
-              isLoading={isStocksLoading}
-              pinnedSymbols={pinnedSymbols}
-              onPinStock={handlePinStock}
-            />
           </div>
-        </div>
+        </section>
       </main>
 
       <StockPreviewModal

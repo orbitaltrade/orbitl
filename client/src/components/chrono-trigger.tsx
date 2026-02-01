@@ -15,11 +15,11 @@ const phaseConfig: Record<MarketPhase, {
   iconColor: string;
 }> = {
   fueling: {
-    bgClass: "bg-gradient-to-r from-yellow-500/30 via-yellow-400/50 to-yellow-500/30",
+    bgClass: "bg-gradient-to-r from-amber-500/30 via-amber-400/50 to-amber-500/30",
     glowClass: "pulse-gold",
-    textColor: "text-yellow-400",
-    borderColor: "border-yellow-500/60",
-    iconColor: "#facc15"
+    textColor: "text-amber-400",
+    borderColor: "border-amber-500/60",
+    iconColor: "#f59e0b"
   },
   liftoff: {
     bgClass: "bg-gradient-to-r from-emerald-500/30 via-green-500/50 to-emerald-500/30",
@@ -36,11 +36,11 @@ const phaseConfig: Record<MarketPhase, {
     iconColor: "#60a5fa"
   },
   reentry: {
-    bgClass: "bg-gradient-to-r from-red-500/30 via-red-400/50 to-red-500/30",
+    bgClass: "bg-gradient-to-r from-rose-500/30 via-rose-400/50 to-rose-500/30",
     glowClass: "",
-    textColor: "text-red-400",
-    borderColor: "border-red-500/60",
-    iconColor: "#f87171"
+    textColor: "text-rose-400",
+    borderColor: "border-rose-500/60",
+    iconColor: "#fb7185"
   },
   closed: {
     bgClass: "bg-gradient-to-r from-slate-600/25 via-slate-500/40 to-slate-600/25",

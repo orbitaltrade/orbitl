@@ -219,27 +219,36 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
           </DialogHeader>
           
           <div className="flex-1 overflow-auto">
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-primary/30 scrollbar-track-transparent">
+            <table className="w-full text-sm min-w-[800px]">
               <thead className="sticky top-0 bg-background border-b border-primary/20">
                 <tr className="text-left text-xs text-muted-foreground uppercase tracking-wide">
-                  <th className="py-3 px-2">#</th>
-                  <th className="py-3 px-2">Symbol</th>
-                  <th className="py-3 px-2">Name</th>
-                  <th className="py-3 px-2 text-right">Price</th>
-                  <th className="py-3 px-2 text-right">Change</th>
-                  <th className="py-3 px-2 text-right">
+                  <th className="py-3 px-2 whitespace-nowrap">#</th>
+                  <th className="py-3 px-2 whitespace-nowrap">Symbol</th>
+                  <th className="py-3 px-2 whitespace-nowrap">Name</th>
+                  <th className="py-3 px-2 text-right whitespace-nowrap">Price</th>
+                  <th className="py-3 px-2 text-right whitespace-nowrap">Change</th>
+                  <th className="py-3 px-2 text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1">
                       <Target className="h-3 w-3 text-primary" />
                       Price Target
                     </div>
                   </th>
-                  <th className="py-3 px-2 text-center">
+                  <th className="py-3 px-2 text-right whitespace-nowrap">
+                    <div className="flex items-center justify-end gap-1">
+                      <TrendingUp className="h-3 w-3 text-primary" />
+                      Est. Jump
+                    </div>
+                  </th>
+                  <th className="py-3 px-2 text-center whitespace-nowrap">
                     <div className="flex items-center justify-center gap-1">
                       <Activity className="h-3 w-3 text-primary" />
                       Signal
                     </div>
                   </th>
-                  <th className="py-3 px-2 text-right">Volume</th>
+                  <th className="py-3 px-2 text-right whitespace-nowrap">Volume</th>
+                  <th className="py-3 px-2 text-right whitespace-nowrap">Rel Vol</th>
+                  <th className="py-3 px-2 text-right whitespace-nowrap">Mkt Cap</th>
                 </tr>
               </thead>
               <tbody>
@@ -274,10 +283,16 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                           {isPositive ? '+' : ''}{(stock.changePercent || 0).toFixed(2)}%
                         </div>
                       </td>
-                      <td className="py-3 px-2 text-right font-mono text-primary">
+                      <td className="py-3 px-2 text-right font-mono text-primary whitespace-nowrap">
                         ${projection.target.toFixed(2)}
                       </td>
-                      <td className="py-3 px-2 text-center">
+                      <td className={`py-3 px-2 text-right font-mono whitespace-nowrap ${
+                        projection.target - (stock.price || 0) >= 0 ? 'text-green-500' : 'text-red-500'
+                      }`}>
+                        {projection.target - (stock.price || 0) >= 0 ? '+' : ''}
+                        ${(projection.target - (stock.price || 0)).toFixed(2)}
+                      </td>
+                      <td className="py-3 px-2 text-center whitespace-nowrap">
                         <span className={`text-xs font-bold px-2 py-0.5 rounded ${
                           projection.signal === 'BULLISH' ? 'bg-green-500/20 text-green-500' :
                           projection.signal === 'BEARISH' ? 'bg-red-500/20 text-red-500' :
@@ -287,14 +302,23 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                           {projection.signal}
                         </span>
                       </td>
-                      <td className="py-3 px-2 text-right text-muted-foreground">
+                      <td className="py-3 px-2 text-right text-muted-foreground whitespace-nowrap">
                         {((stock.volume || 0) / 1000000).toFixed(1)}M
+                      </td>
+                      <td className="py-3 px-2 text-right text-muted-foreground whitespace-nowrap">
+                        {(stock.relativeVolume || 0).toFixed(1)}x
+                      </td>
+                      <td className="py-3 px-2 text-right text-muted-foreground whitespace-nowrap">
+                        {(stock.marketCap || 0) >= 1e12 ? `$${((stock.marketCap || 0) / 1e12).toFixed(1)}T` :
+                         (stock.marketCap || 0) >= 1e9 ? `$${((stock.marketCap || 0) / 1e9).toFixed(1)}B` :
+                         (stock.marketCap || 0) >= 1e6 ? `$${((stock.marketCap || 0) / 1e6).toFixed(0)}M` : '-'}
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
+            </div>
           </div>
           
           {/* Stock count indicator */}

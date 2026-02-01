@@ -42,6 +42,32 @@ function formatVolume(volume: number): string {
   return volume.toString();
 }
 
+function calculatePriceLevels(stock: Stock) {
+  const currentPrice = stock.price;
+  const volatility = Math.abs(stock.changePercent) / 100;
+  const avgVolatility = Math.max(volatility, 0.02);
+  
+  // Calculate support and resistance levels
+  const resistance1 = currentPrice * (1 + avgVolatility * 1.0);
+  const resistance2 = currentPrice * (1 + avgVolatility * 2.0);
+  const support1 = currentPrice * (1 - avgVolatility * 1.0);
+  const support2 = currentPrice * (1 - avgVolatility * 2.0);
+  
+  // 52-week approximations based on current volatility
+  const high52w = currentPrice * (1 + avgVolatility * 8);
+  const low52w = currentPrice * (1 - avgVolatility * 6);
+  
+  return {
+    resistance2: resistance2.toFixed(2),
+    resistance1: resistance1.toFixed(2),
+    current: currentPrice.toFixed(2),
+    support1: support1.toFixed(2),
+    support2: support2.toFixed(2),
+    high52w: high52w.toFixed(2),
+    low52w: low52w.toFixed(2),
+  };
+}
+
 function formatMarketCap(cap: number): string {
   if (cap >= 1000000000000) {
     return `$${(cap / 1000000000000).toFixed(1)}T`;
@@ -337,16 +363,16 @@ export function StockPreviewModal({
             )}
           </div>
 
-          {/* Collapsible Chart Section */}
-          <div className="rounded-lg border border-primary/30 bg-primary/5 overflow-hidden" data-testid="chart-section">
+          {/* Price Levels Section */}
+          <div className="rounded-lg border border-primary/30 bg-primary/5 overflow-hidden" data-testid="price-levels-section">
             <button
               onClick={() => setShowChart(!showChart)}
               className="w-full flex items-center justify-between p-3 hover-elevate transition-colors"
-              data-testid="button-toggle-chart"
+              data-testid="button-toggle-levels"
             >
               <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-primary" />
-                <span className="text-sm font-semibold text-primary">Price Chart</span>
+                <Target className="h-4 w-4 text-primary" />
+                <span className="text-sm font-semibold text-primary">PRICE LEVELS</span>
               </div>
               {showChart ? (
                 <ChevronUp className="h-4 w-4 text-primary" />
@@ -355,33 +381,59 @@ export function StockPreviewModal({
               )}
             </button>
             
-            {showChart && (
-              <div className="px-3 pb-3 space-y-2">
-                <div className="flex items-center justify-end">
-                  <Select value={chartTimeframe} onValueChange={(v) => setChartTimeframe(v as ChartTimeframe)}>
-                    <SelectTrigger className="h-6 w-24 text-xs bg-black/30 border-primary/30" data-testid="select-chart-timeframe">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="d" data-testid="option-daily">Daily</SelectItem>
-                      <SelectItem value="w" data-testid="option-weekly">Weekly</SelectItem>
-                      <SelectItem value="m" data-testid="option-monthly">Monthly</SelectItem>
-                      <SelectItem value="q" data-testid="option-quarterly">Quarterly</SelectItem>
-                      <SelectItem value="y" data-testid="option-yearly">Yearly</SelectItem>
-                    </SelectContent>
-                  </Select>
+            {showChart && (() => {
+              const levels = calculatePriceLevels(stock);
+              return (
+                <div className="px-3 pb-3 space-y-2">
+                  {/* Resistance Levels */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-rose-500/10 border border-rose-500/20">
+                      <span className="text-xs font-medium text-rose-400">Resistance 2</span>
+                      <span className="text-sm font-bold text-rose-400">${levels.resistance2}</span>
+                    </div>
+                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-rose-500/10 border border-rose-500/20">
+                      <span className="text-xs font-medium text-rose-400">Resistance 1</span>
+                      <span className="text-sm font-bold text-rose-400">${levels.resistance1}</span>
+                    </div>
+                  </div>
+                  
+                  {/* Current Price */}
+                  <div className="flex items-center justify-between py-2 px-3 rounded bg-primary/20 border border-primary/40">
+                    <span className="text-xs font-bold text-primary">CURRENT</span>
+                    <span className="text-base font-bold text-primary">${levels.current}</span>
+                  </div>
+                  
+                  {/* Support Levels */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-emerald-500/10 border border-emerald-500/20">
+                      <span className="text-xs font-medium text-emerald-400">Support 1</span>
+                      <span className="text-sm font-bold text-emerald-400">${levels.support1}</span>
+                    </div>
+                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-emerald-500/10 border border-emerald-500/20">
+                      <span className="text-xs font-medium text-emerald-400">Support 2</span>
+                      <span className="text-sm font-bold text-emerald-400">${levels.support2}</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="rounded-md overflow-hidden border border-primary/20" data-testid="chart-container">
-                  <img 
-                    src={chartUrl}
-                    alt={`${stock.symbol} ${timeframeLabels[chartTimeframe].toLowerCase()} chart`}
-                    className="w-full h-auto"
-                    style={{ filter: 'invert(1) hue-rotate(180deg)', backgroundColor: '#000' }}
-                    data-testid="preview-chart"
-                  />
-                </div>
+              );
+            })()}
+          </div>
+          
+          {/* TradingView Widget */}
+          <div className="rounded-lg border border-primary/30 bg-black overflow-hidden" data-testid="tradingview-widget">
+            <div className="p-2 border-b border-primary/20">
+              <div className="flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-primary" />
+                <span className="text-sm font-semibold text-primary">LIVE CHART</span>
               </div>
-            )}
+            </div>
+            <iframe
+              src={`https://s.tradingview.com/widgetembed/?symbol=${stock.symbol}&interval=D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=000000&studies=[]&theme=dark&style=1&timezone=America/New_York&withdateranges=0&hidevolume=0&width=100%25&height=300&colorTheme=dark`}
+              title={`${stock.symbol} TradingView Chart`}
+              className="w-full"
+              style={{ height: "300px", border: "none" }}
+              data-testid="tradingview-iframe"
+            />
           </div>
 
           <div className="flex gap-2">

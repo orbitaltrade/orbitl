@@ -242,11 +242,23 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
   return (
     <>
       <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-4">
-        <div className="flex items-center gap-2 mb-2">
-          <Zap className="h-4 w-4 text-primary" />
-          <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-            {play.type}
-          </span>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2">
+            <Zap className="h-4 w-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+              {play.type}
+            </span>
+          </div>
+          <a 
+            href={`https://www.tradingview.com/chart/?symbol=${stock.symbol}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors"
+            data-testid="link-tradingview-chart"
+          >
+            <ExternalLink className="h-3 w-3" />
+            View Chart
+          </a>
         </div>
         <p className="text-sm text-muted-foreground">{play.description}</p>
       </div>

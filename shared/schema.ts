@@ -9,7 +9,7 @@ export * from "./models/auth";
 export * from "./models/chat";
 
 // Market phase types
-export type MarketPhase = "fueling" | "liftoff" | "orbit" | "closed";
+export type MarketPhase = "fueling" | "liftoff" | "orbit" | "reentry" | "closed";
 
 export interface MarketStatus {
   phase: MarketPhase;

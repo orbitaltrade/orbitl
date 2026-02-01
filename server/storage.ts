@@ -65,7 +65,7 @@ export function setDemoPhase(phase: MarketPhase | null): void {
 }
 
 export function cycleDemoPhase(): MarketPhase {
-  const phases: MarketPhase[] = ["closed", "fueling", "liftoff", "orbit"];
+  const phases: MarketPhase[] = ["closed", "fueling", "liftoff", "orbit", "reentry"];
   const currentIndex = demoPhaseOverride ? phases.indexOf(demoPhaseOverride) : -1;
   const nextIndex = (currentIndex + 1) % phases.length;
   demoPhaseOverride = phases[nextIndex];
@@ -106,14 +106,17 @@ function getMarketPhase(): MarketPhase {
   const preMarketStart = 4 * 60;
   const marketOpen = 9 * 60 + 30;
   const midDay = 10 * 60 + 30;
+  const reentryStart = 15 * 60 + 30; // 3:30 PM - 30 min before close
   const marketClose = 16 * 60;
 
   if (totalMinutes >= preMarketStart && totalMinutes < marketOpen) {
     return "fueling";
   } else if (totalMinutes >= marketOpen && totalMinutes < midDay) {
     return "liftoff";
-  } else if (totalMinutes >= midDay && totalMinutes < marketClose) {
+  } else if (totalMinutes >= midDay && totalMinutes < reentryStart) {
     return "orbit";
+  } else if (totalMinutes >= reentryStart && totalMinutes < marketClose) {
+    return "reentry";
   } else {
     return "closed";
   }
@@ -139,6 +142,13 @@ function getPhaseDetails(phase: MarketPhase): Omit<MarketStatus, "phase"> {
       return {
         statusText: "Stabilization",
         description: "Mid-day trading. Look for trend followers and VWAP holds.",
+        timeRemaining: getTimeUntil(15, 30),
+        actionsEnabled: { watchlist: true, trade: true }
+      };
+    case "reentry":
+      return {
+        statusText: "Re-Entry",
+        description: "Final 30 minutes! Lock in gains or prepare for power hour plays.",
         timeRemaining: getTimeUntil(16, 0),
         actionsEnabled: { watchlist: true, trade: true }
       };

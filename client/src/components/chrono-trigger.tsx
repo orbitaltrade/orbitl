@@ -35,6 +35,13 @@ const phaseConfig: Record<MarketPhase, {
     borderColor: "border-blue-500/60",
     iconColor: "#60a5fa"
   },
+  reentry: {
+    bgClass: "bg-gradient-to-r from-red-500/30 via-red-400/50 to-red-500/30",
+    glowClass: "",
+    textColor: "text-red-400",
+    borderColor: "border-red-500/60",
+    iconColor: "#f87171"
+  },
   closed: {
     bgClass: "bg-gradient-to-r from-slate-600/25 via-slate-500/40 to-slate-600/25",
     glowClass: "",
@@ -290,6 +297,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
                 {status.phase === "fueling" && "Pre-Market Fueling"}
                 {status.phase === "liftoff" && "Market Open"}
                 {status.phase === "orbit" && "Mid-Day Orbit"}
+                {status.phase === "reentry" && "Re-Entry"}
                 {status.phase === "closed" && "Market Closed"}
               </span>
             </div>

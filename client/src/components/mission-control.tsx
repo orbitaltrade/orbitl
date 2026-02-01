@@ -158,8 +158,8 @@ function EmptySlot({ onAdd }: { onAdd: () => void }) {
       onClick={onAdd}
       data-testid="button-add-mission-stock"
     >
-      <div className="w-12 h-12 rounded-full border-2 border-dashed border-muted/50 flex items-center justify-center">
-        <Plus className="h-6 w-6 text-muted-foreground" />
+      <div className="w-12 h-12 rounded-full border-2 border-dashed border-green-500/50 flex items-center justify-center">
+        <Plus className="h-6 w-6 text-green-500" />
       </div>
       <div className="text-center">
         <p className="text-sm font-medium text-muted-foreground">Add Stock</p>

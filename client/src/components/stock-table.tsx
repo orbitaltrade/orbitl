@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, Volume2, BarChart3, Eye, RefreshCw, Plus, Pin } from "lucide-react";
+import { TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, BarChart3, Eye, RefreshCw, Plus, Pin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -253,7 +253,6 @@ export function StockTable({
                 data-testid="sort-volume"
               >
                 <div className="flex items-center gap-1">
-                  <Volume2 className="h-3 w-3" />
                   Volume
                   <SortIcon column="volume" />
                 </div>
@@ -278,6 +277,11 @@ export function StockTable({
                   <SortIcon column="mktCap" />
                 </div>
               </TableHead>
+              {onPinStock && (
+                <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Pin
+                </TableHead>
+              )}
               <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Actions
               </TableHead>

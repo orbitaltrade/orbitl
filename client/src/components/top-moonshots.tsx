@@ -62,6 +62,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [displayCount, setDisplayCount] = useState(10);
+  const [expandedDisplayCount, setExpandedDisplayCount] = useState(10);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
 
@@ -310,8 +311,8 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
                 </tr>
               </thead>
               <tbody>
-                {/* Show ALL sorted stocks in expanded view */}
-                {sortedStocks.map((stock, index) => {
+                {/* Show stocks up to expandedDisplayCount */}
+                {sortedStocks.slice(0, expandedDisplayCount).map((stock, index) => {
                   const projection = getPriceProjection(stock);
                   const isPositive = (stock.changePercent || 0) >= 0;
                   
@@ -365,19 +366,40 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
             </div>
           </div>
           
-          {/* Stock count indicator */}
-          {stocks.length > 10 && (
-            <div className="py-2 text-center">
+          {/* Load more / Show less controls */}
+          <div className="py-2 flex items-center justify-center gap-4">
+            {sortedStocks.length > expandedDisplayCount && (
+              <button
+                onClick={() => setExpandedDisplayCount(prev => prev + 10)}
+                className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+                data-testid="button-load-more-expanded"
+              >
+                LOAD MORE ({sortedStocks.length - expandedDisplayCount} remaining)
+              </button>
+            )}
+            {expandedDisplayCount > 10 && (
+              <button
+                onClick={() => setExpandedDisplayCount(10)}
+                className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                data-testid="button-show-less-expanded"
+              >
+                SHOW LESS
+              </button>
+            )}
+            {sortedStocks.length <= expandedDisplayCount && expandedDisplayCount <= 10 && (
               <span className="text-xs text-muted-foreground">
-                {stocks.length} stocks loaded
+                {sortedStocks.length} stocks
               </span>
-            </div>
-          )}
+            )}
+          </div>
           
-          {/* Minimize button */}
+          {/* Close button */}
           <button
-            onClick={() => setIsExpanded(false)}
-            className="w-full py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            onClick={() => {
+              setIsExpanded(false);
+              setExpandedDisplayCount(10);
+            }}
+            className="w-full py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors border-t border-muted/20"
             data-testid="button-minimize-moonshots"
           >
             Close

@@ -191,7 +191,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
               data-testid="tab-range-trade"
             >
               <Target className="h-4 w-4 mr-2" />
-              Range Trade
+              Technical Analysis
             </TabsTrigger>
             <TabsTrigger 
               value="overview" 

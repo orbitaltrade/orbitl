@@ -28,12 +28,12 @@ interface FinnhubProfile {
 }
 
 // Mix of big movers, small caps, and penny stocks for different mission packs
-// Total: 30 stocks for consistent display
+// Total: 31 stocks (extra buffer in case one fails to load)
 const TOP_STOCKS = [
   // Big Tech / Blue Chip (10 stocks)
   "NVDA", "TSLA", "AAPL", "AMD", "META", "GOOGL", "MSFT", "AMZN", "NFLX", "DIS",
-  // Mid caps and growth stocks (10 stocks)
-  "COIN", "RIVN", "SHOP", "SQ", "ROKU", "SNAP", "UBER", "LYFT", "PLTR", "SOFI",
+  // Mid caps and growth stocks (11 stocks - includes backup)
+  "COIN", "RIVN", "SHOP", "CRWD", "ROKU", "SNAP", "UBER", "LYFT", "PLTR", "SOFI", "NET",
   // Small caps and additional tickers (10 stocks)
   "SNDL", "CLOV", "BB", "NIO", "LCID", "SPY", "QQQ", "PYPL", "INTC", "BA"
 ];

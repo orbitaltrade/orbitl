@@ -15,9 +15,9 @@ const phaseConfig: Record<MarketPhase, {
 }> = {
   fueling: {
     glowClass: "pulse-gold",
-    textColor: "text-primary",
-    shadowColor: "rgba(234,179,8,0.2)",
-    iconColor: "#f59e0b"
+    textColor: "text-yellow-400",
+    shadowColor: "rgba(250,204,21,0.2)",
+    iconColor: "#facc15"
   },
   liftoff: {
     glowClass: "pulse-green",
@@ -27,15 +27,15 @@ const phaseConfig: Record<MarketPhase, {
   },
   orbit: {
     glowClass: "",
-    textColor: "text-slate-300",
-    shadowColor: "rgba(148,163,184,0.15)",
-    iconColor: "#94a3b8"
+    textColor: "text-red-400",
+    shadowColor: "rgba(248,113,113,0.2)",
+    iconColor: "#f87171"
   },
   closed: {
     glowClass: "",
-    textColor: "text-slate-500",
-    shadowColor: "rgba(100,116,139,0.15)",
-    iconColor: "#c9a227"
+    textColor: "text-slate-400",
+    shadowColor: "rgba(148,163,184,0.15)",
+    iconColor: "#94a3b8"
   }
 };
 
@@ -281,14 +281,13 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
           </div>
           
           <div className="space-y-1">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <span className={`text-xs font-semibold uppercase tracking-widest ${config.textColor}`} data-testid="text-market-phase">
                 {status.phase === "fueling" && "Pre-Market Fueling"}
                 {status.phase === "liftoff" && "Market Open"}
                 {status.phase === "orbit" && "Mid-Day Orbit"}
                 {status.phase === "closed" && "Market Closed"}
               </span>
-              <div className={`h-2 w-2 rounded-full ${config.textColor} animate-pulse`} style={{ backgroundColor: 'currentColor' }} />
             </div>
             <h2 className="text-xl font-bold tracking-tight text-foreground" data-testid="text-status">
               {status.statusText}

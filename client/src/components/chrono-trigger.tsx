@@ -8,33 +8,38 @@ interface ChronoTriggerProps {
 }
 
 const phaseConfig: Record<MarketPhase, { 
+  bgClass: string;
   glowClass: string;
   textColor: string;
-  shadowColor: string;
+  borderColor: string;
   iconColor: string;
 }> = {
   fueling: {
+    bgClass: "bg-gradient-to-r from-yellow-500/20 via-yellow-400/30 to-yellow-500/20",
     glowClass: "pulse-gold",
     textColor: "text-yellow-400",
-    shadowColor: "rgba(250,204,21,0.2)",
+    borderColor: "border-yellow-500/40",
     iconColor: "#facc15"
   },
   liftoff: {
+    bgClass: "bg-gradient-to-r from-emerald-500/20 via-green-500/30 to-emerald-500/20",
     glowClass: "pulse-green",
     textColor: "text-emerald-400",
-    shadowColor: "rgba(52,211,153,0.2)",
+    borderColor: "border-emerald-500/40",
     iconColor: "#22c55e"
   },
   orbit: {
+    bgClass: "bg-gradient-to-r from-red-500/20 via-red-400/30 to-red-500/20",
     glowClass: "",
     textColor: "text-red-400",
-    shadowColor: "rgba(248,113,113,0.2)",
+    borderColor: "border-red-500/40",
     iconColor: "#f87171"
   },
   closed: {
+    bgClass: "bg-gradient-to-r from-slate-600/15 via-slate-500/20 to-slate-600/15",
     glowClass: "",
     textColor: "text-slate-400",
-    shadowColor: "rgba(148,163,184,0.15)",
+    borderColor: "border-slate-500/30",
     iconColor: "#94a3b8"
   }
 };
@@ -213,8 +218,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
 
   return (
     <div 
-      className={`relative overflow-hidden rounded-lg border border-border/50 bg-card/75 ${config.glowClass} p-6`}
-      style={{ boxShadow: `0 0 15px ${config.shadowColor}` }}
+      className={`relative overflow-hidden rounded-lg border ${config.borderColor} ${config.bgClass} ${config.glowClass} p-6`}
       data-testid="chrono-trigger"
     >
       

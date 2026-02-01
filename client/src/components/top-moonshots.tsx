@@ -39,13 +39,23 @@ function getPriceProjection(stock: Stock): { target: number; confidence: string;
   };
 }
 
-type SortField = "change" | "price";
+type SortField = "symbol" | "price" | "change" | "target" | "jump" | "signal";
 type SortDirection = "asc" | "desc";
 
 interface TopMoonshotsProps {
   stocks: Stock[];
   onSelect: (stock: Stock) => void;
   isLoading: boolean;
+}
+
+function getSignalRank(signal: string): number {
+  switch (signal) {
+    case "BULLISH": return 3;
+    case "CAUTIOUS": return 2;
+    case "HOLD": return 1;
+    case "BEARISH": return 0;
+    default: return 1;
+  }
 }
 
 export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps) {
@@ -66,10 +76,26 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
 
   const sortedStocks = [...stocks].sort((a, b) => {
     const multiplier = sortDirection === "desc" ? 1 : -1;
-    if (sortField === "change") {
-      return multiplier * ((b.changePercent || 0) - (a.changePercent || 0));
-    } else {
-      return multiplier * ((b.price || 0) - (a.price || 0));
+    const projA = getPriceProjection(a);
+    const projB = getPriceProjection(b);
+    
+    switch (sortField) {
+      case "symbol":
+        return multiplier * (b.symbol || "").localeCompare(a.symbol || "");
+      case "price":
+        return multiplier * ((b.price || 0) - (a.price || 0));
+      case "change":
+        return multiplier * ((b.changePercent || 0) - (a.changePercent || 0));
+      case "target":
+        return multiplier * (projB.target - projA.target);
+      case "jump":
+        const jumpA = projA.target - (a.price || 0);
+        const jumpB = projB.target - (b.price || 0);
+        return multiplier * (jumpB - jumpA);
+      case "signal":
+        return multiplier * (getSignalRank(projB.signal) - getSignalRank(projA.signal));
+      default:
+        return multiplier * ((b.changePercent || 0) - (a.changePercent || 0));
     }
   });
 
@@ -224,39 +250,68 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
               <thead className="sticky top-0 bg-background border-b border-primary/20">
                 <tr className="text-left text-xs text-muted-foreground uppercase tracking-wide">
                   <th className="py-3 px-2 whitespace-nowrap">#</th>
-                  <th className="py-3 px-2 whitespace-nowrap">Symbol</th>
-                  <th className="py-3 px-2 text-right whitespace-nowrap">Price</th>
-                  <th className="py-3 px-2 text-right whitespace-nowrap">Change</th>
-                  <th className="py-3 px-2 text-right whitespace-nowrap">
+                  <th 
+                    className="py-3 px-2 whitespace-nowrap cursor-pointer hover:text-primary transition-colors"
+                    onClick={() => handleSort("symbol")}
+                  >
+                    <div className="flex items-center gap-1">
+                      Symbol
+                      {sortField === "symbol" && <ArrowUpDown className="h-3 w-3 text-primary" />}
+                    </div>
+                  </th>
+                  <th 
+                    className="py-3 px-2 text-right whitespace-nowrap cursor-pointer hover:text-primary transition-colors"
+                    onClick={() => handleSort("price")}
+                  >
+                    <div className="flex items-center justify-end gap-1">
+                      Price
+                      {sortField === "price" && <ArrowUpDown className="h-3 w-3 text-primary" />}
+                    </div>
+                  </th>
+                  <th 
+                    className="py-3 px-2 text-right whitespace-nowrap cursor-pointer hover:text-primary transition-colors"
+                    onClick={() => handleSort("change")}
+                  >
+                    <div className="flex items-center justify-end gap-1">
+                      Change
+                      {sortField === "change" && <ArrowUpDown className="h-3 w-3 text-primary" />}
+                    </div>
+                  </th>
+                  <th 
+                    className="py-3 px-2 text-right whitespace-nowrap cursor-pointer hover:text-primary transition-colors"
+                    onClick={() => handleSort("target")}
+                  >
                     <div className="flex items-center justify-end gap-1">
                       <Target className="h-3 w-3 text-primary" />
                       Price Target
+                      {sortField === "target" && <ArrowUpDown className="h-3 w-3 text-primary" />}
                     </div>
                   </th>
-                  <th className="py-3 px-2 text-right whitespace-nowrap">
+                  <th 
+                    className="py-3 px-2 text-right whitespace-nowrap cursor-pointer hover:text-primary transition-colors"
+                    onClick={() => handleSort("jump")}
+                  >
                     <div className="flex items-center justify-end gap-1">
                       <TrendingUp className="h-3 w-3 text-primary" />
                       Est. Jump
+                      {sortField === "jump" && <ArrowUpDown className="h-3 w-3 text-primary" />}
                     </div>
                   </th>
-                  <th className="py-3 px-2 text-center whitespace-nowrap">
+                  <th 
+                    className="py-3 px-2 text-center whitespace-nowrap cursor-pointer hover:text-primary transition-colors"
+                    onClick={() => handleSort("signal")}
+                  >
                     <div className="flex items-center justify-center gap-1">
                       <Activity className="h-3 w-3 text-primary" />
                       Signal
+                      {sortField === "signal" && <ArrowUpDown className="h-3 w-3 text-primary" />}
                     </div>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {/* Show ALL sorted stocks in expanded view */}
-                {[...stocks].sort((a, b) => {
-                  const multiplier = sortDirection === "desc" ? 1 : -1;
-                  if (sortField === "change") {
-                    return multiplier * ((b.changePercent || 0) - (a.changePercent || 0));
-                  } else {
-                    return multiplier * ((b.price || 0) - (a.price || 0));
-                  }
-                }).map((stock, index) => {
+                {sortedStocks.map((stock, index) => {
                   const projection = getPriceProjection(stock);
                   const isPositive = (stock.changePercent || 0) >= 0;
                   

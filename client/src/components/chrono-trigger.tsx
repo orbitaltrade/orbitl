@@ -1,7 +1,8 @@
-import { Clock, Timer, Bell, BellOff } from "lucide-react";
+import { Clock, Timer, Bell, BellOff, Volume2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { MarketStatus, MarketPhase } from "@shared/schema";
+import { play920Sound } from "@/hooks/use-market-alerts";
 
 interface ChronoTriggerProps {
   status: MarketStatus;
@@ -350,6 +351,16 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
               ) : (
                 <BellOff className="h-4 w-4 text-muted-foreground" />
               )}
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={play920Sound}
+              className="h-7 w-7"
+              title="Test alert sound"
+              data-testid="button-test-sound"
+            >
+              <Volume2 className="h-4 w-4 text-muted-foreground hover:text-primary" />
             </Button>
             <div className="flex items-center gap-1.5">
               <div className={`h-2 w-2 rounded-full ${status.actionsEnabled.trade ? 'bg-emerald-500' : 'bg-slate-600'}`} />

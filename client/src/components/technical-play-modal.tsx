@@ -239,36 +239,48 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
   play: ReturnType<typeof getPlayType>;
   isPositive: boolean;
 }) {
+  const [showChart, setShowChart] = useState(false);
+  
   return (
     <>
-      {/* Live TradingView Chart */}
+      {/* Live TradingView Chart - Collapsible */}
       <div className="rounded-lg border border-primary/30 bg-black overflow-hidden">
-        <div className="flex items-center justify-between px-3 py-2 border-b border-primary/20 bg-black/50">
+        <button
+          onClick={() => setShowChart(!showChart)}
+          className="w-full flex items-center justify-between px-3 py-2 bg-black/50 hover:bg-primary/10 transition-colors"
+          data-testid="button-toggle-chart"
+        >
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-primary" />
             <span className="text-xs font-semibold uppercase tracking-widest text-primary">
               Live Chart: {stock.symbol}
             </span>
           </div>
-          <a 
-            href={`https://www.tradingview.com/chart/?symbol=${stock.symbol}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
-            data-testid="link-tradingview-chart"
-          >
-            <ExternalLink className="h-3 w-3" />
-            Open TradingView
-          </a>
-        </div>
-        <iframe
-          src={`https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${stock.symbol}&interval=D&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=f1f3f6&studies=[]&theme=dark&style=1&timezone=America%2FNew_York&withdateranges=1&showpopupbutton=0&studies_overrides={}&overrides={}&enabled_features=[]&disabled_features=[]&locale=en&utm_source=&utm_medium=widget&utm_campaign=chart`}
-          className="w-full h-[280px]"
-          frameBorder="0"
-          allowTransparency={true}
-          scrolling="no"
-          data-testid="tradingview-chart-iframe"
-        />
+          <div className="flex items-center gap-3">
+            <a 
+              href={`https://www.tradingview.com/chart/?symbol=${stock.symbol}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+              data-testid="link-tradingview-chart"
+            >
+              <ExternalLink className="h-3 w-3" />
+              Open TradingView
+            </a>
+            {showChart ? <ChevronUp className="h-4 w-4 text-primary" /> : <ChevronDown className="h-4 w-4 text-primary" />}
+          </div>
+        </button>
+        {showChart && (
+          <iframe
+            src={`https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${stock.symbol}&interval=D&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=f1f3f6&studies=[]&theme=dark&style=1&timezone=America%2FNew_York&withdateranges=1&showpopupbutton=0&studies_overrides={}&overrides={}&enabled_features=[]&disabled_features=[]&locale=en&utm_source=&utm_medium=widget&utm_campaign=chart`}
+            className="w-full h-[280px]"
+            frameBorder="0"
+            allowTransparency={true}
+            scrolling="no"
+            data-testid="tradingview-chart-iframe"
+          />
+        )}
       </div>
 
       <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-4">

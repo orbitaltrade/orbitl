@@ -241,24 +241,42 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
 }) {
   return (
     <>
-      <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-4">
-        <div className="flex items-center justify-between mb-2">
+      {/* Live TradingView Chart */}
+      <div className="rounded-lg border border-primary/30 bg-black overflow-hidden">
+        <div className="flex items-center justify-between px-3 py-2 border-b border-primary/20 bg-black/50">
           <div className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-primary" />
+            <BarChart3 className="h-4 w-4 text-primary" />
             <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-              {play.type}
+              Live Chart: {stock.symbol}
             </span>
           </div>
           <a 
             href={`https://www.tradingview.com/chart/?symbol=${stock.symbol}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors"
+            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
             data-testid="link-tradingview-chart"
           >
             <ExternalLink className="h-3 w-3" />
-            View Chart
+            Open TradingView
           </a>
+        </div>
+        <iframe
+          src={`https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${stock.symbol}&interval=D&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=f1f3f6&studies=[]&theme=dark&style=1&timezone=America%2FNew_York&withdateranges=1&showpopupbutton=0&studies_overrides={}&overrides={}&enabled_features=[]&disabled_features=[]&locale=en&utm_source=&utm_medium=widget&utm_campaign=chart`}
+          className="w-full h-[280px]"
+          frameBorder="0"
+          allowTransparency={true}
+          scrolling="no"
+          data-testid="tradingview-chart-iframe"
+        />
+      </div>
+
+      <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Zap className="h-4 w-4 text-primary" />
+          <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+            {play.type}
+          </span>
         </div>
         <p className="text-sm text-muted-foreground">{play.description}</p>
       </div>

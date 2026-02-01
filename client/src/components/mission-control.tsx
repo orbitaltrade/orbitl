@@ -86,13 +86,13 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
 
   return (
     <div 
-      className="relative flex-1 min-w-[280px] rounded-lg border-2 border-primary/40 bg-gradient-to-b from-primary/10 to-black/50 p-4 cursor-pointer hover:border-primary/60 transition-all"
+      className="group relative flex-1 min-w-[280px] rounded-lg border-2 border-primary/40 bg-gradient-to-b from-primary/10 to-black/50 p-4 cursor-pointer hover:border-primary/60 transition-all"
       onClick={onSelect}
       data-testid={`mission-panel-${stock.symbol}`}
     >
       <button
         onClick={(e) => { e.stopPropagation(); onUnpin(); }}
-        className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/10 transition-colors"
+        className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100"
         data-testid={`button-unpin-${stock.symbol}`}
       >
         <X className="h-4 w-4 text-muted-foreground" />

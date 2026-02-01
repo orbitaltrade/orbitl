@@ -106,7 +106,7 @@ export function StockPreviewModal({
   if (!stock) return null;
 
   const isPositive = stock.changePercent >= 0;
-  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=${chartTimeframe}&s=l`;
+  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=${chartTimeframe}&s=l&th=d`;
   
   const timeframeLabels: Record<ChartTimeframe, string> = {
     d: "Daily",

@@ -127,7 +127,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose }: TechnicalPlayModa
   const play = getPlayType(stock);
   const isPositive = stock.changePercent >= 0;
   
-  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=${chartTimeframe}&s=l`;
+  const chartUrl = `https://finviz.com/chart.ashx?t=${stock.symbol}&ty=c&ta=1&p=${chartTimeframe}&s=l&th=d`;
   const timeframeLabels: Record<ChartTimeframe, string> = {
     d: "Daily",
     w: "Weekly",

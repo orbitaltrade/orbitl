@@ -61,7 +61,7 @@ function getSignalRank(signal: string): number {
 export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps) {
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
-  const [displayCount, setDisplayCount] = useState(10);
+  const [displayCount, setDisplayCount] = useState(5);
   const [expandedDisplayCount, setExpandedDisplayCount] = useState(10);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -222,10 +222,10 @@ export function TopMoonshots({ stocks, onSelect, isLoading }: TopMoonshotsProps)
           </div>
         )}
         
-        {/* Small yellow minimize line - only show when more than 10 loaded */}
-        {displayCount > 10 && (
+        {/* Small yellow minimize line - only show when more than 5 loaded */}
+        {displayCount > 5 && (
           <button
-            onClick={() => setDisplayCount(10)}
+            onClick={() => setDisplayCount(5)}
             className="w-full mt-3 flex justify-center"
             data-testid="button-collapse-list"
           >

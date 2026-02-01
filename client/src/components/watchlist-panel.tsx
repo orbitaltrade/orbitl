@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, X, TrendingUp, TrendingDown, Trash2, Maximize2, ArrowUpDown, Pin } from "lucide-react";
+import { Eye, X, TrendingUp, TrendingDown, Trash2, Maximize2, ArrowUpDown, Pin, BarChart3, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -34,6 +34,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
   const [isExpanded, setIsExpanded] = useState(false);
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortAsc, setSortAsc] = useState(false);
+  const [selectedChartSymbol, setSelectedChartSymbol] = useState<string | null>(null);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -183,7 +184,10 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
         </ScrollArea>
       </Card>
 
-      <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
+      <Dialog open={isExpanded} onOpenChange={(open) => {
+        setIsExpanded(open);
+        if (!open) setSelectedChartSymbol(null);
+      }}>
         <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden bg-background/95 backdrop-blur-xl border-primary/30">
           <DialogHeader className="border-b border-primary/20 pb-3">
             <DialogTitle className="flex items-center gap-2 text-primary">
@@ -193,7 +197,48 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
             </DialogTitle>
           </DialogHeader>
 
-          <div className="overflow-auto max-h-[60vh]">
+          {/* TradingView Chart Section */}
+          {selectedChartSymbol && (
+            <div className="rounded-lg border border-primary/30 bg-black overflow-hidden mb-3" data-testid="watchlist-tradingview-widget">
+              <div className="p-2 border-b border-primary/20 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-semibold text-primary">LIVE CHART: {selectedChartSymbol}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a 
+                    href={`https://www.tradingview.com/chart/?symbol=${selectedChartSymbol}`} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    data-testid="watchlist-tradingview-link"
+                  >
+                    <Button size="sm" variant="ghost" className="h-7 text-xs">
+                      <ExternalLink className="h-3 w-3 mr-1" />
+                      Open TradingView
+                    </Button>
+                  </a>
+                  <Button 
+                    size="icon" 
+                    variant="ghost" 
+                    className="h-6 w-6" 
+                    onClick={() => setSelectedChartSymbol(null)}
+                    data-testid="button-close-chart"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </div>
+              </div>
+              <iframe
+                src={`https://s.tradingview.com/widgetembed/?symbol=${selectedChartSymbol}&interval=D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=000000&studies=[]&theme=dark&style=1&timezone=America/New_York&withdateranges=0&hidevolume=0&width=100%25&height=280&colorTheme=dark`}
+                title={`${selectedChartSymbol} TradingView Chart`}
+                className="w-full"
+                style={{ height: "280px", border: "none" }}
+                data-testid="watchlist-tradingview-iframe"
+              />
+            </div>
+          )}
+
+          <div className="overflow-auto max-h-[45vh]">
             <div className="overflow-x-auto">
               <table className="w-full text-sm" data-testid="watchlist-expanded-table">
                 <thead className="sticky top-0 bg-background/95 backdrop-blur-sm z-10">
@@ -235,6 +280,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
                       </div>
                     </th>
                     <th className="py-3 px-2 text-right">Mkt Cap</th>
+                    <th className="py-3 px-2 text-center">Chart</th>
                     {onPinStock && <th className="py-3 px-2 text-center">Pin</th>}
                     <th className="py-3 px-2 text-center">Remove</th>
                   </tr>
@@ -275,6 +321,22 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
                         </td>
                         <td className="py-3 px-2 text-right font-mono text-muted-foreground">
                           {formatMarketCap(item.stock.marketCap)}
+                        </td>
+                        <td className="py-3 px-2 text-center">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedChartSymbol(
+                                selectedChartSymbol === item.stock.symbol ? null : item.stock.symbol
+                              );
+                            }}
+                            className={selectedChartSymbol === item.stock.symbol ? "text-primary" : ""}
+                            data-testid={`watchlist-chart-${item.stock.symbol}`}
+                          >
+                            <BarChart3 className={`h-4 w-4 ${selectedChartSymbol === item.stock.symbol ? "fill-primary" : ""}`} />
+                          </Button>
                         </td>
                         {onPinStock && (
                           <td className="py-3 px-2 text-center">

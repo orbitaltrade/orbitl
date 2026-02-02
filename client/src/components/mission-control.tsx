@@ -86,7 +86,7 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
 
   return (
     <div 
-      className="group relative flex-1 min-w-[280px] rounded-lg border border-white/20 bg-gradient-to-b from-white/5 to-black/50 p-4 cursor-pointer hover:border-white/40 transition-all"
+      className="group relative flex-1 min-w-[250px] rounded-lg border border-white/20 bg-gradient-to-b from-white/5 to-black/50 p-3 cursor-pointer hover:border-white/40 transition-all"
       onClick={onSelect}
       data-testid={`mission-panel-${stock.symbol}`}
     >
@@ -98,50 +98,50 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
         <X className="h-4 w-4 text-muted-foreground" />
       </button>
       
-      <div className="space-y-3">
-        <div className="flex items-start gap-3">
+      <div className="space-y-2">
+        <div className="flex items-start gap-2">
           <div className="flex-1">
-            <h3 className="text-2xl font-bold text-primary tracking-wide">{stock.symbol}</h3>
-            <p className="text-xs text-muted-foreground truncate">{stock.name}</p>
+            <h3 className="text-xl font-bold text-primary tracking-wide">{stock.symbol}</h3>
+            <p className="text-[10px] text-muted-foreground truncate">{stock.name}</p>
           </div>
-          <div className={`flex items-center gap-1 px-2 py-1 rounded ${isPositive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
+          <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded ${isPositive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
             {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-            <span className="text-xs font-bold">{isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%</span>
+            <span className="text-[10px] font-bold">{isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%</span>
           </div>
         </div>
         
-        <div className="text-center py-2">
-          <div className="text-4xl font-bold text-foreground tracking-tight">
+        <div className="text-center py-1">
+          <div className="text-3xl font-bold text-foreground tracking-tight">
             ${formatPrice(stock.price)}
           </div>
-          <div className={`text-sm font-medium ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+          <div className={`text-xs font-medium ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
             {isPositive ? '+' : ''}${stock.change.toFixed(2)} today
           </div>
         </div>
         
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="flex items-center justify-between p-2 rounded bg-rose-500/10 border border-rose-500/20">
+        <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+          <div className="flex items-center justify-between p-1.5 rounded bg-rose-500/10 border border-rose-500/20">
             <span className="text-rose-400">Stop Loss</span>
             <span className="font-bold text-rose-400">${levels.support}</span>
           </div>
-          <div className="flex items-center justify-between p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
+          <div className="flex items-center justify-between p-1.5 rounded bg-emerald-500/10 border border-emerald-500/20">
             <span className="text-emerald-400">Price Target</span>
             <span className="font-bold text-emerald-400">${levels.resistance}</span>
           </div>
         </div>
         
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
           <span>Vol: {formatVolume(stock.volume)}</span>
           <span>•</span>
           <span>RVol: {stock.relativeVolume?.toFixed(1) || 'N/A'}x</span>
         </div>
         
-        <div className={`flex items-center justify-between p-3 rounded-lg border ${signalColors[signal]}`}>
-          <div className="flex items-center gap-2">
-            <SignalIcon className="h-5 w-5" />
+        <div className={`flex items-center justify-between p-2 rounded-lg border ${signalColors[signal]}`}>
+          <div className="flex items-center gap-1.5">
+            <SignalIcon className="h-4 w-4" />
             <div>
-              <div className="text-lg font-black tracking-wider">{signal}</div>
-              <div className="text-xs opacity-80">{reason}</div>
+              <div className="text-base font-black tracking-wider">{signal}</div>
+              <div className="text-[10px] opacity-80">{reason}</div>
             </div>
           </div>
           <Zap className="h-6 w-6 opacity-50" />

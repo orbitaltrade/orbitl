@@ -50,6 +50,7 @@ export interface IStorage {
   resetPortfolio(initialBalance?: number): Promise<Portfolio>;
   
   getInsight(stockId: string): Promise<AiInsight>;
+  getInsightBySymbol(symbol: string): Promise<AiInsight>;
   
   // Price alerts
   getPriceAlerts(userId: string): Promise<PriceAlertWithStock[]>;
@@ -833,6 +834,25 @@ export class MemStorage implements IStorage {
       };
     }
 
+    return this.generateInsightForStock(stock);
+  }
+
+  async getInsightBySymbol(symbol: string): Promise<AiInsight> {
+    // Try to get quote directly from Finnhub for any symbol
+    const stock = await finnhubService.getQuote(symbol.toUpperCase());
+    if (!stock) {
+      return {
+        stockSymbol: symbol.toUpperCase(),
+        stockName: "Unknown",
+        message: "No data available for this stock.",
+        sentiment: "neutral"
+      };
+    }
+
+    return this.generateInsightForStock(stock);
+  }
+
+  private generateInsightForStock(stock: Stock): AiInsight {
     // Generate dynamic insight based on stock's current data
     const sentiment = stock.changePercent > 3 ? "bullish" : stock.changePercent < -3 ? "bearish" : "neutral";
     const volumeNote = stock.relativeVolume > 2 

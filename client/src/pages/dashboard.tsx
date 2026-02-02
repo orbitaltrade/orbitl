@@ -128,17 +128,17 @@ export default function Dashboard() {
   // If a pack is selected but has no stocks, show "no missions available"
   const packHasNoStocks = selectedPack && stocks.length === 0;
   const topStockForInsight = stocks.length > 0 ? stocks[0] : null;
-  const topStockId = topStockForInsight?.id || null;
+  const topStockSymbol = topStockForInsight?.symbol || null;
   
   const { data: insight, isLoading: isInsightLoading } = useQuery<AiInsight | null>({
-    queryKey: ["/api/insight", topStockId, selectedPack],
+    queryKey: ["/api/insight", topStockSymbol, selectedPack],
     queryFn: async () => {
-      if (!topStockId) return null;
-      const res = await fetch(`/api/insight?stockId=${topStockId}`, { credentials: "include" });
+      if (!topStockSymbol) return null;
+      const res = await fetch(`/api/insight?symbol=${topStockSymbol}`, { credentials: "include" });
       if (!res.ok) return null;
       return res.json();
     },
-    enabled: !!topStockId && !packHasNoStocks,
+    enabled: !!topStockSymbol && !packHasNoStocks,
   });
 
   const addToWatchlistMutation = useMutation({

@@ -225,11 +225,11 @@ export async function registerRoutes(
 
   app.get("/api/insight", async (req, res) => {
     try {
-      const stockId = req.query.stockId as string;
-      if (!stockId) {
-        return res.status(400).json({ error: "Stock ID required" });
+      const symbol = req.query.symbol as string;
+      if (!symbol) {
+        return res.status(400).json({ error: "Stock symbol required" });
       }
-      const insight = await storage.getInsight(stockId);
+      const insight = await storage.getInsightBySymbol(symbol);
       res.json(insight);
     } catch (error) {
       res.status(500).json({ error: "Failed to get insight" });

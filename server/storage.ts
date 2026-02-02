@@ -208,7 +208,7 @@ const MISSION_PACKS: MissionPack[] = [
     name: "LIFT-OFF",
     subtitle: "Under $5",
     description: "High-risk plays for traders with small accounts looking for massive percentage gains.",
-    algorithm: "Price < $5, Vol > 1M, Change > 10%",
+    algorithm: "Price < $5, Vol > 500K, Change > 3%",
     icon: "rocket",
     color: "amber",
     level: 1
@@ -303,8 +303,11 @@ export class MemStorage implements IStorage {
     
     // For lotto, ONLY use live data - never show mock data with fake percentages
     if (packId === "lotto") {
-      // Lotto: Strictly stocks under $5 AND up 10%+ today - live data only
-      const lottoStocks = liveStocks.filter((s: Stock) => s.price < 5 && s.changePercent >= 10);
+      // Lotto: Stocks under $5 with positive movement and volume
+      // More realistic criteria: under $5, up at least 3%, with decent volume
+      const lottoStocks = liveStocks.filter((s: Stock) => 
+        s.price < 5 && s.price > 0.5 && s.changePercent >= 3 && s.volume > 500000
+      );
       // Sort by highest % change
       return lottoStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 10);
     }

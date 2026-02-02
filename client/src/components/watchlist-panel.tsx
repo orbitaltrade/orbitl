@@ -123,7 +123,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
 
         <ScrollArea className="max-h-[300px]">
           <div className="p-2 space-y-1">
-            {items.slice(0, 5).map((item) => {
+            {items.slice(0, 4).map((item) => {
               const isPositive = item.stock.changePercent >= 0;
 
               return (
@@ -175,13 +175,13 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
                 </div>
               );
             })}
-            {items.length > 5 && (
+            {items.length > 4 && (
               <button
                 onClick={() => setIsExpanded(true)}
-                className="w-full py-2 text-xs text-primary hover:text-primary/80 transition-colors"
-                data-testid="button-show-more-watchlist"
+                className="w-full py-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors uppercase tracking-wider"
+                data-testid="button-see-more-watchlist"
               >
-                Show all {items.length} stocks
+                SEE MORE ({items.length - 4} more)
               </button>
             )}
           </div>

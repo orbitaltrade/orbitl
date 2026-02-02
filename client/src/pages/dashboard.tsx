@@ -312,7 +312,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
             
             <TopMoonshots
               stocks={allStocks}
-              onSelect={handleMoonshotSelect}
+              onSelect={handleViewTechnicalPlay}
               isLoading={isStocksLoading}
               pinnedSymbols={pinnedSymbols}
               onPinStock={handlePinStock}

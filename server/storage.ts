@@ -14,6 +14,7 @@ import type {
   PriceAlert
 } from "@shared/schema";
 import { finnhubService } from "./finnhub";
+import { finvizService } from "./finviz";
 
 export interface Portfolio {
   id: string;
@@ -301,14 +302,36 @@ export class MemStorage implements IStorage {
   async getStocks(packId: string | null): Promise<Stock[]> {
     const liveStocks = await finnhubService.getStocks();
     
-    // For lotto, ONLY use live data - never show mock data with fake percentages
+    // For lotto (LIFT-OFF), use FinViz to get REAL top penny stock movers
     if (packId === "lotto") {
-      // Lotto: Stocks under $5 with positive movement and volume
-      // More realistic criteria: under $5, up at least 3%, with decent volume
+      try {
+        // Use FinViz to fetch actual top gainers across ALL stocks
+        console.log("[Storage] Fetching LIFT-OFF stocks from FinViz...");
+        const finvizStocks = await finvizService.fetchByFilters({
+          maxPrice: 5,
+          minVolume: 500000,
+          minChange: 3
+        });
+        
+        if (finvizStocks.length > 0) {
+          console.log(`[Storage] Found ${finvizStocks.length} penny stock movers from FinViz`);
+          return finvizStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
+        }
+        
+        // Fallback: if FinViz fails, try top gainers without price filter
+        const allGainers = await finvizService.fetchTopGainers();
+        const pennyGainers = allGainers.filter((s: Stock) => s.price < 5 && s.price > 0.5);
+        if (pennyGainers.length > 0) {
+          return pennyGainers.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
+        }
+      } catch (error) {
+        console.error("[Storage] FinViz fetch failed:", error);
+      }
+      
+      // Ultimate fallback: use Finnhub data
       const lottoStocks = liveStocks.filter((s: Stock) => 
         s.price < 5 && s.price > 0.5 && s.changePercent >= 3 && s.volume > 500000
       );
-      // Sort by highest % change
       return lottoStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 10);
     }
     

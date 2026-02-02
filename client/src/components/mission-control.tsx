@@ -86,7 +86,7 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
 
   return (
     <div 
-      className="group relative flex-1 min-w-[280px] rounded-lg border-2 border-primary/40 bg-gradient-to-b from-white/5 to-black/50 p-4 cursor-pointer hover:border-primary/60 transition-all"
+      className="group relative flex-1 min-w-[280px] rounded-lg border border-white/20 bg-gradient-to-b from-white/5 to-black/50 p-4 cursor-pointer hover:border-white/40 transition-all"
       onClick={onSelect}
       data-testid={`mission-panel-${stock.symbol}`}
     >

@@ -284,16 +284,6 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
         )}
       </div>
 
-      <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-4">
-        <div className="flex items-center gap-2 mb-2">
-          <Zap className="h-4 w-4 text-primary" />
-          <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-            {play.type}
-          </span>
-        </div>
-        <p className="text-sm text-muted-foreground">{play.description}</p>
-      </div>
-
       <div className="grid grid-cols-2 gap-4">
         <div className="bg-black/20 border border-border/30 rounded-lg p-4">
           <div className="flex items-center gap-2 mb-3">

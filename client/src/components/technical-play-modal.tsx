@@ -506,27 +506,6 @@ function StockOverviewContent({
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-lg border border-border bg-black/20 p-3">
-          <div className="flex items-center gap-2 text-muted-foreground mb-1">
-            <Volume2 className="h-4 w-4" />
-            <span className="text-xs">Volume</span>
-          </div>
-          <p className="font-mono font-semibold text-foreground">
-            {stock.volume ? formatVolume(stock.volume) : "N/A"}
-          </p>
-        </div>
-        <div className="rounded-lg border border-border bg-black/20 p-3">
-          <div className="flex items-center gap-2 text-muted-foreground mb-1">
-            <DollarSign className="h-4 w-4" />
-            <span className="text-xs">Market Cap</span>
-          </div>
-          <p className="font-mono font-semibold text-foreground">
-            {stock.marketCap ? formatMarketCap(stock.marketCap) : "N/A"}
-          </p>
-        </div>
-      </div>
-
       {/* 1-Day Move Forecast - Collapsible */}
       <div className="rounded-lg border border-border/50 bg-black/20 overflow-hidden">
         <button

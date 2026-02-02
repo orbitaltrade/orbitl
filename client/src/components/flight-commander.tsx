@@ -52,9 +52,19 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
 
       <div className="p-4">
         {isLoading ? (
-          <div className="space-y-2">
-            <div className="h-4 w-3/4 rounded shimmer" />
-            <div className="h-4 w-1/2 rounded shimmer" />
+          <div className="space-y-4">
+            <div className="flex items-start gap-2">
+              <div className="h-3 w-3 rounded shimmer mt-1" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-full rounded shimmer" />
+                <div className="h-4 w-5/6 rounded shimmer" />
+                <div className="h-4 w-3/4 rounded shimmer" />
+              </div>
+            </div>
+            <div className="flex items-center gap-3 pt-2">
+              <div className="h-6 w-20 rounded shimmer" />
+              <div className="h-4 w-32 rounded shimmer" />
+            </div>
           </div>
         ) : noMissionsAvailable ? (
           <div className="space-y-3">

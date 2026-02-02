@@ -89,10 +89,33 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
               PRE-MARKET MOVERS
             </h3>
           </div>
-          <div className="space-y-2">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-10 rounded shimmer" />
-            ))}
+          <div className="grid grid-cols-2 gap-4">
+            {/* Gainers skeleton */}
+            <div className="space-y-2">
+              <div className="h-3 w-16 rounded shimmer mb-2" />
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center justify-between py-1.5" style={{ opacity: 1 - i * 0.2 }}>
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-12 rounded shimmer" />
+                    <div className="h-3 w-16 rounded shimmer" />
+                  </div>
+                  <div className="h-4 w-12 rounded shimmer" />
+                </div>
+              ))}
+            </div>
+            {/* Losers skeleton */}
+            <div className="space-y-2">
+              <div className="h-3 w-14 rounded shimmer mb-2" />
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center justify-between py-1.5" style={{ opacity: 1 - i * 0.2 }}>
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-12 rounded shimmer" />
+                    <div className="h-3 w-16 rounded shimmer" />
+                  </div>
+                  <div className="h-4 w-12 rounded shimmer" />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </Card>

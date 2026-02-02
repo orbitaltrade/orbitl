@@ -167,12 +167,35 @@ export function StockTable({
   if (isLoading) {
     return (
       <div className="rounded-lg border border-border bg-card overflow-hidden">
-        <div className="p-4 space-y-3">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="flex items-center gap-4">
-              <div className="h-8 w-16 rounded shimmer" />
-              <div className="h-8 w-32 rounded shimmer" />
-              <div className="h-8 flex-1 rounded shimmer" />
+        {/* Table header skeleton */}
+        <div className="border-b border-border bg-muted/30 p-3">
+          <div className="flex items-center gap-4">
+            <div className="h-4 w-8 rounded shimmer" />
+            <div className="h-4 w-20 rounded shimmer" />
+            <div className="h-4 w-16 rounded shimmer" />
+            <div className="h-4 w-14 rounded shimmer" />
+            <div className="h-4 w-12 rounded shimmer" />
+            <div className="flex-1" />
+            <div className="h-4 w-16 rounded shimmer" />
+          </div>
+        </div>
+        {/* Table rows skeleton */}
+        <div className="divide-y divide-border/50">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="flex items-center gap-4 p-3" style={{ opacity: 1 - i * 0.08 }}>
+              <div className="h-5 w-8 rounded shimmer" />
+              <div className="flex flex-col gap-1.5">
+                <div className="h-4 w-16 rounded shimmer" />
+                <div className="h-3 w-24 rounded shimmer" />
+              </div>
+              <div className="h-5 w-20 rounded shimmer" />
+              <div className="h-5 w-16 rounded shimmer" />
+              <div className="h-5 w-14 rounded shimmer" />
+              <div className="flex-1" />
+              <div className="flex gap-2">
+                <div className="h-8 w-8 rounded shimmer" />
+                <div className="h-8 w-8 rounded shimmer" />
+              </div>
             </div>
           ))}
         </div>

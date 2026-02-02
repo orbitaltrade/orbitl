@@ -117,21 +117,21 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
     >
       <button
         onClick={(e) => { e.stopPropagation(); onUnpin(); }}
-        className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100"
+        className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-white/20 transition-colors opacity-0 group-hover:opacity-100"
         data-testid={`button-unpin-${stock.symbol}`}
       >
-        <X className="h-4 w-4 text-muted-foreground" />
+        <X className="h-5 w-5 text-muted-foreground hover:text-white" />
       </button>
       
       <div className="space-y-3">
-        <div className="flex items-start gap-2">
+        <div className="flex items-start gap-3">
           <div className="flex-1">
             <h3 className="text-2xl font-bold text-primary tracking-wide">{stock.symbol}</h3>
             <p className="text-xs text-muted-foreground truncate">{stock.name}</p>
           </div>
           <Badge 
             variant="outline" 
-            className={`text-xs px-2.5 py-1 font-bold border ${signalColors[signal]}`}
+            className={`text-sm px-3 py-1.5 font-bold border mr-6 ${signalColors[signal]}`}
           >
             {signal}
           </Badge>

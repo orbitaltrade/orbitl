@@ -106,14 +106,12 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
   
   const SignalIcon = signalIcons[signal];
 
-  const borderColor = isPositive ? 'border-emerald-500/40' : 'border-rose-500/40';
-  const bgGradient = isPositive 
-    ? 'bg-gradient-to-b from-emerald-500/10 to-black/50' 
-    : 'bg-gradient-to-b from-rose-500/10 to-black/50';
+  const smallBoxBg = isPositive ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-rose-500/10 border-rose-500/20';
+  const smallBoxText = isPositive ? 'text-emerald-400' : 'text-rose-400';
 
   return (
     <div 
-      className={`group relative flex-1 min-w-[280px] rounded-lg border ${borderColor} ${bgGradient} p-4 cursor-pointer hover:border-white/50 transition-all`}
+      className="group relative flex-1 min-w-[280px] rounded-lg border border-white/20 bg-gradient-to-b from-white/5 to-black/50 p-4 cursor-pointer hover:border-white/40 transition-all"
       onClick={onSelect}
       data-testid={`mission-panel-${stock.symbol}`}
     >
@@ -149,13 +147,13 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
         </div>
         
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="flex items-center justify-between p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
-            <span className="text-emerald-400">Target</span>
-            <span className="font-bold text-emerald-400">${levels.target}</span>
+          <div className={`flex items-center justify-between p-2 rounded border ${smallBoxBg}`}>
+            <span className={smallBoxText}>Target</span>
+            <span className={`font-bold ${smallBoxText}`}>${levels.target}</span>
           </div>
-          <div className="flex items-center justify-between p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
-            <span className="text-emerald-400">Jump</span>
-            <span className={`font-bold ${estJump >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+          <div className={`flex items-center justify-between p-2 rounded border ${smallBoxBg}`}>
+            <span className={smallBoxText}>Jump</span>
+            <span className={`font-bold ${smallBoxText}`}>
               {estJump >= 0 ? '+' : ''}${estJump.toFixed(2)}
             </span>
           </div>

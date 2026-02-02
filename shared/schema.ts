@@ -179,3 +179,24 @@ export const insertPriceAlertSchema = z.object({
 
 export type InsertPriceAlert = z.infer<typeof insertPriceAlertSchema>;
 export type PriceAlert = typeof priceAlerts.$inferSelect;
+
+// Mission Control slots - up to 9 boxes for active day trading view
+export const missionControlSlots = pgTable("mission_control_slots", {
+  id: varchar("id").primaryKey(),
+  userId: varchar("user_id"),
+  position: integer("position").notNull(), // 0-8 for 3x3 grid
+  stockSymbol: varchar("stock_symbol").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertMissionControlSlotSchema = z.object({
+  position: z.number().min(0).max(8),
+  stockSymbol: z.string(),
+});
+
+export type InsertMissionControlSlot = z.infer<typeof insertMissionControlSlotSchema>;
+export type MissionControlSlot = typeof missionControlSlots.$inferSelect;
+
+export interface MissionControlSlotWithStock extends MissionControlSlot {
+  stock: Stock;
+}

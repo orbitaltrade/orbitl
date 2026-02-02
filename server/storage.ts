@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { watchlist as watchlistTable, trades as tradesTable, portfolio as portfolioTable, positions as positionsTable, priceAlerts as priceAlertsTable } from "@shared/schema";
+import { watchlist as watchlistTable, trades as tradesTable, portfolio as portfolioTable, positions as positionsTable, priceAlerts as priceAlertsTable, missionControlSlots as missionControlSlotsTable } from "@shared/schema";
 import { eq, desc, and } from "drizzle-orm";
 import type { 
   Stock, 
@@ -11,7 +11,9 @@ import type {
   AiInsight,
   MarketStatus,
   MarketPhase,
-  PriceAlert
+  PriceAlert,
+  MissionControlSlot,
+  MissionControlSlotWithStock
 } from "@shared/schema";
 import { finnhubService } from "./finnhub";
 import { finvizService } from "./finviz";
@@ -57,6 +59,12 @@ export interface IStorage {
   createPriceAlert(stockId: string, targetPrice: number, direction: "above" | "below", userId: string): Promise<PriceAlert>;
   deletePriceAlert(id: string, userId: string): Promise<void>;
   checkAndTriggerAlerts(): Promise<PriceAlert[]>;
+  
+  // Mission Control slots
+  getMissionControlSlots(userId: string): Promise<MissionControlSlotWithStock[]>;
+  setMissionControlSlot(userId: string, position: number, stockSymbol: string): Promise<MissionControlSlot>;
+  removeMissionControlSlot(userId: string, position: number): Promise<void>;
+  clearMissionControl(userId: string): Promise<void>;
 }
 
 // Demo mode: allows cycling through phases for testing
@@ -943,6 +951,64 @@ export class MemStorage implements IStorage {
     }
 
     return triggeredAlerts;
+  }
+
+  // Mission Control methods
+  async getMissionControlSlots(userId: string): Promise<MissionControlSlotWithStock[]> {
+    const slots = await db.select().from(missionControlSlotsTable)
+      .where(eq(missionControlSlotsTable.userId, userId))
+      .orderBy(missionControlSlotsTable.position);
+    
+    const slotsWithStocks: MissionControlSlotWithStock[] = [];
+    for (const slot of slots) {
+      try {
+        const stock = await finnhubService.getQuote(slot.stockSymbol);
+        if (stock) {
+          slotsWithStocks.push({ ...slot, stock });
+        }
+      } catch (e) {
+        // Skip slots with invalid symbols
+        continue;
+      }
+    }
+    return slotsWithStocks;
+  }
+
+  async setMissionControlSlot(userId: string, position: number, stockSymbol: string): Promise<MissionControlSlot> {
+    // Remove existing slot at this position if any
+    await db.delete(missionControlSlotsTable).where(
+      and(
+        eq(missionControlSlotsTable.userId, userId),
+        eq(missionControlSlotsTable.position, position)
+      )
+    );
+
+    // Insert new slot
+    const id = randomUUID();
+    const [slot] = await db.insert(missionControlSlotsTable).values({
+      id,
+      userId,
+      position,
+      stockSymbol: stockSymbol.toUpperCase()
+    }).returning();
+
+    // Subscribe to Finnhub WebSocket for real-time updates
+    finnhubService.subscribeToSymbols([stockSymbol.toUpperCase()]);
+
+    return slot;
+  }
+
+  async removeMissionControlSlot(userId: string, position: number): Promise<void> {
+    await db.delete(missionControlSlotsTable).where(
+      and(
+        eq(missionControlSlotsTable.userId, userId),
+        eq(missionControlSlotsTable.position, position)
+      )
+    );
+  }
+
+  async clearMissionControl(userId: string): Promise<void> {
+    await db.delete(missionControlSlotsTable).where(eq(missionControlSlotsTable.userId, userId));
   }
 }
 

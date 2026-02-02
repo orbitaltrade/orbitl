@@ -315,13 +315,39 @@ export class MemStorage implements IStorage {
         
         if (finvizStocks.length > 0) {
           console.log(`[Storage] Found ${finvizStocks.length} penny stock movers from FinViz`);
-          return finvizStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
+          
+          // Subscribe discovered stocks to Finnhub WebSocket for real-time updates
+          const symbols = finvizStocks.map((s: Stock) => s.symbol);
+          finnhubService.subscribeToSymbols(symbols);
+          
+          // Enhance with real-time Finnhub prices if available
+          const enhancedStocks = finvizStocks.map((stock: Stock) => {
+            const livePrice = finnhubService.getLastPrice(stock.symbol);
+            if (livePrice && livePrice.price > 0) {
+              // Calculate change based on live price
+              const prevClose = stock.price / (1 + stock.changePercent / 100);
+              const newChange = livePrice.price - prevClose;
+              const newChangePercent = (newChange / prevClose) * 100;
+              return {
+                ...stock,
+                price: livePrice.price,
+                change: newChange,
+                changePercent: newChangePercent,
+                volume: livePrice.volume > 0 ? livePrice.volume : stock.volume
+              };
+            }
+            return stock;
+          });
+          
+          return enhancedStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
         }
         
         // Fallback: if FinViz fails, try top gainers without price filter
         const allGainers = await finvizService.fetchTopGainers();
         const pennyGainers = allGainers.filter((s: Stock) => s.price < 5 && s.price > 0.5);
         if (pennyGainers.length > 0) {
+          // Subscribe these too
+          finnhubService.subscribeToSymbols(pennyGainers.map((s: Stock) => s.symbol));
           return pennyGainers.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
         }
       } catch (error) {

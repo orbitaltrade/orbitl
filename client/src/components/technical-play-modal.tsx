@@ -504,7 +504,7 @@ function StockOverviewContent({
       </div>
 
       {/* 1-Day Move Forecast - Collapsible */}
-      <div className="rounded-lg border border-border/50 bg-black/20 overflow-hidden">
+      <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
         <button
           onClick={() => handleToggleSection("forecast")}
           className="w-full flex items-center justify-between p-3 hover-elevate"
@@ -512,14 +512,14 @@ function StockOverviewContent({
         >
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-primary" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
               1-Day Move Forecast
             </span>
           </div>
           {openSections.has("forecast") ? (
-            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+            <ChevronUp className="h-4 w-4 text-primary" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            <ChevronDown className="h-4 w-4 text-primary" />
           )}
         </button>
         

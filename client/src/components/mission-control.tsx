@@ -74,6 +74,13 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
     WAIT: "bg-amber-500/20 text-amber-400 border-amber-500/50",
     CAUTION: "bg-rose-500/20 text-rose-400 border-rose-500/50",
   };
+
+  const signalIconColors: Record<SignalType, string> = {
+    BUY: "text-emerald-400",
+    HOLD: "text-blue-400",
+    WAIT: "text-amber-400",
+    CAUTION: "text-rose-400",
+  };
   
   const signalIcons: Record<SignalType, typeof Rocket> = {
     BUY: Rocket,
@@ -152,7 +159,7 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
             className="p-1.5 rounded hover:bg-white/10 transition-colors"
             data-testid={`link-chart-${stock.symbol}`}
           >
-            <BarChart3 className="h-5 w-5 text-primary" />
+            <BarChart3 className={`h-5 w-5 ${signalIconColors[signal]}`} />
           </a>
         </div>
       </div>

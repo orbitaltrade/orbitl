@@ -87,7 +87,7 @@ function getSignalLabel(signal: SignalType): string {
   }
 }
 
-function StockTableRow({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () => void; onSelect: () => void }) {
+function StockCard({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () => void; onSelect: () => void }) {
   const { signal } = getSignal(stock);
   const levels = calculateLevels(stock);
   const isPositive = stock.changePercent >= 0;
@@ -104,62 +104,80 @@ function StockTableRow({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: ()
   const tradingViewUrl = `https://www.tradingview.com/chart/?symbol=${stock.symbol}`;
 
   return (
-    <tr 
-      className="group border-b border-white/5 hover:bg-white/5 transition-colors cursor-pointer"
+    <div 
+      className="group relative flex-1 min-w-[280px] rounded-lg border border-white/20 bg-black p-4 cursor-pointer hover:border-primary/50 transition-all"
       onClick={onSelect}
-      data-testid={`mission-row-${stock.symbol}`}
+      data-testid={`mission-card-${stock.symbol}`}
     >
-      <td className="py-3 px-4">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={(e) => { e.stopPropagation(); onUnpin(); }}
-            className="p-1 rounded-full hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100"
-            data-testid={`button-unpin-${stock.symbol}`}
-          >
-            <X className="h-3 w-3 text-muted-foreground" />
-          </button>
-          <div>
-            <span className="font-bold text-primary">{stock.symbol}</span>
-            <p className="text-[10px] text-muted-foreground">{stock.name}</p>
-          </div>
+      <button
+        onClick={(e) => { e.stopPropagation(); onUnpin(); }}
+        className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100"
+        data-testid={`button-unpin-${stock.symbol}`}
+      >
+        <X className="h-4 w-4 text-muted-foreground" />
+      </button>
+
+      {/* Header: Symbol & Change Badge */}
+      <div className="flex items-start justify-between mb-3">
+        <div>
+          <h3 className="text-xl font-bold text-primary tracking-wide">{stock.symbol}</h3>
+          <p className="text-[10px] text-muted-foreground truncate max-w-[150px]">{stock.name}</p>
         </div>
-      </td>
-      <td className="py-3 px-4 text-right font-mono font-medium text-foreground">
-        ${formatPrice(stock.price)}
-      </td>
-      <td className="py-3 px-4 text-right">
-        <span className={`font-mono font-medium flex items-center justify-end gap-1 ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
-          {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-          {isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%
-        </span>
-      </td>
-      <td className="py-3 px-4 text-right font-mono font-medium text-emerald-400">
-        ${levels.target}
-      </td>
-      <td className="py-3 px-4 text-right font-mono font-medium text-emerald-400">
-        {estJump >= 0 ? '+' : ''}${estJump.toFixed(2)}
-      </td>
-      <td className="py-3 px-4">
-        <Badge 
-          variant="outline" 
-          className={`text-xs font-semibold ${signalColors[signal]}`}
-        >
-          {getSignalLabel(signal)}
-        </Badge>
-      </td>
-      <td className="py-3 px-4 text-center">
+        <div className={`flex items-center gap-1 px-2 py-1 rounded ${isPositive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
+          {isPositive ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+          <span className="text-sm font-bold">{isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%</span>
+        </div>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 gap-2 text-xs">
+        {/* Price */}
+        <div className="bg-white/5 rounded p-2 border border-white/10">
+          <span className="text-muted-foreground block mb-0.5">Price</span>
+          <span className="text-lg font-bold font-mono text-foreground">${formatPrice(stock.price)}</span>
+        </div>
+        
+        {/* Price Target */}
+        <div className="bg-white/5 rounded p-2 border border-white/10">
+          <span className="text-muted-foreground block mb-0.5">Price Target</span>
+          <span className="text-lg font-bold font-mono text-emerald-400">${levels.target}</span>
+        </div>
+        
+        {/* Est. Jump */}
+        <div className="bg-white/5 rounded p-2 border border-white/10">
+          <span className="text-muted-foreground block mb-0.5">Est. Jump</span>
+          <span className={`text-lg font-bold font-mono ${estJump >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+            {estJump >= 0 ? '+' : ''}${estJump.toFixed(2)}
+          </span>
+        </div>
+        
+        {/* Signal */}
+        <div className="bg-white/5 rounded p-2 border border-white/10">
+          <span className="text-muted-foreground block mb-0.5">Signal</span>
+          <Badge 
+            variant="outline" 
+            className={`text-xs font-semibold ${signalColors[signal]}`}
+          >
+            {getSignalLabel(signal)}
+          </Badge>
+        </div>
+      </div>
+
+      {/* Chart Link */}
+      <div className="mt-3 flex justify-end">
         <a 
           href={tradingViewUrl} 
           target="_blank" 
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex p-1.5 rounded hover:bg-white/10 transition-colors text-muted-foreground hover:text-primary"
+          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
           data-testid={`chart-link-${stock.symbol}`}
         >
           <BarChart3 className="h-4 w-4" />
+          <span>View Chart</span>
         </a>
-      </td>
-    </tr>
+      </div>
+    </div>
   );
 }
 
@@ -412,30 +430,15 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
           )}
         </div>
         
-        <div className="rounded-lg border border-white/10 overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-white/5 text-xs text-muted-foreground uppercase tracking-wider">
-                <th className="py-2 px-4 text-left font-medium">Symbol</th>
-                <th className="py-2 px-4 text-right font-medium">Price</th>
-                <th className="py-2 px-4 text-right font-medium">Change</th>
-                <th className="py-2 px-4 text-right font-medium">Price Target</th>
-                <th className="py-2 px-4 text-right font-medium">Est. Jump</th>
-                <th className="py-2 px-4 text-left font-medium">Signal</th>
-                <th className="py-2 px-4 text-center font-medium">Chart</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pinnedStocks.map(stock => (
-                <StockTableRow 
-                  key={stock.symbol}
-                  stock={stock}
-                  onUnpin={() => onUnpinStock(stock.symbol)}
-                  onSelect={() => onSelectStock(stock)}
-                />
-              ))}
-            </tbody>
-          </table>
+        <div className="flex gap-4 flex-wrap">
+          {pinnedStocks.map(stock => (
+            <StockCard 
+              key={stock.symbol}
+              stock={stock}
+              onUnpin={() => onUnpinStock(stock.symbol)}
+              onSelect={() => onSelectStock(stock)}
+            />
+          ))}
         </div>
       </Card>
       {WatchlistPickerDialog}

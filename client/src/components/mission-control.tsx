@@ -55,11 +55,25 @@ function formatVolume(volume: number): string {
 }
 
 function calculateLevels(stock: Stock) {
-  const price = stock.price;
-  const volatility = Math.max(Math.abs(stock.changePercent) / 100, 0.02);
+  const currentPrice = stock.price;
+  const volatility = Math.abs(stock.changePercent) / 100;
+  const avgVolatility = Math.max(volatility, 0.02);
+  
+  const isUptrend = stock.changePercent > 0;
+  
+  // Use same calculation as Technical Analysis modal
+  const stopLoss = isUptrend
+    ? currentPrice * (1 - avgVolatility * 1.0)
+    : currentPrice * (1 + avgVolatility * 1.0);
+    
+  const target = isUptrend
+    ? currentPrice * (1 + avgVolatility * 1.5)
+    : currentPrice * (1 - avgVolatility * 1.5);
+  
   return {
-    resistance: (price * (1 + volatility)).toFixed(2),
-    support: (price * (1 - volatility)).toFixed(2),
+    stopLoss: stopLoss.toFixed(2),
+    target: target.toFixed(2),
+    isUptrend,
   };
 }
 
@@ -129,11 +143,11 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
         <div className="grid grid-cols-2 gap-1.5 text-[10px]">
           <div className="flex items-center justify-between p-1.5 rounded bg-rose-500/10 border border-rose-500/20">
             <span className="text-rose-400">Stop Loss</span>
-            <span className="font-bold text-rose-400">${levels.support}</span>
+            <span className="font-bold text-rose-400">${levels.stopLoss}</span>
           </div>
           <div className="flex items-center justify-between p-1.5 rounded bg-emerald-500/10 border border-emerald-500/20">
             <span className="text-emerald-400">Price Target</span>
-            <span className="font-bold text-emerald-400">${levels.resistance}</span>
+            <span className="font-bold text-emerald-400">${levels.target}</span>
           </div>
         </div>
         

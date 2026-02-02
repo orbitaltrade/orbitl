@@ -342,6 +342,9 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
         isOpen={technicalPlayStock !== null}
         onClose={() => setTechnicalPlayStock(null)}
         defaultTab={technicalPlayDefaultTab}
+        onAddToWatchlist={handleToggleWatchlist}
+        isInWatchlist={technicalPlayStock ? watchlistSymbols.includes(technicalPlayStock.symbol) : false}
+        isPending={addToWatchlistMutation.isPending}
       />
 
       <TutorialModal

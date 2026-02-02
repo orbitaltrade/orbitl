@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { X, TrendingUp, TrendingDown, Target, Shield, Zap, BarChart3, Activity, Clock, Volume2, DollarSign, ExternalLink, Rocket, Loader2, AlertTriangle, ChevronDown, ChevronUp, Calendar } from "lucide-react";
+import { X, TrendingUp, TrendingDown, Target, Shield, Zap, BarChart3, Activity, Clock, Volume2, DollarSign, ExternalLink, Rocket, Loader2, AlertTriangle, ChevronDown, ChevronUp, Calendar, Plus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,9 @@ interface TechnicalPlayModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultTab?: "overview" | "range-trade";
+  onAddToWatchlist?: (symbol: string) => void;
+  isInWatchlist?: boolean;
+  isPending?: boolean;
 }
 
 function calculateTechnicalLevels(stock: Stock) {
@@ -136,7 +139,7 @@ interface StockForecast {
 
 type ExpandedSection = "quicktake" | "forecast";
 
-export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range-trade" }: TechnicalPlayModalProps) {
+export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range-trade", onAddToWatchlist, isInWatchlist, isPending }: TechnicalPlayModalProps) {
   const [openSections, setOpenSections] = useState<Set<ExpandedSection>>(new Set<ExpandedSection>(["quicktake", "forecast"]));
   
   if (!isOpen || !stock) return null;
@@ -205,7 +208,15 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range
           </TabsList>
 
           <TabsContent value="range-trade" className="flex-1 overflow-y-auto m-0 p-4 space-y-4">
-            <RangeTradeContent stock={stock} levels={levels} play={play} isPositive={isPositive} />
+            <RangeTradeContent 
+              stock={stock} 
+              levels={levels} 
+              play={play} 
+              isPositive={isPositive}
+              onAddToWatchlist={onAddToWatchlist}
+              isInWatchlist={isInWatchlist}
+              isPending={isPending}
+            />
           </TabsContent>
 
           <TabsContent value="overview" className="flex-1 overflow-y-auto m-0 p-4 space-y-4">
@@ -216,6 +227,9 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range
               setOpenSections={setOpenSections}
               finvizUrl={finvizUrl}
               tradingViewUrl={tradingViewUrl}
+              onAddToWatchlist={onAddToWatchlist}
+              isInWatchlist={isInWatchlist}
+              isPending={isPending}
             />
           </TabsContent>
         </Tabs>
@@ -234,11 +248,14 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range
   );
 }
 
-function RangeTradeContent({ stock, levels, play, isPositive }: { 
+function RangeTradeContent({ stock, levels, play, isPositive, onAddToWatchlist, isInWatchlist, isPending }: { 
   stock: Stock; 
   levels: ReturnType<typeof calculateTechnicalLevels>; 
   play: ReturnType<typeof getPlayType>;
   isPositive: boolean;
+  onAddToWatchlist?: (symbol: string) => void;
+  isInWatchlist?: boolean;
+  isPending?: boolean;
 }) {
   const [showChart, setShowChart] = useState(false);
   
@@ -374,6 +391,33 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
           <p className="text-sm text-foreground mt-1">{stock.news}</p>
         </div>
       )}
+
+      {onAddToWatchlist && (
+        <div className="flex justify-end pt-2 border-t border-white/10">
+          {isInWatchlist ? (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              disabled 
+              className="text-emerald-400 border-emerald-400/30"
+              data-testid="button-already-in-watchlist-technical"
+            >
+              <Check className="h-4 w-4 mr-2" />
+              In Watchlist
+            </Button>
+          ) : (
+            <Button 
+              onClick={() => onAddToWatchlist(stock.symbol)}
+              disabled={isPending}
+              size="sm"
+              data-testid="button-add-to-watchlist-technical"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              {isPending ? "Adding..." : "Add to Watchlist"}
+            </Button>
+          )}
+        </div>
+      )}
     </>
   );
 }
@@ -384,7 +428,10 @@ function StockOverviewContent({
   openSections,
   setOpenSections,
   finvizUrl,
-  tradingViewUrl
+  tradingViewUrl,
+  onAddToWatchlist,
+  isInWatchlist,
+  isPending
 }: { 
   stock: Stock; 
   isPositive: boolean;
@@ -392,6 +439,9 @@ function StockOverviewContent({
   setOpenSections: (v: Set<ExpandedSection>) => void;
   finvizUrl: string;
   tradingViewUrl: string;
+  onAddToWatchlist?: (symbol: string) => void;
+  isInWatchlist?: boolean;
+  isPending?: boolean;
 }) {
   const [showChart, setShowChart] = useState(false);
   
@@ -612,6 +662,33 @@ function StockOverviewContent({
         <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 p-3">
           <span className="text-xs font-semibold text-blue-400">Latest News</span>
           <p className="text-sm text-foreground mt-1">{stock.news}</p>
+        </div>
+      )}
+
+      {onAddToWatchlist && (
+        <div className="flex justify-end pt-2 border-t border-white/10">
+          {isInWatchlist ? (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              disabled 
+              className="text-emerald-400 border-emerald-400/30"
+              data-testid="button-already-in-watchlist"
+            >
+              <Check className="h-4 w-4 mr-2" />
+              In Watchlist
+            </Button>
+          ) : (
+            <Button 
+              onClick={() => onAddToWatchlist(stock.symbol)}
+              disabled={isPending}
+              size="sm"
+              data-testid="button-add-to-watchlist-modal"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              {isPending ? "Adding..." : "Add to Watchlist"}
+            </Button>
+          )}
         </div>
       )}
     </>

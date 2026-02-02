@@ -104,9 +104,9 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
             <h3 className="text-xl font-bold text-primary tracking-wide">{stock.symbol}</h3>
             <p className="text-[10px] text-muted-foreground truncate">{stock.name}</p>
           </div>
-          <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded ${isPositive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
-            {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-            <span className="text-[10px] font-bold">{isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%</span>
+          <div className={`flex items-center gap-1 px-2 py-1 rounded ${isPositive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
+            {isPositive ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+            <span className="text-sm font-bold">{isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%</span>
           </div>
         </div>
         

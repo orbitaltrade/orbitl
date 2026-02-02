@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
-import { Radio, ArrowRight, TrendingUp, TrendingDown } from "lucide-react";
+import { Radio, ArrowRight, ArrowUp, ArrowDown } from "lucide-react";
 import { Link } from "wouter";
 import type { MissionControlSlotWithStock } from "@shared/schema";
 
@@ -54,9 +54,9 @@ export function MissionControlPreview() {
                       {slot.stockSymbol}
                     </span>
                     {isPositive ? (
-                      <TrendingUp className="w-3 h-3 text-green-500" />
+                      <ArrowUp className="w-3 h-3 text-green-500" />
                     ) : (
-                      <TrendingDown className="w-3 h-3 text-red-500" />
+                      <ArrowDown className="w-3 h-3 text-red-500" />
                     )}
                   </div>
                   <div className="text-sm font-semibold">${slot.stock.price.toFixed(2)}</div>

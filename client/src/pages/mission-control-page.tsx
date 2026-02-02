@@ -5,7 +5,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, X, TrendingUp, TrendingDown, Radio, Search, AlertTriangle, ExternalLink } from "lucide-react";
+import { Plus, X, ArrowUp, ArrowDown, Radio, Search, AlertTriangle, ExternalLink } from "lucide-react";
 import type { Stock, MissionControlSlotWithStock } from "@shared/schema";
 import { TechnicalPlayModal } from "@/components/technical-play-modal";
 
@@ -194,9 +194,9 @@ export default function MissionControlPage() {
                     {slot.stockSymbol}
                   </span>
                   {isPositive ? (
-                    <TrendingUp className="w-4 h-4 text-green-500" />
+                    <ArrowUp className="w-4 h-4 text-green-500" />
                   ) : (
-                    <TrendingDown className="w-4 h-4 text-red-500" />
+                    <ArrowDown className="w-4 h-4 text-red-500" />
                   )}
                 </div>
 

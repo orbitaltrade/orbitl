@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage, cycleDemoPhase, setDemoPhase } from "./storage";
-import { insertWatchlistSchema, insertPriceAlertSchema } from "@shared/schema";
+import { insertWatchlistSchema, insertPriceAlertSchema, insertMissionControlSlotSchema } from "@shared/schema";
 import { isAuthenticated } from "./replit_integrations/auth";
 import { finnhubService } from "./finnhub";
 import OpenAI from "openai";
@@ -350,6 +350,62 @@ IMPORTANT: Be realistic and conservative. This is for educational/simulation pur
     } catch (error) {
       console.error("Error generating forecast:", error);
       res.status(500).json({ error: "Failed to generate forecast" });
+    }
+  });
+
+  // Mission Control routes (require authentication)
+  app.get("/api/mission-control", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const userId = user.claims?.sub;
+      const slots = await storage.getMissionControlSlots(userId);
+      res.json(slots);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get mission control slots" });
+    }
+  });
+
+  app.post("/api/mission-control", isAuthenticated, async (req, res) => {
+    try {
+      const parsed = insertMissionControlSlotSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: parsed.error.message });
+      }
+
+      const user = req.user as any;
+      const userId = user.claims?.sub;
+      const { position, stockSymbol } = parsed.data;
+      const slot = await storage.setMissionControlSlot(userId, position, stockSymbol);
+      res.status(201).json(slot);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to set mission control slot" });
+    }
+  });
+
+  app.delete("/api/mission-control/:position", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const userId = user.claims?.sub;
+      const positionParam = Array.isArray(req.params.position) ? req.params.position[0] : req.params.position;
+      const position = parseInt(positionParam, 10);
+      if (isNaN(position) || position < 0 || position > 8) {
+        return res.status(400).json({ error: "Invalid position" });
+      }
+      await storage.removeMissionControlSlot(userId, position);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to remove mission control slot" });
+    }
+  });
+
+  app.delete("/api/mission-control", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const userId = user.claims?.sub;
+      await storage.clearMissionControl(userId);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to clear mission control" });
     }
   });
 

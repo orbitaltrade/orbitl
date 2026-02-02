@@ -293,20 +293,20 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
           </div>
 
           <div className="space-y-6">
-            <PreMarketMovers
-              stocks={allStocks}
-              onSelect={handleStockPreview}
-              isLoading={isStocksLoading}
-              isPreMarket={status.phase === "fueling"}
-              pinnedSymbols={pinnedSymbols}
-              onPinStock={handlePinStock}
-            />
-            
             <WatchlistPanel
               items={watchlist}
               onRemove={handleRemoveFromWatchlist}
               onSelect={handleWatchlistSelect}
               onClearAll={handleClearWatchlist}
+              pinnedSymbols={pinnedSymbols}
+              onPinStock={handlePinStock}
+            />
+            
+            <PreMarketMovers
+              stocks={allStocks}
+              onSelect={handleStockPreview}
+              isLoading={isStocksLoading}
+              isPreMarket={status.phase === "fueling"}
               pinnedSymbols={pinnedSymbols}
               onPinStock={handlePinStock}
             />

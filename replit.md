@@ -6,7 +6,15 @@ Moonshot Elite is a luxury trading dashboard application designed to solve analy
 
 The application features a high-end, black-and-gold SpaceX mission control aesthetic with time-based market phases (Fueling, Liftoff, Orbit, Closed), curated "Mission Packs" for pre-built trading strategies, watchlist management, AI-powered stock insights (Quick Take), 1-Day Move Forecasts, Technical Play analysis, and sortable stock tables using OpenAI integration via Replit AI Integrations. This is a pure analysis tool without simulated trading functionality.
 
-## Recent Changes (January 31, 2026)
+## Recent Changes (February 2, 2026)
+
+- Added Mission Control feature: full-page 3x3 grid for active day trading
+- Mission Control layout persists to PostgreSQL per user (missionControlSlots table)
+- Added navigation bar to switch between Dashboard and Mission Control pages
+- Real-time price updates in Mission Control via existing SSE stream
+- Grid viewable without login; adding stocks requires authentication
+
+## Previous Changes (January 31, 2026)
 
 - Removed simulated trading features: PositionsPanel, MissionReport, and TradeModal components
 - Removed portfolio management, position tracking, and trade history functionality  

@@ -47,24 +47,36 @@ function calculatePriceLevels(stock: Stock) {
   const volatility = Math.abs(stock.changePercent) / 100;
   const avgVolatility = Math.max(volatility, 0.02);
   
-  // Calculate support and resistance levels
-  const resistance1 = currentPrice * (1 + avgVolatility * 1.0);
-  const resistance2 = currentPrice * (1 + avgVolatility * 2.0);
-  const support1 = currentPrice * (1 - avgVolatility * 1.0);
-  const support2 = currentPrice * (1 - avgVolatility * 2.0);
+  const isUptrend = stock.changePercent > 0;
+  
+  // Direction-aware calculations matching Technical Analysis modal
+  const stopLoss1 = isUptrend
+    ? currentPrice * (1 - avgVolatility * 1.0)
+    : currentPrice * (1 + avgVolatility * 1.0);
+  const stopLoss2 = isUptrend
+    ? currentPrice * (1 - avgVolatility * 1.5)
+    : currentPrice * (1 + avgVolatility * 1.5);
+    
+  const target1 = isUptrend
+    ? currentPrice * (1 + avgVolatility * 1.5)
+    : currentPrice * (1 - avgVolatility * 1.5);
+  const target2 = isUptrend
+    ? currentPrice * (1 + avgVolatility * 2.5)
+    : currentPrice * (1 - avgVolatility * 2.5);
   
   // 52-week approximations based on current volatility
   const high52w = currentPrice * (1 + avgVolatility * 8);
   const low52w = currentPrice * (1 - avgVolatility * 6);
   
   return {
-    resistance2: resistance2.toFixed(2),
-    resistance1: resistance1.toFixed(2),
+    target2: target2.toFixed(2),
+    target1: target1.toFixed(2),
     current: currentPrice.toFixed(2),
-    support1: support1.toFixed(2),
-    support2: support2.toFixed(2),
+    stopLoss1: stopLoss1.toFixed(2),
+    stopLoss2: stopLoss2.toFixed(2),
     high52w: high52w.toFixed(2),
     low52w: low52w.toFixed(2),
+    isUptrend,
   };
 }
 
@@ -389,11 +401,11 @@ export function StockPreviewModal({
                   <div className="space-y-1">
                     <div className="flex items-center justify-between py-1.5 px-2 rounded bg-emerald-500/10 border border-emerald-500/20">
                       <span className="text-xs font-medium text-emerald-400">Price Target 2</span>
-                      <span className="text-sm font-bold text-emerald-400">${levels.resistance2}</span>
+                      <span className="text-sm font-bold text-emerald-400">${levels.target2}</span>
                     </div>
                     <div className="flex items-center justify-between py-1.5 px-2 rounded bg-emerald-500/10 border border-emerald-500/20">
                       <span className="text-xs font-medium text-emerald-400">Price Target 1</span>
-                      <span className="text-sm font-bold text-emerald-400">${levels.resistance1}</span>
+                      <span className="text-sm font-bold text-emerald-400">${levels.target1}</span>
                     </div>
                   </div>
                   
@@ -407,11 +419,11 @@ export function StockPreviewModal({
                   <div className="space-y-1">
                     <div className="flex items-center justify-between py-1.5 px-2 rounded bg-rose-500/10 border border-rose-500/20">
                       <span className="text-xs font-medium text-rose-400">Stop Loss 1</span>
-                      <span className="text-sm font-bold text-rose-400">${levels.support1}</span>
+                      <span className="text-sm font-bold text-rose-400">${levels.stopLoss1}</span>
                     </div>
                     <div className="flex items-center justify-between py-1.5 px-2 rounded bg-rose-500/10 border border-rose-500/20">
                       <span className="text-xs font-medium text-rose-400">Stop Loss 2</span>
-                      <span className="text-sm font-bold text-rose-400">${levels.support2}</span>
+                      <span className="text-sm font-bold text-rose-400">${levels.stopLoss2}</span>
                     </div>
                   </div>
                 </div>

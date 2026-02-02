@@ -17,30 +17,36 @@ export function Header({ currentTime, onOpenSettings, onOpenTutorial }: HeaderPr
       <div className="flex h-16 items-center justify-between px-6">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="flex h-10 w-10 items-center justify-center bg-gradient-to-br from-primary/25 to-primary/5 border border-primary/40 gold-glow" style={{ borderRadius: '4px' }}>
-                <Rocket className="h-5 w-5 text-primary" />
-              </div>
-              {/* Orbiting circle */}
-              <div 
-                className="absolute inset-0 animate-spin pointer-events-none"
-                style={{ animationDuration: '4s' }}
-              >
-                <div 
-                  className="absolute w-2 h-2 rounded-full bg-primary"
-                  style={{ 
-                    top: '-4px',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    boxShadow: '0 0 8px 2px rgba(247, 181, 0, 0.7)'
-                  }}
-                />
-              </div>
+            <div className="flex h-10 w-10 items-center justify-center bg-gradient-to-br from-primary/25 to-primary/5 border border-primary/40 gold-glow" style={{ borderRadius: '4px' }}>
+              <Rocket className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-luxury" data-testid="text-app-title">
-                <span className="text-gold-gradient">ORBITL</span>
-              </h1>
+              <div className="relative inline-block">
+                <h1 className="text-lg font-bold tracking-luxury" data-testid="text-app-title">
+                  <span className="text-gold-gradient">ORBITL</span>
+                </h1>
+                {/* Orbiting circle around the word */}
+                <div 
+                  className="absolute inset-0 animate-spin pointer-events-none"
+                  style={{ 
+                    animationDuration: '4s',
+                    width: 'calc(100% + 16px)',
+                    height: 'calc(100% + 16px)',
+                    top: '-8px',
+                    left: '-8px'
+                  }}
+                >
+                  <div 
+                    className="absolute w-1.5 h-1.5 rounded-full bg-primary"
+                    style={{ 
+                      top: '0',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      boxShadow: '0 0 6px 2px rgba(247, 181, 0, 0.7)'
+                    }}
+                  />
+                </div>
+              </div>
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground" data-testid="text-app-subtitle">Trading Tool</p>
             </div>
           </div>

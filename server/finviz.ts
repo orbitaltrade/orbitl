@@ -354,6 +354,66 @@ class FinvizService {
     });
   }
 
+  // ACCELERATE pack: High relative volume movers (unusual activity)
+  async fetchHighVolumeMoves(): Promise<Stock[]> {
+    try {
+      const url = "https://finviz.com/screener.ashx?v=111&s=ta_unusualvolume&o=-change";
+      const stocks = await this.fetchFromUrl(url);
+      console.log(`[Finviz] Fetched ${stocks.length} unusual volume stocks`);
+      return stocks.filter(s => s.changePercent > 3); // Only positive movers
+    } catch (error) {
+      console.error("[Finviz] High volume fetch failed:", error);
+      return [];
+    }
+  }
+
+  // ORBIT pack: Large cap stocks with momentum
+  async fetchLargeCapMovers(): Promise<Stock[]> {
+    try {
+      // Large cap ($10B+) with positive change
+      const url = "https://finviz.com/screener.ashx?v=111&f=cap_large,ta_change_u&o=-change";
+      const stocks = await this.fetchFromUrl(url);
+      console.log(`[Finviz] Fetched ${stocks.length} large cap movers`);
+      return stocks.filter(s => s.marketCap > 100000000000); // 100B+
+    } catch (error) {
+      console.error("[Finviz] Large cap fetch failed:", error);
+      return [];
+    }
+  }
+
+  // RE-ENTRY pack: Low volatility, stable stocks
+  async fetchLowVolatilityStocks(): Promise<Stock[]> {
+    try {
+      // Mega cap stocks with small daily moves
+      const url = "https://finviz.com/screener.ashx?v=111&f=cap_mega&o=change";
+      const stocks = await this.fetchFromUrl(url);
+      console.log(`[Finviz] Fetched ${stocks.length} mega cap stocks`);
+      // Filter for small daily moves (stable)
+      return stocks.filter(s => Math.abs(s.changePercent) < 2);
+    } catch (error) {
+      console.error("[Finviz] Low volatility fetch failed:", error);
+      return [];
+    }
+  }
+
+  private async fetchFromUrl(url: string): Promise<Stock[]> {
+    const headers: Record<string, string> = {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "Accept": "text/html,application/xhtml+xml",
+      "Referer": "https://finviz.com/"
+    };
+
+    if (this.apiKey) {
+      headers["Cookie"] = `api_token=${this.apiKey}`;
+    }
+
+    const response = await fetch(url, { headers });
+    if (!response.ok) return [];
+
+    const html = await response.text();
+    return this.parseScreenerHtml(html);
+  }
+
   clearCache(): void {
     this.cachedStocks = [];
     this.lastFetch = 0;

@@ -361,15 +361,48 @@ export class MemStorage implements IStorage {
       return lottoStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 10);
     }
     
-    const stocks = liveStocks;
-    
-    if (!packId) return stocks;
+    if (!packId) return liveStocks;
+
+    // Helper to enhance FinViz stocks with real-time Finnhub data
+    const enhanceWithFinnhub = (stocks: Stock[]): Stock[] => {
+      // Subscribe discovered stocks to Finnhub WebSocket
+      const symbols = stocks.map((s: Stock) => s.symbol);
+      finnhubService.subscribeToSymbols(symbols);
+      
+      return stocks.map((stock: Stock) => {
+        const livePrice = finnhubService.getLastPrice(stock.symbol);
+        if (livePrice && livePrice.price > 0) {
+          const prevClose = stock.price / (1 + stock.changePercent / 100);
+          const newChange = livePrice.price - prevClose;
+          const newChangePercent = (newChange / prevClose) * 100;
+          return {
+            ...stock,
+            price: livePrice.price,
+            change: newChange,
+            changePercent: newChangePercent,
+            volume: livePrice.volume > 0 ? livePrice.volume : stock.volume
+          };
+        }
+        return stock;
+      });
+    };
 
     switch (packId) {
       case "bluechip": {
-        // ACCELERATE: High Float Rotation - High volume + significant price movement
-        // Stocks with high relative volume and positive movement
-        const accelerateStocks = stocks.filter((s: Stock) => 
+        // ACCELERATE: High volume movers - unusual activity
+        try {
+          console.log("[Storage] Fetching ACCELERATE stocks from FinViz...");
+          const finvizStocks = await finvizService.fetchHighVolumeMoves();
+          if (finvizStocks.length > 0) {
+            console.log(`[Storage] Found ${finvizStocks.length} high volume movers from FinViz`);
+            const enhanced = enhanceWithFinnhub(finvizStocks);
+            return enhanced.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
+          }
+        } catch (error) {
+          console.error("[Storage] FinViz ACCELERATE fetch failed:", error);
+        }
+        // Fallback to Finnhub
+        const accelerateStocks = liveStocks.filter((s: Stock) => 
           s.relativeVolume > 2 && s.changePercent > 3
         );
         return accelerateStocks.sort((a: Stock, b: Stock) => 
@@ -377,18 +410,42 @@ export class MemStorage implements IStorage {
         ).slice(0, 10);
       }
       case "squeeze": {
-        // ORBIT: Big Tech - Large cap stocks with volume
-        let bigTech = stocks.filter((s: Stock) => s.marketCap > 200000000000 && s.relativeVolume > 1.5);
+        // ORBIT: Big Tech - Large cap stocks with momentum
+        try {
+          console.log("[Storage] Fetching ORBIT stocks from FinViz...");
+          const finvizStocks = await finvizService.fetchLargeCapMovers();
+          if (finvizStocks.length > 0) {
+            console.log(`[Storage] Found ${finvizStocks.length} large cap movers from FinViz`);
+            const enhanced = enhanceWithFinnhub(finvizStocks);
+            return enhanced.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
+          }
+        } catch (error) {
+          console.error("[Storage] FinViz ORBIT fetch failed:", error);
+        }
+        // Fallback to Finnhub
+        let bigTech = liveStocks.filter((s: Stock) => s.marketCap > 200000000000 && s.relativeVolume > 1.5);
         if (bigTech.length === 0) {
-          // Fallback: largest market cap stocks
-          bigTech = stocks.filter((s: Stock) => s.marketCap > 100000000000);
+          bigTech = liveStocks.filter((s: Stock) => s.marketCap > 100000000000);
         }
         return bigTech.sort((a: Stock, b: Stock) => b.relativeVolume - a.relativeVolume).slice(0, 10);
       }
       case "safe": {
-        // Safe: Large cap, low volatility stocks with small daily moves
-        // Big companies with stable prices (less than 2% daily movement)
-        const safeStocks = stocks.filter((s: Stock) => 
+        // RE-ENTRY: Low volatility, stable mega-cap stocks
+        try {
+          console.log("[Storage] Fetching RE-ENTRY stocks from FinViz...");
+          const finvizStocks = await finvizService.fetchLowVolatilityStocks();
+          if (finvizStocks.length > 0) {
+            console.log(`[Storage] Found ${finvizStocks.length} stable stocks from FinViz`);
+            const enhanced = enhanceWithFinnhub(finvizStocks);
+            return enhanced.sort((a: Stock, b: Stock) => 
+              Math.abs(a.changePercent) - Math.abs(b.changePercent)
+            ).slice(0, 15);
+          }
+        } catch (error) {
+          console.error("[Storage] FinViz RE-ENTRY fetch failed:", error);
+        }
+        // Fallback to Finnhub
+        const safeStocks = liveStocks.filter((s: Stock) => 
           s.marketCap > 100000000000 && Math.abs(s.changePercent) < 2
         );
         return safeStocks.sort((a: Stock, b: Stock) => 
@@ -396,7 +453,7 @@ export class MemStorage implements IStorage {
         ).slice(0, 10);
       }
       default:
-        return stocks;
+        return liveStocks;
     }
   }
 

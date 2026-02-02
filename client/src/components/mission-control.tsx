@@ -77,125 +77,89 @@ function calculateLevels(stock: Stock) {
   };
 }
 
-function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () => void; onSelect: () => void }) {
-  const { signal, reason, color } = getSignal(stock);
-  const levels = calculateLevels(stock);
-  const isPositive = stock.changePercent >= 0;
-  
-  const signalColors: Record<SignalType, string> = {
-    BUY: "bg-emerald-500/20 text-emerald-400 border-emerald-500/50",
-    HOLD: "bg-blue-500/20 text-blue-400 border-blue-500/50",
-    WAIT: "bg-amber-500/20 text-amber-400 border-amber-500/50",
-    CAUTION: "bg-rose-500/20 text-rose-400 border-rose-500/50",
-  };
-
-  const signalIconColors: Record<SignalType, string> = {
-    BUY: "text-emerald-400",
-    HOLD: "text-blue-400",
-    WAIT: "text-amber-400",
-    CAUTION: "text-rose-400",
-  };
-  
-  const signalIcons: Record<SignalType, typeof Rocket> = {
-    BUY: Rocket,
-    HOLD: Clock,
-    WAIT: AlertTriangle,
-    CAUTION: AlertTriangle,
-  };
-  
-  const SignalIcon = signalIcons[signal];
-
-  return (
-    <div 
-      className="group relative flex-1 min-w-[250px] rounded-lg border border-white/20 bg-gradient-to-b from-white/5 to-black/50 p-3 cursor-pointer hover:border-white/40 transition-all"
-      onClick={onSelect}
-      data-testid={`mission-panel-${stock.symbol}`}
-    >
-      <button
-        onClick={(e) => { e.stopPropagation(); onUnpin(); }}
-        className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100"
-        data-testid={`button-unpin-${stock.symbol}`}
-      >
-        <X className="h-4 w-4 text-muted-foreground" />
-      </button>
-      
-      <div className="space-y-2">
-        <div className="flex items-start gap-2">
-          <div className="flex-1">
-            <h3 className="text-xl font-bold text-primary tracking-wide">{stock.symbol}</h3>
-            <p className="text-[10px] text-muted-foreground truncate">{stock.name}</p>
-          </div>
-          <div className={`flex items-center gap-1 px-2 py-1 rounded ${isPositive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
-            {isPositive ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
-            <span className="text-sm font-bold">{isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%</span>
-          </div>
-        </div>
-        
-        <div className="text-center py-1">
-          <div className="text-3xl font-bold text-foreground tracking-tight">
-            ${formatPrice(stock.price)}
-          </div>
-          <div className={`text-xs font-medium ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
-            {isPositive ? '+' : ''}${stock.change.toFixed(2)} today
-          </div>
-        </div>
-        
-        <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-          <div className="flex items-center justify-between p-1.5 rounded bg-rose-500/10 border border-rose-500/20">
-            <span className="text-rose-400">Stop Loss</span>
-            <span className="font-bold text-rose-400">${levels.stopLoss}</span>
-          </div>
-          <div className="flex items-center justify-between p-1.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-            <span className="text-emerald-400">Price Target</span>
-            <span className="font-bold text-emerald-400">${levels.target}</span>
-          </div>
-        </div>
-        
-        <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-          <span>Vol: {formatVolume(stock.volume)}</span>
-          <span>•</span>
-          <span>RVol: {stock.relativeVolume?.toFixed(1) || 'N/A'}x</span>
-        </div>
-        
-        <div className={`flex items-center justify-between p-2 rounded-lg border ${signalColors[signal]}`}>
-          <div className="flex items-center gap-1.5">
-            <SignalIcon className="h-4 w-4" />
-            <div>
-              <div className="text-base font-black tracking-wider">{signal}</div>
-              <div className="text-[10px] opacity-80">{reason}</div>
-            </div>
-          </div>
-          <a 
-            href={`https://www.tradingview.com/chart/?symbol=${stock.symbol}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="p-1.5 rounded hover:bg-white/10 transition-colors"
-            data-testid={`link-chart-${stock.symbol}`}
-          >
-            <BarChart3 className={`h-5 w-5 ${signalIconColors[signal]}`} />
-          </a>
-        </div>
-      </div>
-    </div>
-  );
+function getSignalLabel(signal: SignalType): string {
+  switch (signal) {
+    case "BUY": return "BULLISH";
+    case "HOLD": return "NEUTRAL";
+    case "WAIT": return "CAUTIOUS";
+    case "CAUTION": return "BEARISH";
+    default: return "NEUTRAL";
+  }
 }
 
-function EmptySlot({ onAdd }: { onAdd: () => void }) {
+function StockTableRow({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () => void; onSelect: () => void }) {
+  const { signal } = getSignal(stock);
+  const levels = calculateLevels(stock);
+  const isPositive = stock.changePercent >= 0;
+  const target = parseFloat(levels.target);
+  const estJump = target - stock.price;
+  
+  const signalColors: Record<SignalType, string> = {
+    BUY: "bg-emerald-500/30 text-emerald-400 border-emerald-500/50",
+    HOLD: "bg-blue-500/30 text-blue-400 border-blue-500/50",
+    WAIT: "bg-amber-500/30 text-amber-400 border-amber-500/50",
+    CAUTION: "bg-rose-500/30 text-rose-400 border-rose-500/50",
+  };
+
+  const tradingViewUrl = `https://www.tradingview.com/chart/?symbol=${stock.symbol}`;
+
   return (
-    <div 
-      className="flex-1 min-w-[280px] rounded-lg border-2 border-dashed border-muted/30 bg-muted/5 p-4 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-white/5 transition-all min-h-[280px]"
-      onClick={onAdd}
-      data-testid="button-add-mission-stock"
+    <tr 
+      className="group border-b border-white/5 hover:bg-white/5 transition-colors cursor-pointer"
+      onClick={onSelect}
+      data-testid={`mission-row-${stock.symbol}`}
     >
-      <div className="w-12 h-12 rounded-full border-2 border-dashed border-green-500/50 flex items-center justify-center">
-        <Plus className="h-6 w-6 text-green-500" />
-      </div>
-      <div className="text-center">
-        <p className="text-sm font-medium text-muted-foreground">Add Stock</p>
-        <p className="text-xs text-muted-foreground/60">Pin from table or watchlist</p>
-      </div>
-    </div>
+      <td className="py-3 px-4">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={(e) => { e.stopPropagation(); onUnpin(); }}
+            className="p-1 rounded-full hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100"
+            data-testid={`button-unpin-${stock.symbol}`}
+          >
+            <X className="h-3 w-3 text-muted-foreground" />
+          </button>
+          <div>
+            <span className="font-bold text-primary">{stock.symbol}</span>
+            <p className="text-[10px] text-muted-foreground">{stock.name}</p>
+          </div>
+        </div>
+      </td>
+      <td className="py-3 px-4 text-right font-mono font-medium text-foreground">
+        ${formatPrice(stock.price)}
+      </td>
+      <td className="py-3 px-4 text-right">
+        <span className={`font-mono font-medium flex items-center justify-end gap-1 ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+          {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+          {isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%
+        </span>
+      </td>
+      <td className="py-3 px-4 text-right font-mono font-medium text-emerald-400">
+        ${levels.target}
+      </td>
+      <td className="py-3 px-4 text-right font-mono font-medium text-emerald-400">
+        {estJump >= 0 ? '+' : ''}${estJump.toFixed(2)}
+      </td>
+      <td className="py-3 px-4">
+        <Badge 
+          variant="outline" 
+          className={`text-xs font-semibold ${signalColors[signal]}`}
+        >
+          {getSignalLabel(signal)}
+        </Badge>
+      </td>
+      <td className="py-3 px-4 text-center">
+        <a 
+          href={tradingViewUrl} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex p-1.5 rounded hover:bg-white/10 transition-colors text-muted-foreground hover:text-primary"
+          data-testid={`chart-link-${stock.symbol}`}
+        >
+          <BarChart3 className="h-4 w-4" />
+        </a>
+      </td>
+    </tr>
   );
 }
 
@@ -208,8 +172,6 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
   const pinnedStocks = pinnedSymbols
     .map(symbol => stocks.find(s => s.symbol === symbol))
     .filter((s): s is Stock => s !== undefined);
-  
-  const emptySlots = Math.max(0, 3 - pinnedStocks.length);
   
   // Filter out already pinned stocks from watchlist
   const availableWatchlist = watchlist.filter(item => !pinnedSymbols.includes(item.stock.symbol));
@@ -394,21 +356,31 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
     return (
       <>
         <Card className="p-4 bg-card/50 border-primary/20">
-          <div className="flex items-center gap-2 mb-4">
-            <Target className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-bold text-primary tracking-wide">MISSION CONTROL</h2>
-            <Badge variant="outline" className="ml-2 text-xs border-primary/30 text-primary/70">
-              Pin up to 3 stocks
-            </Badge>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Target className="h-5 w-5 text-primary" />
+              <h2 className="text-lg font-bold text-primary tracking-wide">MISSION CONTROL</h2>
+              <Badge variant="outline" className="ml-2 text-xs border-primary/30 text-primary/70">
+                Pin up to 3 stocks
+              </Badge>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowWatchlistPicker(true)}
+              className="border-primary/30 text-primary hover:bg-primary/10"
+              data-testid="button-add-mission-stock"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Stock
+            </Button>
           </div>
-          <div className="flex gap-4 flex-wrap">
-            <EmptySlot onAdd={() => setShowWatchlistPicker(true)} />
-            <EmptySlot onAdd={() => setShowWatchlistPicker(true)} />
-            <EmptySlot onAdd={() => setShowWatchlistPicker(true)} />
+          <div className="rounded-lg border border-white/10 bg-black/20 p-8 text-center">
+            <Target className="h-10 w-10 mx-auto text-muted-foreground/30 mb-3" />
+            <p className="text-sm text-muted-foreground">
+              No stocks pinned yet. Add from your watchlist or use the pin icon on any stock.
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mt-4 text-center">
-            Click to add from your watchlist, or use the pin icon on any stock
-          </p>
         </Card>
         {WatchlistPickerDialog}
       </>
@@ -418,26 +390,52 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
   return (
     <>
       <Card className="p-4 bg-card/50 border-primary/20">
-        <div className="flex items-center gap-2 mb-4">
-          <Target className="h-5 w-5 text-primary" />
-          <h2 className="text-lg font-bold text-primary tracking-wide">MISSION CONTROL</h2>
-          <Badge variant="outline" className="ml-2 text-xs border-primary/30 text-primary/70">
-            {pinnedStocks.length}/3 stocks
-          </Badge>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Target className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-bold text-primary tracking-wide">MISSION CONTROL</h2>
+            <Badge variant="outline" className="ml-2 text-xs border-primary/30 text-primary/70">
+              {pinnedStocks.length}/3 stocks
+            </Badge>
+          </div>
+          {pinnedStocks.length < 3 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowWatchlistPicker(true)}
+              className="border-primary/30 text-primary hover:bg-primary/10"
+              data-testid="button-add-mission-stock"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Stock
+            </Button>
+          )}
         </div>
         
-        <div className="flex gap-4 flex-wrap">
-          {pinnedStocks.map(stock => (
-            <StockPanel 
-              key={stock.symbol}
-              stock={stock}
-              onUnpin={() => onUnpinStock(stock.symbol)}
-              onSelect={() => onSelectStock(stock)}
-            />
-          ))}
-          {Array.from({ length: emptySlots }).map((_, i) => (
-            <EmptySlot key={`empty-${i}`} onAdd={() => setShowWatchlistPicker(true)} />
-          ))}
+        <div className="rounded-lg border border-white/10 overflow-hidden">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-white/5 text-xs text-muted-foreground uppercase tracking-wider">
+                <th className="py-2 px-4 text-left font-medium">Symbol</th>
+                <th className="py-2 px-4 text-right font-medium">Price</th>
+                <th className="py-2 px-4 text-right font-medium">Change</th>
+                <th className="py-2 px-4 text-right font-medium">Price Target</th>
+                <th className="py-2 px-4 text-right font-medium">Est. Jump</th>
+                <th className="py-2 px-4 text-left font-medium">Signal</th>
+                <th className="py-2 px-4 text-center font-medium">Chart</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pinnedStocks.map(stock => (
+                <StockTableRow 
+                  key={stock.symbol}
+                  stock={stock}
+                  onUnpin={() => onUnpinStock(stock.symbol)}
+                  onSelect={() => onSelectStock(stock)}
+                />
+              ))}
+            </tbody>
+          </table>
         </div>
       </Card>
       {WatchlistPickerDialog}

@@ -126,15 +126,20 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
             <h3 className="text-xl font-bold text-primary tracking-wide">{stock.symbol}</h3>
             <p className="text-[10px] text-muted-foreground truncate">{stock.name}</p>
           </div>
-          <div className={`flex items-center gap-1 px-2 py-1 rounded ${isPositive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
-            {isPositive ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
-            <span className="text-sm font-bold">{isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%</span>
-          </div>
+          <Badge 
+            variant="outline" 
+            className={`text-[10px] px-2 py-0.5 font-bold border ${signalColors[signal]}`}
+          >
+            {signal}
+          </Badge>
         </div>
         
         <div className="text-center py-1">
           <div className="text-3xl font-bold text-foreground tracking-tight">
             ${formatPrice(stock.price)}
+          </div>
+          <div className={`text-xs font-medium ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+            {isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%
           </div>
         </div>
         
@@ -149,25 +154,6 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
               {estJump >= 0 ? '+' : ''}${estJump.toFixed(2)}
             </span>
           </div>
-        </div>
-        
-        <div className={`flex items-center justify-between p-2 rounded-lg border ${signalColors[signal]}`}>
-          <div className="flex items-center gap-1.5">
-            <SignalIcon className="h-4 w-4" />
-            <div>
-              <div className="text-sm font-black tracking-wider">{signal}</div>
-            </div>
-          </div>
-          <a 
-            href={`https://www.tradingview.com/chart/?symbol=${stock.symbol}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="p-1.5 rounded hover:bg-white/10 transition-colors"
-            data-testid={`link-chart-${stock.symbol}`}
-          >
-            <BarChart3 className={`h-5 w-5 ${signalIconColors[signal]}`} />
-          </a>
         </div>
       </div>
     </div>

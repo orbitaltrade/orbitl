@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { X, Plus, Target, TrendingUp, TrendingDown, Zap, AlertTriangle, Clock, Rocket, Eye, ArrowUpDown, Search } from "lucide-react";
+import { X, Plus, Target, TrendingUp, TrendingDown, AlertTriangle, Clock, Rocket, Eye, ArrowUpDown, Search, BarChart3 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -144,7 +144,16 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
               <div className="text-[10px] opacity-80">{reason}</div>
             </div>
           </div>
-          <Zap className="h-6 w-6 opacity-50" />
+          <a 
+            href={`https://www.tradingview.com/chart/?symbol=${stock.symbol}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="p-1.5 rounded hover:bg-white/10 transition-colors"
+            data-testid={`link-chart-${stock.symbol}`}
+          >
+            <BarChart3 className="h-5 w-5 text-primary" />
+          </a>
         </div>
       </div>
     </div>

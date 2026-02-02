@@ -90,7 +90,7 @@ export default function Dashboard() {
   });
 
   const { data: missionControlSlots = [] } = useQuery<MissionControlSlotWithStock[]>({
-    queryKey: ["/api/mission-control/slots"],
+    queryKey: ["/api/mission-control"],
     enabled: isAuthenticated,
   });
 
@@ -154,14 +154,14 @@ export default function Dashboard() {
     mutationFn: async (stockSymbol: string) => {
       // Find the first empty slot
       const emptySlotIndex = missionControlSlots.findIndex(slot => !slot.stockSymbol);
-      const slotIndex = emptySlotIndex >= 0 ? emptySlotIndex : missionControlSlots.length;
-      return apiRequest("POST", "/api/mission-control/slots", { 
-        slotIndex, 
+      const position = emptySlotIndex >= 0 ? emptySlotIndex : missionControlSlots.length;
+      return apiRequest("POST", "/api/mission-control", { 
+        position, 
         stockSymbol 
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/mission-control/slots"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/mission-control"] });
       toast({
         title: "Added to Mission Control",
         description: "Stock has been added to your Mission Control grid.",

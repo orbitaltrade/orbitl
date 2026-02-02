@@ -181,7 +181,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
                 className="w-full py-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors uppercase tracking-wider"
                 data-testid="button-see-more-watchlist"
               >
-                SEE MORE ({items.length - 4} more)
+                OPEN ALL ({items.length} stocks)
               </button>
             )}
           </div>

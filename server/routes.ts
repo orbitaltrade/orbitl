@@ -200,7 +200,8 @@ export async function registerRoutes(
 
   app.delete("/api/watchlist", isAuthenticated, async (req, res) => {
     try {
-      const userId = (req as any).user?.id;
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }

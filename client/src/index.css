@@ -283,27 +283,27 @@
     animation: green-pulse 2s ease-in-out infinite;
   }
 
-  /* Elliptical orbit animation - horizontal oval */
+  /* Tight circular orbit animation */
   @keyframes orbit-ellipse {
     0% {
-      transform: translateX(45px) translateY(0);
+      transform: translateX(20px) translateY(0);
     }
     25% {
-      transform: translateX(0) translateY(-8px);
+      transform: translateX(0) translateY(-12px);
     }
     50% {
-      transform: translateX(-45px) translateY(0);
+      transform: translateX(-20px) translateY(0);
     }
     75% {
-      transform: translateX(0) translateY(8px);
+      transform: translateX(0) translateY(12px);
     }
     100% {
-      transform: translateX(45px) translateY(0);
+      transform: translateX(20px) translateY(0);
     }
   }
 
   .orbit-ellipse {
-    animation: orbit-ellipse 4s linear infinite;
+    animation: orbit-ellipse 3s linear infinite;
   }
 
   /* Shimmer effect for loading */

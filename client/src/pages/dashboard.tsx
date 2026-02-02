@@ -4,7 +4,7 @@ import { Header } from "@/components/header";
 import { ChronoTrigger } from "@/components/chrono-trigger";
 import { MissionPacks } from "@/components/mission-packs";
 import { FlightCommander } from "@/components/flight-commander";
-import { MissionControl } from "@/components/mission-control";
+import { MissionControlPreview } from "@/components/mission-control-preview";
 import { StockTable } from "@/components/stock-table";
 import { StockSearch } from "@/components/stock-search";
 import { WatchlistPanel } from "@/components/watchlist-panel";
@@ -38,41 +38,6 @@ export default function Dashboard() {
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
-  const [pinnedSymbols, setPinnedSymbols] = useState<string[]>(() => {
-    const saved = localStorage.getItem("pinnedStocks");
-    return saved ? JSON.parse(saved) : [];
-  });
-
-  useEffect(() => {
-    localStorage.setItem("pinnedStocks", JSON.stringify(pinnedSymbols));
-  }, [pinnedSymbols]);
-
-  const handlePinStock = useCallback((symbol: string) => {
-    setPinnedSymbols(prev => {
-      if (prev.includes(symbol)) return prev;
-      if (prev.length >= 3) {
-        toast({
-          title: "Mission Control Full",
-          description: "Unpin a stock first to add a new one (max 3).",
-          variant: "destructive",
-        });
-        return prev;
-      }
-      toast({
-        title: "Stock Pinned",
-        description: `${symbol} added to Mission Control.`,
-      });
-      return [...prev, symbol];
-    });
-  }, [toast]);
-
-  const handleUnpinStock = useCallback((symbol: string) => {
-    setPinnedSymbols(prev => prev.filter(s => s !== symbol));
-    toast({
-      title: "Stock Unpinned",
-      description: `${symbol} removed from Mission Control.`,
-    });
-  }, [toast]);
 
   useEffect(() => {
     const updateTime = () => {
@@ -255,14 +220,6 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
           onSelectPack={handleSelectPack}
         />
 
-        <MissionControl
-          stocks={allStocks}
-          pinnedSymbols={pinnedSymbols}
-          onPinStock={handlePinStock}
-          onUnpinStock={handleUnpinStock}
-          onSelectStock={handleViewTechnicalPlay}
-          watchlist={watchlist}
-        />
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
@@ -293,13 +250,13 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
           </div>
 
           <div className="space-y-6">
+            <MissionControlPreview />
+            
             <WatchlistPanel
               items={watchlist}
               onRemove={handleRemoveFromWatchlist}
               onSelect={handleWatchlistSelect}
               onClearAll={handleClearWatchlist}
-              pinnedSymbols={pinnedSymbols}
-              onPinStock={handlePinStock}
             />
             
             <PreMarketMovers
@@ -307,16 +264,12 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
               onSelect={handleStockPreview}
               isLoading={isStocksLoading}
               isPreMarket={status.phase === "fueling"}
-              pinnedSymbols={pinnedSymbols}
-              onPinStock={handlePinStock}
             />
             
             <TopMoonshots
               stocks={allStocks}
               onSelect={handleViewTechnicalPlay}
               isLoading={isStocksLoading}
-              pinnedSymbols={pinnedSymbols}
-              onPinStock={handlePinStock}
             />
           </div>
         </div>

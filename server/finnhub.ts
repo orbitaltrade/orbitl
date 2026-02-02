@@ -28,14 +28,17 @@ interface FinnhubProfile {
 }
 
 // Mix of big movers, small caps, and penny stocks for different mission packs
-// Total: 31 stocks (extra buffer in case one fails to load)
+// Total: ~50 stocks to cover all mission pack categories
 const TOP_STOCKS = [
   // Big Tech / Blue Chip (10 stocks)
   "NVDA", "TSLA", "AAPL", "AMD", "META", "GOOGL", "MSFT", "AMZN", "NFLX", "DIS",
-  // Mid caps and growth stocks (11 stocks - includes backup)
-  "COIN", "RIVN", "SHOP", "CRWD", "ROKU", "SNAP", "UBER", "LYFT", "PLTR", "SOFI", "NET",
-  // Small caps and additional tickers (10 stocks)
-  "SNDL", "CLOV", "BB", "NIO", "LCID", "SPY", "QQQ", "PYPL", "INTC", "BA"
+  // Mid caps and growth stocks (10 stocks)
+  "COIN", "RIVN", "SHOP", "CRWD", "ROKU", "SNAP", "UBER", "LYFT", "PLTR", "SOFI",
+  // Small caps (10 stocks)
+  "NIO", "LCID", "BB", "CLOV", "NET", "PYPL", "INTC", "BA", "SPY", "QQQ",
+  // Penny stocks / Sub-$5 stocks for LIFT-OFF (20 stocks)
+  "SNDL", "MULN", "FFIE", "GOEV", "NKLA", "WKHS", "RIDE", "IDEX", "TELL", "GSAT",
+  "ASTS", "DNA", "OPEN", "WISH", "CXAI", "CLSK", "BITF", "HUT", "MARA", "RIOT"
 ];
 
 interface LivePriceUpdate {
@@ -78,14 +81,15 @@ class FinnhubService {
     this.isFetching = true;
     try {
       const allStocks: Stock[] = [];
+      const totalBatches = Math.ceil(TOP_STOCKS.length / 10);
       // Fetch 10 stocks at a time to avoid rate limiting
-      for (let i = 0; i < 30; i += 10) {
+      for (let i = 0; i < TOP_STOCKS.length; i += 10) {
         const batch = TOP_STOCKS.slice(i, i + 10);
-        console.log(`[Finnhub] Fetching batch ${i/10 + 1}/3...`);
+        console.log(`[Finnhub] Fetching batch ${Math.floor(i/10) + 1}/${totalBatches}...`);
         const stocks = await this.fetchMultipleQuotes(batch);
         allStocks.push(...stocks);
         // Small delay between batches to avoid rate limits
-        if (i + 10 < 30) {
+        if (i + 10 < TOP_STOCKS.length) {
           await new Promise(resolve => setTimeout(resolve, 1000));
         }
       }
@@ -277,11 +281,11 @@ class FinnhubService {
     try {
       const allStocks: Stock[] = [];
       // Fetch 10 stocks at a time to avoid rate limiting
-      for (let i = 0; i < 30; i += 10) {
+      for (let i = 0; i < TOP_STOCKS.length; i += 10) {
         const batch = TOP_STOCKS.slice(i, i + 10);
         const stocks = await this.fetchMultipleQuotes(batch);
         allStocks.push(...stocks);
-        if (i + 10 < 30) {
+        if (i + 10 < TOP_STOCKS.length) {
           await new Promise(resolve => setTimeout(resolve, 1000));
         }
       }

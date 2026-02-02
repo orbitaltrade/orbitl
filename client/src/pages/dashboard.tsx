@@ -34,8 +34,7 @@ export default function Dashboard() {
   const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
-  const [technicalPlayDefaultTab, setTechnicalPlayDefaultTab] = useState<"overview" | "range-trade">("range-trade");
-  const [currentTime, setCurrentTime] = useState("");
+    const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
 
@@ -175,17 +174,14 @@ export default function Dashboard() {
   }, []);
 
   const handleWatchlistSelect = useCallback((item: WatchlistItem) => {
-    setTechnicalPlayDefaultTab("range-trade");
     setTechnicalPlayStock(item.stock);
   }, []);
 
   const handleViewTechnicalPlay = useCallback((stock: Stock) => {
-    setTechnicalPlayDefaultTab("overview");
     setTechnicalPlayStock(stock);
   }, []);
 
   const handleMoonshotSelect = useCallback((stock: Stock) => {
-    setTechnicalPlayDefaultTab("range-trade");
     setTechnicalPlayStock(stock);
   }, []);
 
@@ -295,7 +291,6 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
         stock={technicalPlayStock}
         isOpen={technicalPlayStock !== null}
         onClose={() => setTechnicalPlayStock(null)}
-        defaultTab={technicalPlayDefaultTab}
         onAddToWatchlist={handleToggleWatchlist}
         isInWatchlist={technicalPlayStock ? watchlistSymbols.includes(technicalPlayStock.symbol) : false}
         isPending={addToWatchlistMutation.isPending}

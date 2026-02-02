@@ -1,17 +1,14 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { X, TrendingUp, TrendingDown, Target, Shield, Zap, BarChart3, Activity, Clock, Volume2, DollarSign, ExternalLink, Rocket, Loader2, AlertTriangle, ChevronDown, ChevronUp, Calendar, Plus, Check } from "lucide-react";
+import { X, TrendingUp, TrendingDown, Target, Shield, BarChart3, Clock, ExternalLink, ChevronDown, ChevronUp, Plus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { Stock, AiInsight } from "@shared/schema";
+import type { Stock } from "@shared/schema";
 
 interface TechnicalPlayModalProps {
   stock: Stock | null;
   isOpen: boolean;
   onClose: () => void;
-  defaultTab?: "overview" | "range-trade";
   onAddToWatchlist?: (symbol: string) => void;
   isInWatchlist?: boolean;
   isPending?: boolean;
@@ -122,26 +119,8 @@ function calculateProjectedEOD(stock: Stock): number {
   return currentPrice * (1 + projectedMove / 100);
 }
 
-interface StockForecast {
-  stockId: string;
-  symbol: string;
-  name: string;
-  currentPrice: number;
-  generatedAt: string;
-  direction: "bullish" | "bearish" | "neutral";
-  confidence: number;
-  priceTarget: number;
-  expectedMove: string;
-  keyFactors: string[];
-  riskLevel: "low" | "medium" | "high";
-  summary: string;
-}
 
-type ExpandedSection = "quicktake" | "forecast";
-
-export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range-trade", onAddToWatchlist, isInWatchlist, isPending }: TechnicalPlayModalProps) {
-  const [openSections, setOpenSections] = useState<Set<ExpandedSection>>(new Set<ExpandedSection>(["quicktake", "forecast"]));
-  
+export function TechnicalPlayModal({ stock, isOpen, onClose, onAddToWatchlist, isInWatchlist, isPending }: TechnicalPlayModalProps) {
   // Handle escape key to close modal
   useEffect(() => {
     if (!isOpen) return;
@@ -161,9 +140,6 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range
   const levels = calculateTechnicalLevels(stock);
   const play = getPlayType(stock);
   const isPositive = stock.changePercent >= 0;
-  
-  const finvizUrl = `https://finviz.com/quote.ashx?t=${stock.symbol}`;
-  const tradingViewUrl = `https://www.tradingview.com/chart/?symbol=${stock.symbol}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -201,52 +177,17 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range
           </Button>
         </div>
 
-        <Tabs key={`${stock.symbol}-${defaultTab}`} defaultValue={defaultTab} className="flex-1 flex flex-col overflow-hidden">
-          <TabsList className="w-full justify-start rounded-none border-b border-border/50 bg-transparent p-0 h-auto">
-            <TabsTrigger 
-              value="overview" 
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-3"
-              data-testid="tab-overview"
-            >
-              <BarChart3 className="h-4 w-4 mr-2" />
-              Stock Overview
-            </TabsTrigger>
-            <TabsTrigger 
-              value="range-trade" 
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-3"
-              data-testid="tab-range-trade"
-            >
-              <Target className="h-4 w-4 mr-2" />
-              Technical Analysis
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="range-trade" className="flex-1 overflow-y-auto m-0 p-4 space-y-4">
-            <RangeTradeContent 
-              stock={stock} 
-              levels={levels} 
-              play={play} 
-              isPositive={isPositive}
-              onAddToWatchlist={onAddToWatchlist}
-              isInWatchlist={isInWatchlist}
-              isPending={isPending}
-            />
-          </TabsContent>
-
-          <TabsContent value="overview" className="flex-1 overflow-y-auto m-0 p-4 space-y-4">
-            <StockOverviewContent 
-              stock={stock} 
-              isPositive={isPositive}
-              openSections={openSections}
-              setOpenSections={setOpenSections}
-              finvizUrl={finvizUrl}
-              tradingViewUrl={tradingViewUrl}
-              onAddToWatchlist={onAddToWatchlist}
-              isInWatchlist={isInWatchlist}
-              isPending={isPending}
-            />
-          </TabsContent>
-        </Tabs>
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <TechnicalAnalysisContent 
+            stock={stock} 
+            levels={levels} 
+            play={play} 
+            isPositive={isPositive}
+            onAddToWatchlist={onAddToWatchlist}
+            isInWatchlist={isInWatchlist}
+            isPending={isPending}
+          />
+        </div>
 
         <div className="border-t border-border/50 p-4 bg-black/20">
           <Button 
@@ -262,7 +203,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range
   );
 }
 
-function RangeTradeContent({ stock, levels, play, isPositive, onAddToWatchlist, isInWatchlist, isPending }: { 
+function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatchlist, isInWatchlist, isPending }: { 
   stock: Stock; 
   levels: ReturnType<typeof calculateTechnicalLevels>; 
   play: ReturnType<typeof getPlayType>;
@@ -436,275 +377,3 @@ function RangeTradeContent({ stock, levels, play, isPositive, onAddToWatchlist, 
   );
 }
 
-function StockOverviewContent({ 
-  stock, 
-  isPositive,
-  openSections,
-  setOpenSections,
-  finvizUrl,
-  tradingViewUrl,
-  onAddToWatchlist,
-  isInWatchlist,
-  isPending
-}: { 
-  stock: Stock; 
-  isPositive: boolean;
-  openSections: Set<ExpandedSection>;
-  setOpenSections: (v: Set<ExpandedSection>) => void;
-  finvizUrl: string;
-  tradingViewUrl: string;
-  onAddToWatchlist?: (symbol: string) => void;
-  isInWatchlist?: boolean;
-  isPending?: boolean;
-}) {
-  const [showChart, setShowChart] = useState(false);
-  
-  const { data: insight, isLoading: insightLoading } = useQuery<AiInsight>({
-    queryKey: ["/api/ai-insight", stock?.id],
-    enabled: !!stock?.id,
-  });
-
-  const { data: forecast, isLoading: forecastLoading, refetch: fetchForecast } = useQuery<StockForecast>({
-    queryKey: ["/api/forecast", stock?.id],
-    enabled: false,
-  });
-
-  const handleToggleSection = async (section: ExpandedSection) => {
-    const newSections = new Set(openSections);
-    if (newSections.has(section)) {
-      newSections.delete(section);
-    } else {
-      if (section === "forecast" && !forecast) {
-        await fetchForecast();
-      }
-      newSections.add(section);
-    }
-    setOpenSections(newSections);
-  };
-
-  return (
-    <>
-      {/* Live TradingView Chart - Collapsible */}
-      <div className="rounded-lg border border-primary/30 bg-black overflow-hidden">
-        <button
-          onClick={() => {
-            if (!showChart) {
-              setOpenSections(new Set<ExpandedSection>());
-            }
-            setShowChart(!showChart);
-          }}
-          className="w-full flex items-center justify-between p-3 hover-elevate"
-          data-testid="button-toggle-chart-overview"
-        >
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-primary" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-              Live Chart: {stock.symbol}
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <a 
-              href={`https://www.tradingview.com/chart/?symbol=${stock.symbol}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
-              data-testid="link-tradingview-chart-overview"
-            >
-              <ExternalLink className="h-3 w-3" />
-              Open TradingView
-            </a>
-            {showChart ? <ChevronUp className="h-4 w-4 text-primary" /> : <ChevronDown className="h-4 w-4 text-primary" />}
-          </div>
-        </button>
-        {showChart && (
-          <iframe
-            src={`https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${stock.symbol}&interval=D&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=f1f3f6&studies=[]&theme=dark&style=1&timezone=America%2FNew_York&withdateranges=1&showpopupbutton=0&studies_overrides={}&overrides={}&enabled_features=[]&disabled_features=[]&locale=en&utm_source=&utm_medium=widget&utm_campaign=chart`}
-            className="w-full h-[280px]"
-            frameBorder="0"
-            allowTransparency={true}
-            scrolling="no"
-            data-testid="tradingview-chart-iframe-overview"
-          />
-        )}
-      </div>
-
-      {/* Quick Take */}
-      <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
-        <button
-          onClick={() => handleToggleSection("quicktake")}
-          className="w-full flex items-center justify-between p-3 hover-elevate"
-          data-testid="button-toggle-quicktake-overview"
-        >
-          <div className="flex items-center gap-2">
-            <Rocket className="h-4 w-4 text-primary" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-              Quick Take
-            </span>
-          </div>
-          {openSections.has("quicktake") ? (
-            <ChevronUp className="h-4 w-4 text-primary" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-primary" />
-          )}
-        </button>
-        
-        {openSections.has("quicktake") && (
-          <div className="border-t border-primary/20 p-3">
-            {insightLoading ? (
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="text-sm">Generating AI insight...</span>
-              </div>
-            ) : insight ? (
-              <p className="text-sm text-foreground leading-relaxed">{insight.message}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                AI insight not available for this stock.
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* 1-Day Move Forecast - Collapsible */}
-      <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
-        <button
-          onClick={() => handleToggleSection("forecast")}
-          className="w-full flex items-center justify-between p-3 hover-elevate"
-          data-testid="button-toggle-forecast"
-        >
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-primary" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-              1-Day Move Forecast
-            </span>
-          </div>
-          {openSections.has("forecast") ? (
-            <ChevronUp className="h-4 w-4 text-primary" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-primary" />
-          )}
-        </button>
-        
-        {openSections.has("forecast") && (
-          <div className="border-t border-border/50 p-3">
-            {forecastLoading ? (
-              <div className="flex items-center gap-2 text-muted-foreground py-4 justify-center">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="text-sm">Generating forecast...</span>
-              </div>
-            ) : forecast ? (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    {forecast.direction === "bullish" ? (
-                      <TrendingUp className="h-5 w-5 text-emerald-400" />
-                    ) : forecast.direction === "bearish" ? (
-                      <TrendingDown className="h-5 w-5 text-red-500" />
-                    ) : (
-                      <Activity className="h-5 w-5 text-yellow-400" />
-                    )}
-                    <span className={`font-semibold capitalize ${
-                      forecast.direction === "bullish" ? "text-emerald-400" : 
-                      forecast.direction === "bearish" ? "text-red-500" : 
-                      "text-yellow-400"
-                    }`}>
-                      {forecast.direction}
-                    </span>
-                  </div>
-                  <Badge variant="outline" className="text-xs">
-                    {forecast.confidence}% confidence
-                  </Badge>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-black/30 rounded p-2">
-                    <span className="text-xs text-muted-foreground">Target</span>
-                    <p className="font-mono font-semibold text-primary">${forecast.priceTarget.toFixed(2)}</p>
-                  </div>
-                  <div className="bg-black/30 rounded p-2">
-                    <span className="text-xs text-muted-foreground">Expected Move</span>
-                    <p className="font-mono font-semibold text-foreground">{forecast.expectedMove}</p>
-                  </div>
-                </div>
-                
-                <p className="text-sm text-muted-foreground">{forecast.summary}</p>
-                
-                <div className="flex items-center gap-2">
-                  <AlertTriangle className={`h-4 w-4 ${
-                    forecast.riskLevel === "high" ? "text-red-500" :
-                    forecast.riskLevel === "medium" ? "text-yellow-400" :
-                    "text-emerald-400"
-                  }`} />
-                  <span className="text-xs text-muted-foreground">Risk: {forecast.riskLevel}</span>
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground text-center py-4">
-                Forecast not available for this stock.
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex-1"
-          onClick={() => window.open(tradingViewUrl, '_blank')}
-          data-testid="button-tradingview"
-        >
-          <ExternalLink className="h-4 w-4 mr-2" />
-          TradingView
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex-1"
-          onClick={() => window.open(finvizUrl, '_blank')}
-          data-testid="button-finviz"
-        >
-          <ExternalLink className="h-4 w-4 mr-2" />
-          FinViz
-        </Button>
-      </div>
-
-      {stock.news && (
-        <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 p-3">
-          <span className="text-xs font-semibold text-blue-400">Latest News</span>
-          <p className="text-sm text-foreground mt-1">{stock.news}</p>
-        </div>
-      )}
-
-      {onAddToWatchlist && (
-        <div className="flex justify-end pt-2 border-t border-white/10">
-          {isInWatchlist ? (
-            <Button 
-              variant="outline" 
-              size="sm" 
-              disabled 
-              className="text-emerald-400 border-emerald-400/30"
-              data-testid="button-already-in-watchlist"
-            >
-              <Check className="h-4 w-4 mr-2" />
-              In Watchlist
-            </Button>
-          ) : (
-            <Button 
-              onClick={() => onAddToWatchlist(stock.symbol)}
-              disabled={isPending}
-              size="sm"
-              data-testid="button-add-to-watchlist-modal"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              {isPending ? "Adding..." : "Add to Watchlist"}
-            </Button>
-          )}
-        </div>
-      )}
-    </>
-  );
-}

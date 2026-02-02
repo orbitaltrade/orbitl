@@ -260,7 +260,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
           pinnedSymbols={pinnedSymbols}
           onPinStock={handlePinStock}
           onUnpinStock={handleUnpinStock}
-          onSelectStock={handleStockPreview}
+          onSelectStock={handleViewTechnicalPlay}
           watchlist={watchlist}
         />
 

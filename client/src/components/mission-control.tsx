@@ -121,12 +121,12 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
         
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="flex items-center justify-between p-2 rounded bg-rose-500/10 border border-rose-500/20">
-            <span className="text-rose-400">Resistance</span>
-            <span className="font-bold text-rose-400">${levels.resistance}</span>
+            <span className="text-rose-400">Stop Loss</span>
+            <span className="font-bold text-rose-400">${levels.support}</span>
           </div>
           <div className="flex items-center justify-between p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
-            <span className="text-emerald-400">Support</span>
-            <span className="font-bold text-emerald-400">${levels.support}</span>
+            <span className="text-emerald-400">Price Target</span>
+            <span className="font-bold text-emerald-400">${levels.resistance}</span>
           </div>
         </div>
         

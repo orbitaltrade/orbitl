@@ -66,7 +66,7 @@ const tutorialSteps = [
     tips: [
       "Quick Take: Brief AI summary of the stock",
       "1-Day Move Forecast: Predicted price direction",
-      "Technical Play: Support/resistance levels",
+      "Technical Play: Stop loss/price target levels",
       "Updates automatically when you change mission packs"
     ]
   },

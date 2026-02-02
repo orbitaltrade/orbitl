@@ -385,15 +385,15 @@ export function StockPreviewModal({
               const levels = calculatePriceLevels(stock);
               return (
                 <div className="px-3 pb-3 space-y-2">
-                  {/* Resistance Levels */}
+                  {/* Price Targets */}
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-rose-500/10 border border-rose-500/20">
-                      <span className="text-xs font-medium text-rose-400">Resistance 2</span>
-                      <span className="text-sm font-bold text-rose-400">${levels.resistance2}</span>
+                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-emerald-500/10 border border-emerald-500/20">
+                      <span className="text-xs font-medium text-emerald-400">Price Target 2</span>
+                      <span className="text-sm font-bold text-emerald-400">${levels.resistance2}</span>
                     </div>
-                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-rose-500/10 border border-rose-500/20">
-                      <span className="text-xs font-medium text-rose-400">Resistance 1</span>
-                      <span className="text-sm font-bold text-rose-400">${levels.resistance1}</span>
+                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-emerald-500/10 border border-emerald-500/20">
+                      <span className="text-xs font-medium text-emerald-400">Price Target 1</span>
+                      <span className="text-sm font-bold text-emerald-400">${levels.resistance1}</span>
                     </div>
                   </div>
                   
@@ -403,15 +403,15 @@ export function StockPreviewModal({
                     <span className="text-base font-bold text-primary">${levels.current}</span>
                   </div>
                   
-                  {/* Support Levels */}
+                  {/* Stop Loss Levels */}
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-emerald-500/10 border border-emerald-500/20">
-                      <span className="text-xs font-medium text-emerald-400">Support 1</span>
-                      <span className="text-sm font-bold text-emerald-400">${levels.support1}</span>
+                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-rose-500/10 border border-rose-500/20">
+                      <span className="text-xs font-medium text-rose-400">Stop Loss 1</span>
+                      <span className="text-sm font-bold text-rose-400">${levels.support1}</span>
                     </div>
-                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-emerald-500/10 border border-emerald-500/20">
-                      <span className="text-xs font-medium text-emerald-400">Support 2</span>
-                      <span className="text-sm font-bold text-emerald-400">${levels.support2}</span>
+                    <div className="flex items-center justify-between py-1.5 px-2 rounded bg-rose-500/10 border border-rose-500/20">
+                      <span className="text-xs font-medium text-rose-400">Stop Loss 2</span>
+                      <span className="text-sm font-bold text-rose-400">${levels.support2}</span>
                     </div>
                   </div>
                 </div>

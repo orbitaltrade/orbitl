@@ -15,6 +15,9 @@ interface PriceUpdate {
   volume: number;
 }
 
+const MIN_SLOTS = 9;
+const SLOTS_PER_ROW = 3;
+
 export default function MissionControlPage() {
   const { user } = useAuth();
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -23,12 +26,23 @@ export default function MissionControlPage() {
   const [isSearching, setIsSearching] = useState(false);
   const [livePrices, setLivePrices] = useState<Record<string, PriceUpdate>>({});
   const [technicalStock, setTechnicalStock] = useState<Stock | null>(null);
+  const [totalSlots, setTotalSlots] = useState(MIN_SLOTS);
 
   const { data: slots = [], isLoading } = useQuery<MissionControlSlotWithStock[]>({
     queryKey: ["/api/mission-control"],
     enabled: !!user,
     retry: false,
   });
+
+  useEffect(() => {
+    if (slots.length > 0) {
+      const maxPosition = Math.max(...slots.map(s => s.position));
+      const neededSlots = Math.ceil((maxPosition + 1) / SLOTS_PER_ROW) * SLOTS_PER_ROW;
+      if (neededSlots > totalSlots) {
+        setTotalSlots(neededSlots);
+      }
+    }
+  }, [slots]);
 
   const addSlotMutation = useMutation({
     mutationFn: async ({ position, stockSymbol }: { position: number; stockSymbol: string }) => {
@@ -140,13 +154,13 @@ export default function MissionControlPage() {
             </span>
           )}
           <div className="text-sm text-muted-foreground">
-            {slots.length}/9 SLOTS ACTIVE
+            {slots.length}/{totalSlots} SLOTS ACTIVE
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 flex-1 min-h-0">
-        {Array.from({ length: 9 }).map((_, index) => {
+      <div className="grid grid-cols-3 gap-4 flex-1 min-h-0 overflow-y-auto content-start">
+        {Array.from({ length: totalSlots }).map((_, index) => {
           const slot = getSlotData(index);
           const isSelected = selectedSlot === index;
 
@@ -264,6 +278,16 @@ export default function MissionControlPage() {
             </Card>
           );
         })}
+
+        <Card
+          className="p-4 flex flex-col items-center justify-center border-dashed cursor-pointer hover:border-primary/50 transition-all min-h-[120px]"
+          onClick={() => setTotalSlots(prev => prev + SLOTS_PER_ROW)}
+          data-testid="add-more-slots"
+        >
+          <Plus className="w-6 h-6 text-primary mb-2" />
+          <span className="text-sm text-primary font-medium">ADD MORE</span>
+          <span className="text-xs text-muted-foreground">+3 slots</span>
+        </Card>
       </div>
 
       {technicalStock && (

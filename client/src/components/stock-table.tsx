@@ -400,7 +400,7 @@ export function StockTable({
                       className={`border-0 font-mono ${stock.relativeVolume >= 3 ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'}`}
                       data-testid={`badge-relvol-${stock.symbol}`}
                     >
-                      {stock.relativeVolume.toFixed(1)}x
+                      {stock.relativeVolume > 0 ? `${stock.relativeVolume.toFixed(1)}x` : 'N/A'}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-center">

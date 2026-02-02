@@ -211,7 +211,7 @@ class FinvizService {
         change,
         changePercent,
         volume: volume || 1000000,
-        relativeVolume: 2.0,
+        relativeVolume: 0,  // FinViz doesn't provide relative volume
         marketCap: marketCap || 0
       };
     } catch (error) {

@@ -184,7 +184,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
           <div className="space-y-1">
             {topPerformers.map((stock, index) => (
               <button
-                key={stock.id}
+                key={`${stock.symbol}-${index}`}
                 onClick={() => onSelect(stock)}
                 className="w-full flex items-center justify-between py-2 px-2 rounded-md hover-elevate transition-colors text-left"
                 data-testid={`moonshot-item-${stock.symbol}`}

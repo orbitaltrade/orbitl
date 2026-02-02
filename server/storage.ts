@@ -439,8 +439,9 @@ export class MemStorage implements IStorage {
     await db.delete(watchlistTable).where(eq(watchlistTable.id, id));
   }
 
-  async clearWatchlist(userId: string): Promise<void> {
-    await db.delete(watchlistTable).where(eq(watchlistTable.userId, userId));
+  async clearWatchlist(_userId: string): Promise<void> {
+    // Clear all watchlist items (single-user app - userId not stored in table)
+    await db.delete(watchlistTable);
   }
 
   async getPositions(): Promise<Position[]> {

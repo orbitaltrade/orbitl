@@ -1,6 +1,7 @@
 import { Clock, Timer, Bell, BellOff } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { play920Sound } from "@/hooks/use-market-alerts";
 import type { MarketStatus, MarketPhase } from "@shared/schema";
 
 interface ChronoTriggerProps {
@@ -192,7 +193,6 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
       // 9:20 AM ET - 10 minutes before market opens
       if (hour === 9 && minute === 20 && !hasPlayedRef.current) {
         hasPlayedRef.current = true;
-        const { play920Sound } = require('@/hooks/use-market-alerts');
         play920Sound();
       }
       // Reset at 9:21 so it can play again next day

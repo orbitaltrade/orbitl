@@ -27,6 +27,7 @@ export default function MissionControlPage() {
   const { data: slots = [], isLoading } = useQuery<MissionControlSlotWithStock[]>({
     queryKey: ["/api/mission-control"],
     enabled: !!user,
+    retry: false,
   });
 
   const addSlotMutation = useMutation({
@@ -117,19 +118,13 @@ export default function MissionControlPage() {
     return { change: slot.stock.change, changePercent: slot.stock.changePercent };
   };
 
-  if (!user) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <Card className="p-8 text-center max-w-md">
-          <AlertTriangle className="w-12 h-12 text-primary mx-auto mb-4" />
-          <h2 className="text-xl font-bold mb-2">Sign In Required</h2>
-          <p className="text-muted-foreground">
-            Please sign in to access Mission Control and track your active trades.
-          </p>
-        </Card>
-      </div>
-    );
-  }
+  const handleSlotClick = (index: number) => {
+    if (!user) {
+      window.location.href = "/api/login";
+      return;
+    }
+    setSelectedSlot(selectedSlot === index ? null : index);
+  };
 
   return (
     <div className="p-4 h-full flex flex-col">
@@ -138,8 +133,15 @@ export default function MissionControlPage() {
           <Radio className="w-6 h-6 text-primary animate-pulse" />
           <h1 className="text-2xl font-bold tracking-wider">MISSION CONTROL</h1>
         </div>
-        <div className="text-sm text-muted-foreground">
-          {slots.length}/9 SLOTS ACTIVE
+        <div className="flex items-center gap-4">
+          {!user && (
+            <span className="text-sm text-muted-foreground">
+              Sign in to save your layout
+            </span>
+          )}
+          <div className="text-sm text-muted-foreground">
+            {slots.length}/9 SLOTS ACTIVE
+          </div>
         </div>
       </div>
 
@@ -208,7 +210,7 @@ export default function MissionControlPage() {
               className={`relative p-4 flex flex-col items-center justify-center border-dashed cursor-pointer transition-all ${
                 isSelected ? "border-primary bg-primary/5" : "hover:border-primary/50"
               }`}
-              onClick={() => setSelectedSlot(isSelected ? null : index)}
+              onClick={() => handleSlotClick(index)}
               data-testid={`empty-slot-${index}`}
             >
               {isSelected ? (

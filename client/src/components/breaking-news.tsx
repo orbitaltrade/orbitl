@@ -66,9 +66,6 @@ export function BreakingNews() {
                 >
                   {item.headline}
                 </a>
-                <span className="text-xs text-muted-foreground">
-                  ({item.source})
-                </span>
                 <span className="text-primary mx-2">•</span>
               </span>
             ))}

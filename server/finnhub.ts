@@ -483,22 +483,55 @@ class FinnhubService {
 
       console.log(`[Finnhub] Fetched ${data.length} news items`);
 
-      return data.slice(0, 20).map((item: any) => {
-        const headline = item.headline || "";
-        const symbols = this.extractSymbols(headline);
-        const symbol = symbols.length > 0 ? symbols[0] : item.related || "MARKET";
-        
-        const sentiment = this.analyzeSentiment(headline);
+      // Common words that look like tickers but aren't
+      const fakeTickers = ["CEO", "IPO", "ETF", "GDP", "CPI", "FDA", "SEC", "FED", "IMF", "OPEC", "NATO", "ICE", "AI", "IP", "IT", "US", "UK", "EU", "CEO", "CFO", "COO", "CTO"];
+      
+      // Filter to only stock movement news with real ticker symbols
+      const stockNews = data
+        .map((item: any) => {
+          const headline = item.headline || "";
+          const symbols = this.extractSymbols(headline);
+          const relatedSymbol = item.related ? item.related.split(",")[0].trim() : "";
+          let symbol = symbols.length > 0 ? symbols[0] : relatedSymbol;
+          
+          // Skip fake tickers
+          if (fakeTickers.includes(symbol.toUpperCase())) {
+            symbol = symbols.length > 1 ? symbols[1] : "";
+          }
+          
+          // Skip if no real stock symbol found
+          if (!symbol || symbol.length < 2 || symbol.length > 5) return null;
+          if (fakeTickers.includes(symbol.toUpperCase())) return null;
+          
+          // Skip general market/lifestyle news
+          const lowerHeadline = headline.toLowerCase();
+          const skipKeywords = ["marriage", "divorce", "home listed", "mansion", "wedding", "estate", "spouse", "child care", "retirement", "florida home", "real estate", "housing market"];
+          if (skipKeywords.some(kw => lowerHeadline.includes(kw))) return null;
+          
+          // Only include news with stock movement keywords
+          const movementKeywords = ["surge", "soar", "jump", "rally", "gain", "rise", "beat", "plunge", "fall", "drop", "decline", "loss", "miss", "stock", "share", "trading", "earnings", "revenue", "profit", "quarterly", "upgrade", "downgrade", "target", "analyst", "price"];
+          const isMovementNews = movementKeywords.some(kw => lowerHeadline.includes(kw));
+          
+          // Skip non-movement news
+          if (!isMovementNews) return null;
+          
+          const sentiment = this.analyzeSentiment(headline);
 
-        return {
-          symbol: symbol.toUpperCase(),
-          headline: headline,
-          source: item.source || "Unknown",
-          url: item.url || "",
-          datetime: item.datetime || Date.now() / 1000,
-          sentiment
-        };
-      });
+          return {
+            symbol: symbol.toUpperCase(),
+            headline: headline,
+            source: item.source || "Unknown",
+            url: item.url || "",
+            datetime: item.datetime || Date.now() / 1000,
+            sentiment
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null)
+        .sort((a, b) => b.datetime - a.datetime)
+        .slice(0, 15);
+
+      console.log(`[Finnhub] Filtered to ${stockNews.length} stock movement news`);
+      return stockNews;
     } catch (error) {
       console.error("[Finnhub] News fetch error:", error);
       return [];

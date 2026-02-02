@@ -149,6 +149,17 @@ export async function registerRoutes(
     }
   });
 
+  // Real-time market news
+  app.get("/api/news", async (_req, res) => {
+    try {
+      const news = await finnhubService.fetchMarketNews();
+      res.json(news);
+    } catch (error) {
+      console.error("News fetch error:", error);
+      res.json([]);
+    }
+  });
+
   // Search for any stock by symbol
   app.get("/api/search/:symbol", async (req, res) => {
     try {

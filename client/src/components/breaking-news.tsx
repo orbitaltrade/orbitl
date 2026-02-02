@@ -1,17 +1,36 @@
-import { Zap, TrendingUp, TrendingDown } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Zap, TrendingUp, TrendingDown, Minus } from "lucide-react";
 
-const NEWS_ITEMS = [
-  { symbol: "TIRX", headline: "Tiran Therapeutics announces merger with major pharma company, shares surge 340%", isUp: true },
-  { symbol: "FEED", headline: "AgriTech Foods receives FDA fast-track approval for revolutionary crop technology", isUp: true },
-  { symbol: "NVDA", headline: "NVIDIA beats earnings expectations, AI chip demand continues to soar", isUp: true },
-  { symbol: "TSLA", headline: "Tesla announces new gigafactory location, stock sees unusual volume", isUp: false },
-  { symbol: "SPCE", headline: "Virgin Galactic completes successful commercial flight, short sellers scramble", isUp: true },
-  { symbol: "GME", headline: "GameStop announces major e-commerce expansion, retail traders rally", isUp: true },
-  { symbol: "AMC", headline: "AMC Entertainment reports strong box office weekend, shares jump in pre-market", isUp: false },
-  { symbol: "AAPL", headline: "Apple unveils new AI features at developer conference, analysts upgrade price targets", isUp: true },
-];
+interface NewsItem {
+  symbol: string;
+  headline: string;
+  source: string;
+  url: string;
+  datetime: number;
+  sentiment: "positive" | "negative" | "neutral";
+}
 
 export function BreakingNews() {
+  const { data: news = [], isLoading } = useQuery<NewsItem[]>({
+    queryKey: ["/api/news"],
+    refetchInterval: 120000,
+  });
+
+  if (isLoading || news.length === 0) {
+    return (
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-primary/30 bg-black/95 backdrop-blur-sm">
+        <div className="flex items-center h-10 px-4 gap-4">
+          <Zap className="h-4 w-4 text-primary animate-pulse" />
+          <span className="text-sm text-muted-foreground">
+            {isLoading ? "Loading market news..." : "No news available"}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  const duplicatedNews = [...news, ...news];
+
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-primary/30 bg-black/95 backdrop-blur-sm">
       <div className="flex items-center h-10 px-4 gap-4 overflow-hidden">
@@ -24,20 +43,31 @@ export function BreakingNews() {
             className="inline-flex items-center gap-2 whitespace-nowrap animate-scroll-left"
             data-testid="breaking-news-content"
           >
-            {[...NEWS_ITEMS, ...NEWS_ITEMS].map((item, i) => (
+            {duplicatedNews.map((item, i) => (
               <span key={i} className="inline-flex items-center gap-3">
                 <span className="inline-flex items-center gap-1.5">
-                  {item.isUp ? (
+                  {item.sentiment === "positive" ? (
                     <TrendingUp className="h-5 w-5 text-emerald-500" />
-                  ) : (
+                  ) : item.sentiment === "negative" ? (
                     <TrendingDown className="h-5 w-5 text-red-600" />
+                  ) : (
+                    <Minus className="h-5 w-5 text-muted-foreground" />
                   )}
                   <span className="font-mono font-bold text-primary" data-testid={`news-symbol-${item.symbol}-${i}`}>
                     {item.symbol}
                   </span>
                 </span>
-                <span className="text-sm text-foreground" data-testid={`news-headline-${i}`}>
+                <a 
+                  href={item.url} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-sm text-foreground hover:text-primary transition-colors"
+                  data-testid={`news-headline-${i}`}
+                >
                   {item.headline}
+                </a>
+                <span className="text-xs text-muted-foreground">
+                  ({item.source})
                 </span>
                 <span className="text-primary mx-2">•</span>
               </span>
@@ -56,7 +86,7 @@ export function BreakingNews() {
           }
         }
         .animate-scroll-left {
-          animation: scroll-left 60s linear infinite;
+          animation: scroll-left 90s linear infinite;
         }
         .animate-scroll-left:hover {
           animation-play-state: paused;

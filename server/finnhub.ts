@@ -451,6 +451,100 @@ class FinnhubService {
       return [];
     }
   }
+
+  async fetchMarketNews(): Promise<Array<{
+    symbol: string;
+    headline: string;
+    source: string;
+    url: string;
+    datetime: number;
+    sentiment: "positive" | "negative" | "neutral";
+  }>> {
+    if (!this.apiKey) {
+      console.log("[Finnhub] No API key for news");
+      return [];
+    }
+
+    try {
+      const url = `https://finnhub.io/api/v1/news?category=general&token=${this.apiKey}`;
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        console.error("[Finnhub] News API error:", response.status);
+        return [];
+      }
+
+      const data = await response.json();
+      
+      if (!Array.isArray(data)) {
+        console.error("[Finnhub] News response not array");
+        return [];
+      }
+
+      console.log(`[Finnhub] Fetched ${data.length} news items`);
+
+      return data.slice(0, 20).map((item: any) => {
+        const headline = item.headline || "";
+        const symbols = this.extractSymbols(headline);
+        const symbol = symbols.length > 0 ? symbols[0] : item.related || "MARKET";
+        
+        const sentiment = this.analyzeSentiment(headline);
+
+        return {
+          symbol: symbol.toUpperCase(),
+          headline: headline,
+          source: item.source || "Unknown",
+          url: item.url || "",
+          datetime: item.datetime || Date.now() / 1000,
+          sentiment
+        };
+      });
+    } catch (error) {
+      console.error("[Finnhub] News fetch error:", error);
+      return [];
+    }
+  }
+
+  private extractSymbols(text: string): string[] {
+    const knownSymbols = ["NVDA", "TSLA", "AAPL", "AMD", "META", "GOOGL", "MSFT", "AMZN", "NFLX", "DIS", 
+      "COIN", "GME", "AMC", "SPCE", "BB", "PLTR", "NIO", "LCID", "RIVN", "SOFI"];
+    
+    const found: string[] = [];
+    for (const sym of knownSymbols) {
+      if (text.toUpperCase().includes(sym)) {
+        found.push(sym);
+      }
+    }
+    
+    const tickerMatch = text.match(/\b([A-Z]{2,5})\b/g);
+    if (tickerMatch) {
+      for (const match of tickerMatch) {
+        if (!found.includes(match) && match.length >= 2 && match.length <= 5) {
+          found.push(match);
+        }
+      }
+    }
+    
+    return found.slice(0, 3);
+  }
+
+  private analyzeSentiment(headline: string): "positive" | "negative" | "neutral" {
+    const lower = headline.toLowerCase();
+    const positiveWords = ["surge", "soar", "jump", "rally", "gain", "rise", "beat", "upgrade", "bullish", "record", "high", "growth", "profit", "win"];
+    const negativeWords = ["crash", "plunge", "fall", "drop", "decline", "loss", "miss", "downgrade", "bearish", "low", "cut", "layoff", "warning"];
+    
+    let score = 0;
+    for (const word of positiveWords) {
+      if (lower.includes(word)) score++;
+    }
+    for (const word of negativeWords) {
+      if (lower.includes(word)) score--;
+    }
+    
+    if (score > 0) return "positive";
+    if (score < 0) return "negative";
+    return "neutral";
+  }
 }
 
 export const finnhubService = new FinnhubService();

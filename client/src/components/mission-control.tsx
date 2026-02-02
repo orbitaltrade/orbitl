@@ -81,6 +81,7 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
   const { signal, reason, color } = getSignal(stock);
   const levels = calculateLevels(stock);
   const isPositive = stock.changePercent >= 0;
+  const estJump = parseFloat(levels.target) - stock.price;
   
   const signalColors: Record<SignalType, string> = {
     BUY: "bg-emerald-500/20 text-emerald-400 border-emerald-500/50",
@@ -135,34 +136,26 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
           <div className="text-3xl font-bold text-foreground tracking-tight">
             ${formatPrice(stock.price)}
           </div>
-          <div className={`text-xs font-medium ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
-            {isPositive ? '+' : ''}${stock.change.toFixed(2)} today
-          </div>
         </div>
         
         <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-          <div className="flex items-center justify-between p-1.5 rounded bg-rose-500/10 border border-rose-500/20">
-            <span className="text-rose-400">Stop Loss</span>
-            <span className="font-bold text-rose-400">${levels.stopLoss}</span>
-          </div>
           <div className="flex items-center justify-between p-1.5 rounded bg-emerald-500/10 border border-emerald-500/20">
             <span className="text-emerald-400">Price Target</span>
             <span className="font-bold text-emerald-400">${levels.target}</span>
           </div>
-        </div>
-        
-        <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-          <span>Vol: {formatVolume(stock.volume)}</span>
-          <span>•</span>
-          <span>RVol: {stock.relativeVolume?.toFixed(1) || 'N/A'}x</span>
+          <div className="flex items-center justify-between p-1.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+            <span className="text-emerald-400">Est. Jump</span>
+            <span className={`font-bold ${estJump >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+              {estJump >= 0 ? '+' : ''}${estJump.toFixed(2)}
+            </span>
+          </div>
         </div>
         
         <div className={`flex items-center justify-between p-2 rounded-lg border ${signalColors[signal]}`}>
           <div className="flex items-center gap-1.5">
             <SignalIcon className="h-4 w-4" />
             <div>
-              <div className="text-base font-black tracking-wider">{signal}</div>
-              <div className="text-[10px] opacity-80">{reason}</div>
+              <div className="text-sm font-black tracking-wider">{signal}</div>
             </div>
           </div>
           <a 
@@ -184,7 +177,7 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
 function EmptySlot({ onAdd }: { onAdd: () => void }) {
   return (
     <div 
-      className="flex-1 min-w-[280px] rounded-lg border-2 border-dashed border-muted/30 bg-muted/5 p-4 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-white/5 transition-all min-h-[280px]"
+      className="flex-1 min-w-[250px] rounded-lg border-2 border-dashed border-muted/30 bg-muted/5 p-4 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-white/5 transition-all min-h-[200px]"
       onClick={onAdd}
       data-testid="button-add-mission-stock"
     >

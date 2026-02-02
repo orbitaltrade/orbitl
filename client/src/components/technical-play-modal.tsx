@@ -364,7 +364,7 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
                 variant="outline" 
                 size="sm" 
                 disabled 
-                className="text-primary border-primary/30"
+                className="flex-1 text-primary border-primary/30"
                 data-testid="button-already-in-mission-control"
               >
                 <Check className="h-4 w-4 mr-2" />
@@ -375,6 +375,7 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
                 onClick={() => onAddToMissionControl(stock.symbol)}
                 disabled={isMissionControlPending}
                 size="sm"
+                className="flex-1 bg-primary text-black hover:bg-primary/90"
                 data-testid="button-add-to-mission-control"
               >
                 <Radio className="h-4 w-4 mr-2" />
@@ -388,7 +389,7 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
                 variant="outline" 
                 size="sm" 
                 disabled 
-                className="text-emerald-400 border-emerald-400/30"
+                className="flex-1 text-emerald-400 border-emerald-400/30"
                 data-testid="button-already-in-watchlist-technical"
               >
                 <Check className="h-4 w-4 mr-2" />
@@ -399,6 +400,7 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
                 onClick={() => onAddToWatchlist(stock.symbol)}
                 disabled={isPending}
                 size="sm"
+                className="flex-1 bg-primary text-black hover:bg-primary/90"
                 data-testid="button-add-to-watchlist-technical"
               >
                 <Plus className="h-4 w-4 mr-2" />

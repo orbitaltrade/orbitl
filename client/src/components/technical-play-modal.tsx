@@ -134,10 +134,10 @@ interface StockForecast {
   summary: string;
 }
 
-type ExpandedSection = "quicktake" | "forecast" | null;
+type ExpandedSection = "quicktake" | "forecast";
 
 export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range-trade" }: TechnicalPlayModalProps) {
-  const [expandedSection, setExpandedSection] = useState<ExpandedSection>("forecast");
+  const [openSections, setOpenSections] = useState<Set<ExpandedSection>>(new Set<ExpandedSection>(["quicktake", "forecast"]));
   
   if (!isOpen || !stock) return null;
   
@@ -212,8 +212,8 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range
             <StockOverviewContent 
               stock={stock} 
               isPositive={isPositive}
-              expandedSection={expandedSection}
-              setExpandedSection={setExpandedSection}
+              openSections={openSections}
+              setOpenSections={setOpenSections}
               finvizUrl={finvizUrl}
               tradingViewUrl={tradingViewUrl}
             />
@@ -381,15 +381,15 @@ function RangeTradeContent({ stock, levels, play, isPositive }: {
 function StockOverviewContent({ 
   stock, 
   isPositive,
-  expandedSection,
-  setExpandedSection,
+  openSections,
+  setOpenSections,
   finvizUrl,
   tradingViewUrl
 }: { 
   stock: Stock; 
   isPositive: boolean;
-  expandedSection: ExpandedSection;
-  setExpandedSection: (v: ExpandedSection) => void;
+  openSections: Set<ExpandedSection>;
+  setOpenSections: (v: Set<ExpandedSection>) => void;
   finvizUrl: string;
   tradingViewUrl: string;
 }) {
@@ -406,14 +406,16 @@ function StockOverviewContent({
   });
 
   const handleToggleSection = async (section: ExpandedSection) => {
-    if (expandedSection === section) {
-      setExpandedSection(null);
+    const newSections = new Set(openSections);
+    if (newSections.has(section)) {
+      newSections.delete(section);
     } else {
       if (section === "forecast" && !forecast) {
         await fetchForecast();
       }
-      setExpandedSection(section);
+      newSections.add(section);
     }
+    setOpenSections(newSections);
   };
 
   return (
@@ -471,14 +473,14 @@ function StockOverviewContent({
               Quick Take
             </span>
           </div>
-          {expandedSection === "quicktake" ? (
+          {openSections.has("quicktake") ? (
             <ChevronUp className="h-4 w-4 text-primary" />
           ) : (
             <ChevronDown className="h-4 w-4 text-primary" />
           )}
         </button>
         
-        {expandedSection === "quicktake" && (
+        {openSections.has("quicktake") && (
           <div className="border-t border-primary/20 p-3">
             {insightLoading ? (
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -509,14 +511,14 @@ function StockOverviewContent({
               1-Day Move Forecast
             </span>
           </div>
-          {expandedSection === "forecast" ? (
+          {openSections.has("forecast") ? (
             <ChevronUp className="h-4 w-4 text-muted-foreground" />
           ) : (
             <ChevronDown className="h-4 w-4 text-muted-foreground" />
           )}
         </button>
         
-        {expandedSection === "forecast" && (
+        {openSections.has("forecast") && (
           <div className="border-t border-border/50 p-3">
             {forecastLoading ? (
               <div className="flex items-center gap-2 text-muted-foreground py-4 justify-center">

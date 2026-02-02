@@ -233,7 +233,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
         <div className="flex items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center">
             {status.phase === "closed" ? (
-              /* Crescent Moon - yellow for closed */
+              /* Crescent Moon with orbiting circle - yellow for closed */
               <div className="relative h-8 w-8 flex items-center justify-center">
                 <svg viewBox="0 0 32 32" className="h-7 w-7">
                   <path
@@ -242,6 +242,21 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
                     opacity="0.9"
                   />
                 </svg>
+                {/* Orbiting circle */}
+                <div 
+                  className="absolute w-full h-full animate-spin"
+                  style={{ animationDuration: '4s' }}
+                >
+                  <div 
+                    className="absolute w-2 h-2 rounded-full bg-primary"
+                    style={{ 
+                      top: '-2px',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      boxShadow: '0 0 6px 2px rgba(247, 181, 0, 0.6)'
+                    }}
+                  />
+                </div>
               </div>
             ) : status.phase === "fueling" ? (
               /* Rising Sun - yellow for fueling */

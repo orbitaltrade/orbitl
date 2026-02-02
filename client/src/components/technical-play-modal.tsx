@@ -423,7 +423,12 @@ function StockOverviewContent({
       {/* Live TradingView Chart - Collapsible */}
       <div className="rounded-lg border border-primary/30 bg-black overflow-hidden">
         <button
-          onClick={() => setShowChart(!showChart)}
+          onClick={() => {
+            if (!showChart) {
+              setOpenSections(new Set<ExpandedSection>());
+            }
+            setShowChart(!showChart);
+          }}
           className="w-full flex items-center justify-between px-3 py-2 bg-black/50 hover:bg-primary/10 transition-colors"
           data-testid="button-toggle-chart-overview"
         >

@@ -364,7 +364,7 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
                 variant="outline" 
                 size="sm" 
                 disabled 
-                className="flex-1 text-primary border-primary/30"
+                className="flex-1 text-emerald-400 border-emerald-400/30"
                 data-testid="button-already-in-mission-control"
               >
                 <Check className="h-4 w-4 mr-2" />

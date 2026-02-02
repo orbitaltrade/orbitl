@@ -590,21 +590,21 @@ function StockOverviewContent({
           variant="outline"
           size="sm"
           className="flex-1"
-          onClick={() => window.open(finvizUrl, '_blank')}
-          data-testid="button-finviz"
-        >
-          <ExternalLink className="h-4 w-4 mr-2" />
-          FinViz
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex-1"
           onClick={() => window.open(tradingViewUrl, '_blank')}
           data-testid="button-tradingview"
         >
           <ExternalLink className="h-4 w-4 mr-2" />
           TradingView
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1"
+          onClick={() => window.open(finvizUrl, '_blank')}
+          data-testid="button-finviz"
+        >
+          <ExternalLink className="h-4 w-4 mr-2" />
+          FinViz
         </Button>
       </div>
 

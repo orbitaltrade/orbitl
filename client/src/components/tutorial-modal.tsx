@@ -177,7 +177,7 @@ export function TutorialModal({ isOpen, onClose }: TutorialModalProps) {
       <DialogContent className="sm:max-w-lg border-primary/30 bg-gradient-to-b from-background to-card">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 border border-primary/30">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10 border border-primary/30">
               <Icon className="h-6 w-6 text-primary" />
             </div>
             <div>

@@ -30,8 +30,8 @@ const riskByPackId: Record<string, { label: string; bars: number }> = {
 
 const colorMap: Record<string, { bg: string; bgSelected: string; border: string; borderSelected: string; text: string }> = {
   amber: {
-    bg: "bg-primary/10",
-    bgSelected: "bg-primary/30",
+    bg: "bg-white/5",
+    bgSelected: "bg-white/15",
     border: "border-primary/40",
     borderSelected: "border-primary",
     text: "text-primary",

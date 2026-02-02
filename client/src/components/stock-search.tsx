@@ -148,7 +148,7 @@ export function StockSearch({ onStockFound }: StockSearchProps) {
                 key={item.symbol}
                 onClick={() => handleSelectStock(item.symbol)}
                 className={`w-full px-3 py-2 text-left flex items-center gap-3 transition-colors ${
-                  index === selectedIndex ? 'bg-primary/20' : 'hover:bg-white/10'
+                  index === selectedIndex ? 'bg-white/15' : 'hover:bg-white/10'
                 }`}
                 data-testid={`suggestion-${item.symbol}`}
               >

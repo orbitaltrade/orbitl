@@ -155,9 +155,9 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range
         onClick={onClose}
       />
       <Card className="relative z-10 w-full max-w-xl border-primary/30 bg-card max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between border-b border-border/50 p-4 bg-gradient-to-r from-primary/10 to-transparent">
+        <div className="flex items-center justify-between border-b border-border/50 p-4 bg-gradient-to-r from-white/5 to-transparent">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/20">
+            <div className="p-2 rounded-lg bg-white/10">
               <Target className="h-5 w-5 text-primary" />
             </div>
             <div>

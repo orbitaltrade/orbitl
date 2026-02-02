@@ -154,7 +154,7 @@ export function StockPreviewModal({
       <DialogContent className="sm:max-w-lg border-border bg-card max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20 border border-primary/30">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 border border-primary/30">
               <BarChart3 className="h-5 w-5 text-primary" />
             </div>
             <div>

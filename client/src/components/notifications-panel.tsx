@@ -235,7 +235,7 @@ export function NotificationsPanel({ isOpen, onClose, watchlistStocks }: Notific
                       {triggeredAlerts.map(alert => (
                         <div
                           key={alert.id}
-                          className="flex items-center justify-between rounded-lg bg-primary/10 border border-primary/30 p-3"
+                          className="flex items-center justify-between rounded-lg bg-white/5 border border-primary/30 p-3"
                           data-testid={`alert-triggered-${alert.id}`}
                         >
                           <div className="flex items-center gap-3">

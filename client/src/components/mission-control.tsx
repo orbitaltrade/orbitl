@@ -86,7 +86,7 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
 
   return (
     <div 
-      className="group relative flex-1 min-w-[280px] rounded-lg border-2 border-primary/40 bg-gradient-to-b from-primary/10 to-black/50 p-4 cursor-pointer hover:border-primary/60 transition-all"
+      className="group relative flex-1 min-w-[280px] rounded-lg border-2 border-primary/40 bg-gradient-to-b from-white/5 to-black/50 p-4 cursor-pointer hover:border-primary/60 transition-all"
       onClick={onSelect}
       data-testid={`mission-panel-${stock.symbol}`}
     >
@@ -154,7 +154,7 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
 function EmptySlot({ onAdd }: { onAdd: () => void }) {
   return (
     <div 
-      className="flex-1 min-w-[280px] rounded-lg border-2 border-dashed border-muted/30 bg-muted/5 p-4 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-primary/5 transition-all min-h-[280px]"
+      className="flex-1 min-w-[280px] rounded-lg border-2 border-dashed border-muted/30 bg-muted/5 p-4 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-white/5 transition-all min-h-[280px]"
       onClick={onAdd}
       data-testid="button-add-mission-stock"
     >
@@ -306,11 +306,11 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
                       <button
                         key={item.id}
                         onClick={() => handleAddFromWatchlist(item.stock.symbol)}
-                        className="w-full flex items-center gap-2 px-3 py-2.5 rounded-md bg-black/20 hover:bg-primary/10 hover:border-primary/30 border border-transparent transition-all group"
+                        className="w-full flex items-center gap-2 px-3 py-2.5 rounded-md bg-black/20 hover:bg-white/10 hover:border-primary/30 border border-transparent transition-all group"
                         data-testid={`watchlist-pick-${item.stock.symbol}`}
                       >
                         <div className="flex-1 flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-md bg-white/10 flex items-center justify-center">
                             <span className="text-xs font-bold text-primary">
                               {item.stock.symbol.slice(0, 2)}
                             </span>

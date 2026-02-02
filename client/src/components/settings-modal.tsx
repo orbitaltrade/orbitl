@@ -89,7 +89,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       className="h-10 w-10 rounded-full"
                     />
                   ) : (
-                    <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">
+                    <div className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center">
                       <User className="h-5 w-5 text-primary" />
                     </div>
                   )}

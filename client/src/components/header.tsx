@@ -17,7 +17,7 @@ export function Header({ currentTime, onOpenSettings, onOpenTutorial }: HeaderPr
       <div className="flex h-16 items-center justify-between px-6">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center bg-gradient-to-br from-primary/25 to-primary/5 border border-primary/40 gold-glow" style={{ borderRadius: '4px' }}>
+            <div className="flex h-10 w-10 items-center justify-center bg-gradient-to-br from-white/10 to-white/5 border border-primary/40 gold-glow" style={{ borderRadius: '4px' }}>
               <Rocket className="h-5 w-5 text-primary" />
             </div>
             <div>
@@ -65,7 +65,7 @@ export function Header({ currentTime, onOpenSettings, onOpenTutorial }: HeaderPr
                       data-testid="img-user-profile"
                     />
                   ) : (
-                    <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
+                    <div className="h-8 w-8 rounded-full bg-white/10 flex items-center justify-center">
                       <User className="h-4 w-4 text-primary" />
                     </div>
                   )}

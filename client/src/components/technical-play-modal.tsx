@@ -137,7 +137,7 @@ interface StockForecast {
 type ExpandedSection = "quicktake" | "forecast" | null;
 
 export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range-trade" }: TechnicalPlayModalProps) {
-  const [expandedSection, setExpandedSection] = useState<ExpandedSection>("quicktake");
+  const [expandedSection, setExpandedSection] = useState<ExpandedSection>("forecast");
   
   if (!isOpen || !stock) return null;
   

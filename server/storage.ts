@@ -310,7 +310,7 @@ export class MemStorage implements IStorage {
         const finvizStocks = await finvizService.fetchByFilters({
           maxPrice: 5,
           minVolume: 100000,  // Lower volume requirement for penny stocks
-          minChange: 1        // Lower change requirement to get more results
+          minChange: 10       // Only show stocks with 10%+ gains
         });
         
         if (finvizStocks.length > 0) {

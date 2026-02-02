@@ -21,28 +21,9 @@ export function Header({ currentTime, onOpenSettings, onOpenTutorial }: HeaderPr
               <Rocket className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <div className="relative inline-block">
-                <h1 className="text-lg font-bold tracking-luxury" data-testid="text-app-title">
-                  <span className="text-gold-gradient">ORBITL</span>
-                </h1>
-                {/* Orbiting circle - elliptical path around the word */}
-                <div 
-                  className="absolute pointer-events-none"
-                  style={{ 
-                    top: '50%',
-                    left: '50%',
-                    width: '0',
-                    height: '0'
-                  }}
-                >
-                  <div 
-                    className="absolute w-1.5 h-1.5 rounded-full bg-primary orbit-ellipse"
-                    style={{ 
-                      boxShadow: '0 0 6px 2px rgba(247, 181, 0, 0.7)'
-                    }}
-                  />
-                </div>
-              </div>
+              <h1 className="text-lg font-bold tracking-luxury" data-testid="text-app-title">
+                <span className="text-gold-gradient">ORBITL</span>
+              </h1>
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground" data-testid="text-app-subtitle">Trading Tool</p>
             </div>
           </div>

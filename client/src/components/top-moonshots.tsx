@@ -1,9 +1,26 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, Pin, BarChart3, ExternalLink, X } from "lucide-react";
+import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, Pin, BarChart3, ExternalLink, X, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { Stock } from "@shared/schema";
+
+interface GeneratedMoonshot {
+  symbol: string;
+  reasoning: string;
+  confidence: "HIGH" | "MEDIUM" | "LOW";
+  potentialUpside: string;
+  stock: Stock;
+}
+
+interface GenerateMoonshotsResponse {
+  moonshots: GeneratedMoonshot[];
+  generatedAt: string;
+  totalAnalyzed: number;
+}
 
 // Simple price projection based on momentum
 function getPriceProjection(stock: Stock): { target: number; confidence: string; signal: string } {
@@ -50,6 +67,16 @@ interface TopMoonshotsProps {
   onPinStock?: (symbol: string) => void;
 }
 
+function formatTime(isoString: string): string {
+  const date = new Date(isoString);
+  return date.toLocaleTimeString('en-US', { 
+    hour: 'numeric', 
+    minute: '2-digit',
+    hour12: true,
+    timeZoneName: 'short'
+  }).toUpperCase();
+}
+
 function getSignalRank(signal: string): number {
   switch (signal) {
     case "BULLISH": return 3;
@@ -67,6 +94,31 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
   const [expandedDisplayCount, setExpandedDisplayCount] = useState(10);
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedChartSymbol, setSelectedChartSymbol] = useState<string | null>(null);
+  const [generatedMoonshots, setGeneratedMoonshots] = useState<GeneratedMoonshot[] | null>(null);
+  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  const generateMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/generate-moonshots");
+      return res.json() as Promise<GenerateMoonshotsResponse>;
+    },
+    onSuccess: (data) => {
+      setGeneratedMoonshots(data.moonshots);
+      setGeneratedAt(data.generatedAt);
+      toast({
+        title: "Moonshots Generated",
+        description: `Found ${data.moonshots.length} high-potential opportunities.`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Generation Failed",
+        description: "Unable to generate moonshots. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -157,9 +209,104 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
       </CardHeader>
       
       <CardContent className="pt-0">
-        {isLoading ? (
-          <div className="space-y-1">
-            {Array.from({ length: 5 }).map((_, i) => (
+        {/* Generate Moonshots Button - Always visible when no generation yet */}
+        {!generatedMoonshots && !generateMutation.isPending && (
+          <div className="py-4">
+            <Button
+              onClick={() => generateMutation.mutate()}
+              className="w-full bg-primary text-black font-bold text-sm py-6"
+              data-testid="button-generate-moonshots"
+            >
+              <Rocket className="h-5 w-5 mr-2" />
+              GENERATE MOONSHOTS
+              <Sparkles className="h-4 w-4 ml-2" />
+            </Button>
+            <p className="text-xs text-muted-foreground text-center mt-2">
+              AI-powered analysis to find explosive opportunities
+            </p>
+          </div>
+        )}
+
+        {/* Loading/Scanning Animation */}
+        {generateMutation.isPending && (
+          <div className="py-8 text-center">
+            <div className="relative inline-flex items-center justify-center">
+              <div className="absolute w-16 h-16 border-2 border-primary/30 rounded-full animate-ping" />
+              <div className="absolute w-12 h-12 border-2 border-primary/50 rounded-full animate-pulse" />
+              <Rocket className="h-8 w-8 text-primary animate-bounce" />
+            </div>
+            <p className="text-sm font-semibold text-primary mt-4 animate-pulse">
+              SCANNING MARKET DATA...
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              AI is analyzing stocks for moonshot potential
+            </p>
+          </div>
+        )}
+
+        {/* Generated Moonshots Display */}
+        {generatedMoonshots && generatedMoonshots.length > 0 && (
+          <div className="space-y-2">
+            {/* Timestamp */}
+            {generatedAt && (
+              <div className="flex items-center justify-between text-xs text-muted-foreground pb-2 border-b border-primary/10">
+                <span>Generated {formatTime(generatedAt)}</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => generateMutation.mutate()}
+                  className="h-6 px-2 text-xs text-primary hover:text-primary/80"
+                  data-testid="button-regenerate-moonshots"
+                >
+                  <Sparkles className="h-3 w-3 mr-1" />
+                  REFRESH
+                </Button>
+              </div>
+            )}
+            
+            {/* Moonshot Items */}
+            {generatedMoonshots.map((moonshot, index) => (
+              <button
+                key={`${moonshot.symbol}-${index}`}
+                onClick={() => onSelect(moonshot.stock)}
+                className="w-full flex flex-col py-3 px-3 rounded-md hover-elevate transition-colors text-left border border-primary/20"
+                data-testid={`generated-moonshot-${moonshot.symbol}`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-primary bg-primary/20 w-5 h-5 rounded flex items-center justify-center">
+                      {index + 1}
+                    </span>
+                    <span className="font-bold text-sm text-primary">{moonshot.symbol}</span>
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                      moonshot.confidence === 'HIGH' ? 'bg-green-500/20 text-green-500' :
+                      moonshot.confidence === 'MEDIUM' ? 'bg-yellow-500/20 text-yellow-500' :
+                      'bg-red-500/20 text-red-500'
+                    }`}>
+                      {moonshot.confidence}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-mono text-muted-foreground">
+                      ${(moonshot.stock.price || 0).toFixed(2)}
+                    </span>
+                    <span className="text-xs font-bold text-green-500">
+                      +{moonshot.potentialUpside}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">
+                  {moonshot.reasoning}
+                </p>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Fallback: Show regular list if no AI generation */}
+        {!generatedMoonshots && !generateMutation.isPending && isLoading && (
+          <div className="space-y-1 mt-4">
+            {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="flex items-center justify-between py-2 px-2 rounded-md" style={{ opacity: 1 - i * 0.12 }}>
                 <div className="flex items-center gap-2">
                   <div className="h-3 w-3 rounded shimmer" />
@@ -175,67 +322,6 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
               </div>
             ))}
           </div>
-        ) : topPerformers.length === 0 ? (
-          <div className="text-center py-6">
-            <p className="text-sm font-semibold text-primary">MARKET DATA UNAVAILABLE</p>
-            <p className="text-xs text-muted-foreground mt-1">Real-time data will appear when market opens</p>
-          </div>
-        ) : (
-          <div className="space-y-1">
-            {topPerformers.map((stock, index) => (
-              <button
-                key={`${stock.symbol}-${index}`}
-                onClick={() => onSelect(stock)}
-                className="w-full flex items-center justify-between py-2 px-2 rounded-md hover-elevate transition-colors text-left"
-                data-testid={`moonshot-item-${stock.symbol}`}
-              >
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground w-4">{index + 1}</span>
-                  <span className="font-medium text-sm">{stock.symbol}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-mono text-muted-foreground">
-                    ${(stock.price || 0).toFixed(2)}
-                  </span>
-                  <div className="flex items-center gap-1 min-w-[70px] justify-end">
-                    {(stock.changePercent || 0) >= 0 ? (
-                      <TrendingUp className="h-3 w-3 text-green-500" />
-                    ) : (
-                      <TrendingDown className="h-3 w-3 text-red-500" />
-                    )}
-                    <span
-                      className={`text-sm font-medium ${
-                        (stock.changePercent || 0) >= 0 ? "text-green-500" : "text-red-500"
-                      }`}
-                    >
-                      {(stock.changePercent || 0) >= 0 ? "+" : ""}
-                      {(stock.changePercent || 0).toFixed(2)}%
-                    </span>
-                  </div>
-                </div>
-              </button>
-            ))}
-            {hasMore && (
-              <button
-                onClick={() => setDisplayCount(prev => prev + 10)}
-                className="w-full py-2 mt-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors border-t border-primary/10"
-                data-testid="button-load-more-moonshots"
-              >
-                LOAD MORE
-              </button>
-            )}
-          </div>
-        )}
-        
-        {/* Small yellow minimize line - only show when more than 5 loaded */}
-        {displayCount > 5 && (
-          <button
-            onClick={() => setDisplayCount(5)}
-            className="w-full mt-3 flex justify-center"
-            data-testid="button-collapse-list"
-          >
-            <div className="w-12 h-1 bg-primary rounded-full hover:bg-primary/80 transition-colors" />
-          </button>
         )}
       </CardContent>
 

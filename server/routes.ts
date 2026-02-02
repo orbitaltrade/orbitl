@@ -133,6 +133,95 @@ export async function registerRoutes(
     }
   });
 
+  // AI-powered moonshot generation
+  app.post("/api/generate-moonshots", async (req, res) => {
+    try {
+      console.log("[Moonshots] Starting AI moonshot generation...");
+      
+      // Get all available stocks
+      const allStocks = await storage.getStocks(null);
+      console.log(`[Moonshots] Found ${allStocks.length} stocks to analyze`);
+      
+      if (allStocks.length === 0) {
+        return res.json({
+          moonshots: [],
+          generatedAt: new Date().toISOString(),
+          message: "No stocks available for analysis"
+        });
+      }
+
+      // Prepare stock data for AI analysis - limit to top 30 for faster response
+      const stockSummary = allStocks.slice(0, 30).map(s => ({
+        symbol: s.symbol,
+        name: s.name,
+        price: s.price,
+        change: s.changePercent,
+        volume: s.volume
+      }));
+
+      console.log("[Moonshots] Calling OpenAI API...");
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are an elite stock analyst specializing in identifying high-potential "moonshot" stocks - stocks with explosive upside potential. Analyze the provided stocks and select the TOP 5 best moonshot candidates based on:
+- Strong momentum (high positive change %)
+- Volume activity suggesting institutional interest
+- Price action suggesting breakout potential
+- Risk/reward profile
+
+For each pick, provide:
+1. symbol - The stock ticker
+2. reasoning - A brief 1-2 sentence explanation of why this is a moonshot candidate
+3. confidence - Your confidence level: "HIGH", "MEDIUM", or "LOW"
+4. potentialUpside - Estimated potential upside as a percentage (e.g., "50%", "100%+")
+
+Respond ONLY with valid JSON in this exact format:
+{
+  "moonshots": [
+    {"symbol": "XYZ", "reasoning": "Strong momentum with volume surge", "confidence": "HIGH", "potentialUpside": "75%"}
+  ]
+}`
+          },
+          {
+            role: "user",
+            content: `Analyze these stocks and pick the TOP 5 moonshot candidates:\n\n${JSON.stringify(stockSummary, null, 2)}`
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_completion_tokens: 1024
+      });
+
+      console.log("[Moonshots] OpenAI API response received");
+      const content = completion.choices[0]?.message?.content;
+      if (!content) {
+        throw new Error("No response from AI");
+      }
+
+      console.log("[Moonshots] Parsing AI response...");
+      const aiResult = JSON.parse(content);
+      
+      // Enrich moonshots with full stock data
+      const enrichedMoonshots = (aiResult.moonshots || []).map((moonshot: any) => {
+        const fullStock = allStocks.find(s => s.symbol === moonshot.symbol);
+        return {
+          ...moonshot,
+          stock: fullStock || null
+        };
+      }).filter((m: any) => m.stock !== null);
+
+      res.json({
+        moonshots: enrichedMoonshots,
+        generatedAt: new Date().toISOString(),
+        totalAnalyzed: stockSummary.length
+      });
+    } catch (error) {
+      console.error("Generate moonshots error:", error);
+      res.status(500).json({ error: "Failed to generate moonshots" });
+    }
+  });
+
   // Symbol search autocomplete
   app.get("/api/symbol-search", async (req, res) => {
     try {

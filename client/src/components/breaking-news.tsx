@@ -61,7 +61,7 @@ export function BreakingNews() {
                   href={item.url} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-sm text-foreground hover:text-primary transition-colors"
+                  className="text-sm text-foreground hover:text-primary transition-colors uppercase"
                   data-testid={`news-headline-${i}`}
                 >
                   {item.headline}

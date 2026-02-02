@@ -106,9 +106,14 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
   
   const SignalIcon = signalIcons[signal];
 
+  const borderColor = isPositive ? 'border-emerald-500/40' : 'border-rose-500/40';
+  const bgGradient = isPositive 
+    ? 'bg-gradient-to-b from-emerald-500/10 to-black/50' 
+    : 'bg-gradient-to-b from-rose-500/10 to-black/50';
+
   return (
     <div 
-      className="group relative flex-1 min-w-[250px] rounded-lg border border-white/20 bg-gradient-to-b from-white/5 to-black/50 p-3 cursor-pointer hover:border-white/40 transition-all"
+      className={`group relative flex-1 min-w-[280px] rounded-lg border ${borderColor} ${bgGradient} p-4 cursor-pointer hover:border-white/50 transition-all`}
       onClick={onSelect}
       data-testid={`mission-panel-${stock.symbol}`}
     >
@@ -120,36 +125,36 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
         <X className="h-4 w-4 text-muted-foreground" />
       </button>
       
-      <div className="space-y-2">
+      <div className="space-y-3">
         <div className="flex items-start gap-2">
           <div className="flex-1">
-            <h3 className="text-xl font-bold text-primary tracking-wide">{stock.symbol}</h3>
-            <p className="text-[10px] text-muted-foreground truncate">{stock.name}</p>
+            <h3 className="text-2xl font-bold text-primary tracking-wide">{stock.symbol}</h3>
+            <p className="text-xs text-muted-foreground truncate">{stock.name}</p>
           </div>
           <Badge 
             variant="outline" 
-            className={`text-[10px] px-2 py-0.5 font-bold border ${signalColors[signal]}`}
+            className={`text-xs px-2.5 py-1 font-bold border ${signalColors[signal]}`}
           >
             {signal}
           </Badge>
         </div>
         
-        <div className="text-center py-1">
-          <div className="text-3xl font-bold text-foreground tracking-tight">
+        <div className="text-center py-2">
+          <div className="text-4xl font-bold text-foreground tracking-tight">
             ${formatPrice(stock.price)}
           </div>
-          <div className={`text-xs font-medium ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+          <div className={`text-sm font-medium ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
             {isPositive ? '+' : ''}{stock.changePercent.toFixed(2)}%
           </div>
         </div>
         
-        <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-          <div className="flex items-center justify-between p-1.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-            <span className="text-emerald-400">Price Target</span>
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="flex items-center justify-between p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
+            <span className="text-emerald-400">Target</span>
             <span className="font-bold text-emerald-400">${levels.target}</span>
           </div>
-          <div className="flex items-center justify-between p-1.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-            <span className="text-emerald-400">Est. Jump</span>
+          <div className="flex items-center justify-between p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
+            <span className="text-emerald-400">Jump</span>
             <span className={`font-bold ${estJump >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
               {estJump >= 0 ? '+' : ''}${estJump.toFixed(2)}
             </span>
@@ -163,7 +168,7 @@ function StockPanel({ stock, onUnpin, onSelect }: { stock: Stock; onUnpin: () =>
 function EmptySlot({ onAdd }: { onAdd: () => void }) {
   return (
     <div 
-      className="flex-1 min-w-[250px] rounded-lg border-2 border-dashed border-muted/30 bg-muted/5 p-4 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-white/5 transition-all min-h-[200px]"
+      className="flex-1 min-w-[280px] rounded-lg border-2 border-dashed border-muted/30 bg-muted/5 p-4 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-white/5 transition-all min-h-[220px]"
       onClick={onAdd}
       data-testid="button-add-mission-stock"
     >

@@ -17,8 +17,25 @@ export function Header({ currentTime, onOpenSettings, onOpenTutorial }: HeaderPr
       <div className="flex h-16 items-center justify-between px-6">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center bg-gradient-to-br from-primary/25 to-primary/5 border border-primary/40 gold-glow" style={{ borderRadius: '4px' }}>
-              <Rocket className="h-5 w-5 text-primary" />
+            <div className="relative">
+              <div className="flex h-10 w-10 items-center justify-center bg-gradient-to-br from-primary/25 to-primary/5 border border-primary/40 gold-glow" style={{ borderRadius: '4px' }}>
+                <Rocket className="h-5 w-5 text-primary" />
+              </div>
+              {/* Orbiting circle */}
+              <div 
+                className="absolute inset-0 animate-spin pointer-events-none"
+                style={{ animationDuration: '4s' }}
+              >
+                <div 
+                  className="absolute w-2 h-2 rounded-full bg-primary"
+                  style={{ 
+                    top: '-4px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    boxShadow: '0 0 8px 2px rgba(247, 181, 0, 0.7)'
+                  }}
+                />
+              </div>
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-luxury" data-testid="text-app-title">

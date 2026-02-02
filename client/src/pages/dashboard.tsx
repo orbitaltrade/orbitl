@@ -283,7 +283,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
                 marketPhase={status.phase}
                 watchlist={watchlistSymbols}
                 onToggleWatchlist={handleToggleWatchlist}
-                onSimulateTrade={handleMoonshotSelect}
+                onSimulateTrade={handleViewTechnicalPlay}
                 onViewTechnicalPlay={handleViewTechnicalPlay}
                 isLoading={isStocksLoading}
                 selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}

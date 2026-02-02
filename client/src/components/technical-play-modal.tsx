@@ -187,20 +187,20 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range
         <Tabs key={`${stock.symbol}-${defaultTab}`} defaultValue={defaultTab} className="flex-1 flex flex-col overflow-hidden">
           <TabsList className="w-full justify-start rounded-none border-b border-border/50 bg-transparent p-0 h-auto">
             <TabsTrigger 
-              value="range-trade" 
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-3"
-              data-testid="tab-range-trade"
-            >
-              <Target className="h-4 w-4 mr-2" />
-              Technical Analysis
-            </TabsTrigger>
-            <TabsTrigger 
               value="overview" 
               className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-3"
               data-testid="tab-overview"
             >
               <BarChart3 className="h-4 w-4 mr-2" />
               Stock Overview
+            </TabsTrigger>
+            <TabsTrigger 
+              value="range-trade" 
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-3"
+              data-testid="tab-range-trade"
+            >
+              <Target className="h-4 w-4 mr-2" />
+              Technical Analysis
             </TabsTrigger>
           </TabsList>
 

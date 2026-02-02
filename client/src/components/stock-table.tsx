@@ -328,21 +328,11 @@ export function StockTable({
                   <SortIcon column="volume" />
                 </div>
               </TableHead>
-              <TableHead 
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
-                onClick={() => handleSort("relVol")}
-                data-testid="sort-relvol"
-              >
-                <div className="flex items-center gap-1">
-                  Rel Vol
-                  <SortIcon column="relVol" />
-                </div>
-              </TableHead>
               <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Chart
               </TableHead>
               <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Actions
+                ADD / VIEW
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -393,15 +383,6 @@ export function StockTable({
                   </TableCell>
                   <TableCell className="font-mono text-sm text-foreground" data-testid={`text-volume-${stock.symbol}`}>
                     {formatVolume(stock.volume)}
-                  </TableCell>
-                  <TableCell>
-                    <Badge 
-                      variant="outline" 
-                      className={`border-0 font-mono ${stock.relativeVolume >= 3 ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'}`}
-                      data-testid={`badge-relvol-${stock.symbol}`}
-                    >
-                      {stock.relativeVolume > 0 ? `${stock.relativeVolume.toFixed(1)}x` : 'N/A'}
-                    </Badge>
                   </TableCell>
                   <TableCell className="text-center">
                     <Button

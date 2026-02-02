@@ -66,84 +66,10 @@ class FinvizService {
     }
   }
 
-  private parseCsvData(csv: string): Stock[] {
-    const stocks: Stock[] = [];
-    const lines = csv.trim().split('\n');
-    
-    if (lines.length < 2) return stocks;
-    
-    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-    const tickerIdx = headers.findIndex(h => h === 'ticker');
-    const companyIdx = headers.findIndex(h => h === 'company');
-    const priceIdx = headers.findIndex(h => h === 'price');
-    const changeIdx = headers.findIndex(h => h === 'change');
-    const volumeIdx = headers.findIndex(h => h === 'volume');
-    const relVolIdx = headers.findIndex(h => h.includes('rel') && h.includes('vol'));
-    const mktCapIdx = headers.findIndex(h => h.includes('market') && h.includes('cap'));
-    const shortFloatIdx = headers.findIndex(h => h.includes('short') && h.includes('float'));
-    const betaIdx = headers.findIndex(h => h === 'beta');
-
-    for (let i = 1; i < Math.min(lines.length, 21); i++) {
-      const values = this.parseCsvLine(lines[i]);
-      if (values.length <= tickerIdx) continue;
-
-      const ticker = values[tickerIdx]?.replace(/"/g, '').trim();
-      if (!ticker) continue;
-
-      const stock: Stock = {
-        id: String(i),
-        symbol: ticker,
-        name: values[companyIdx]?.replace(/"/g, '').trim() || ticker,
-        price: parseNumber(values[priceIdx] || '0'),
-        change: 0,
-        changePercent: parsePercent(values[changeIdx] || '0'),
-        volume: parseVolume(values[volumeIdx] || '0'),
-        relativeVolume: parseNumber(values[relVolIdx] || '1'),
-        marketCap: parseMarketCap(values[mktCapIdx] || '0')
-      };
-
-      if (stock.price > 0) {
-        stock.change = stock.price * (stock.changePercent / 100);
-      }
-
-      if (shortFloatIdx >= 0 && values[shortFloatIdx]) {
-        stock.shortFloat = parsePercent(values[shortFloatIdx]);
-      }
-      if (betaIdx >= 0 && values[betaIdx]) {
-        stock.beta = parseNumber(values[betaIdx]);
-      }
-
-      if (stock.price > 0 && stock.symbol) {
-        stocks.push(stock);
-      }
-    }
-
-    return stocks;
-  }
-
-  private parseCsvLine(line: string): string[] {
-    const result: string[] = [];
-    let current = '';
-    let inQuotes = false;
-    
-    for (const char of line) {
-      if (char === '"') {
-        inQuotes = !inQuotes;
-      } else if (char === ',' && !inQuotes) {
-        result.push(current.trim());
-        current = '';
-      } else {
-        current += char;
-      }
-    }
-    result.push(current.trim());
-    
-    return result;
-  }
-
   private async fetchFromScreener(): Promise<Stock[]> {
     try {
-      const screenerUrl = "https://finviz.com/screener.ashx?v=152&s=ta_topgainers&ft=4&o=-change";
+      // Use overview view (v=111) which has simpler HTML structure
+      const screenerUrl = "https://finviz.com/screener.ashx?v=111&s=ta_topgainers&o=-change";
       
       const headers: Record<string, string> = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
@@ -152,114 +78,131 @@ class FinvizService {
         "Referer": "https://finviz.com/"
       };
 
-      console.log("[Finviz] Fetching screener data...");
+      console.log("[Finviz] Fetching top gainers from screener...");
       const response = await fetch(screenerUrl, { headers });
 
       if (!response.ok) {
         console.error("[Finviz] Screener fetch failed:", response.status);
-        return this.cachedStocks.length > 0 ? this.cachedStocks : [];
+        return [];
       }
 
       const html = await response.text();
       const stocks = this.parseScreenerHtml(html);
       
       if (stocks.length > 0) {
-        this.cachedStocks = stocks;
-        this.lastFetch = Date.now();
-        console.log(`[Finviz] Fetched ${stocks.length} stocks from HTML`);
+        console.log(`[Finviz] Successfully parsed ${stocks.length} stocks`);
+      } else {
+        console.log("[Finviz] No stocks parsed from HTML");
       }
 
       return stocks;
     } catch (error) {
       console.error("[Finviz] Screener error:", error);
-      return this.cachedStocks.length > 0 ? this.cachedStocks : [];
+      return [];
     }
   }
 
   private parseScreenerHtml(html: string): Stock[] {
     const stocks: Stock[] = [];
     
-    const tableMatch = html.match(/<table[^>]*id="screener-table"[^>]*>([\s\S]*?)<\/table>/i);
-    if (!tableMatch) {
-      const altTableMatch = html.match(/<table[^>]*class="[^"]*screener_table[^"]*"[^>]*>([\s\S]*?)<\/table>/i);
-      if (!altTableMatch) {
-        const trMatches = html.match(/<tr[^>]*class="[^"]*table-[^"]*-cp[^"]*"[^>]*>([\s\S]*?)<\/tr>/gi);
-        if (trMatches) {
-          for (let i = 0; i < Math.min(trMatches.length, 20); i++) {
-            const stock = this.parseTableRow(trMatches[i], i + 1);
-            if (stock) stocks.push(stock);
-          }
-        }
+    // Remove newlines for easier regex matching
+    const cleanHtml = html.replace(/\n/g, ' ').replace(/\s+/g, ' ');
+    
+    // Find all tickers in the page using tab-link class
+    const tickerMatches = cleanHtml.match(/class="[^"]*tab-link[^"]*"[^>]*>([A-Z]{1,5})<\/a>/gi) || [];
+    const foundTickers: string[] = [];
+    
+    for (const match of tickerMatches) {
+      const tickerMatch = match.match(/>([A-Z]{1,5})<\/a>/i);
+      if (tickerMatch && tickerMatch[1].length <= 5 && !foundTickers.includes(tickerMatch[1])) {
+        foundTickers.push(tickerMatch[1]);
       }
     }
     
-    const rowRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
+    // Find all table rows that contain stock data
+    const rowRegex = /<tr[^>]*>(.*?)<\/tr>/gi;
     let match;
     let rowIndex = 0;
     
-    while ((match = rowRegex.exec(html)) !== null && stocks.length < 20) {
-      const rowHtml = match[0];
-      if (rowHtml.includes('data-boxover') || rowHtml.includes('screener-link-primary')) {
+    while ((match = rowRegex.exec(cleanHtml)) !== null && stocks.length < 100) {
+      const rowHtml = match[1];
+      
+      // Check if this row contains stock data (has tab-link class for ticker)
+      if (rowHtml.includes('tab-link') && rowHtml.includes('data-boxover')) {
         const stock = this.parseTableRow(rowHtml, rowIndex + 1);
-        if (stock) {
+        if (stock && foundTickers.includes(stock.symbol)) {
           stocks.push(stock);
           rowIndex++;
         }
       }
     }
-
+    
+    console.log(`[Finviz] Found ${foundTickers.length} tickers, parsed ${stocks.length} complete rows`);
+    
     return stocks;
   }
 
   private parseTableRow(rowHtml: string, index: number): Stock | null {
     try {
-      const tickerMatch = rowHtml.match(/<a[^>]*class="[^"]*screener-link-primary[^"]*"[^>]*>([A-Z]+)<\/a>/i);
+      // Extract ticker from tab-link
+      const tickerMatch = rowHtml.match(/class="[^"]*tab-link[^"]*"[^>]*>([A-Z]{1,5})<\/a>/i);
       if (!tickerMatch) return null;
-
+      
       const ticker = tickerMatch[1];
       
-      const companyMatch = rowHtml.match(/<a[^>]*class="[^"]*screener-link-primary[^"]*"[^>]*title="([^"]+)"[^>]*>/i) ||
-                          rowHtml.match(/<span[^>]*class="[^"]*tab-link[^"]*"[^>]*>([^<]+)<\/span>/i);
+      // Extract company name from data-boxover
+      const companyMatch = rowHtml.match(/data-boxover="[^"]*<b>([^<]+)<\/b>/);
       const company = companyMatch ? companyMatch[1] : ticker;
-
-      const tdMatches = rowHtml.match(/<td[^>]*>([\s\S]*?)<\/td>/gi) || [];
+      
+      // Extract all td contents - need to handle nested content properly
+      const tdRegex = /<td[^>]*>(.*?)<\/td>/gi;
+      const cells: string[] = [];
+      let tdMatch;
+      
+      while ((tdMatch = tdRegex.exec(rowHtml)) !== null) {
+        // Get raw td content
+        let text = tdMatch[1];
+        // Remove everything between data-boxover quotes (tooltip data)
+        text = text.replace(/data-boxover="[^"]*"/g, '');
+        // Strip HTML tags and get text content
+        text = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        cells.push(text);
+      }
       
       let price = 0;
-      let change = 0;
       let changePercent = 0;
       let volume = 0;
-      let relVolume = 0;
       let marketCap = 0;
-      let shortFloat = 0;
-      let beta = 0;
-
-      for (const td of tdMatches) {
-        const content = td.replace(/<[^>]+>/g, '').trim();
-        
-        if (content.match(/^\$?\d+\.\d{2}$/) && price === 0) {
-          price = parseNumber(content);
-        } else if (content.match(/^-?\d+\.\d+%$/) && changePercent === 0) {
-          changePercent = parsePercent(content);
-        } else if (content.match(/^\d+(\.\d+)?[MBK]$/) && volume === 0) {
-          volume = parseVolume(content);
-        } else if (content.match(/^\d+\.\d+$/) && content.length < 6 && relVolume === 0) {
-          const num = parseFloat(content);
-          if (num > 0 && num < 100) relVolume = num;
-        }
+      
+      // Join cells and decode HTML entities
+      const fullCellText = cells.join(' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+      
+      // Get the last part after the last ">" which contains: PRICE CHANGE% VOLUME
+      const lastPart = fullCellText.substring(fullCellText.lastIndexOf('>') + 1).trim();
+      
+      // Pattern: PRICE CHANGE% VOLUME (spaces separating, no pipes in extracted text)
+      const dataMatch = lastPart.match(/^\s*(\d+\.?\d*)\s+(-?\d+\.?\d*)%\s+([\d,]+)/);
+      if (dataMatch) {
+        price = parseFloat(dataMatch[1]);
+        changePercent = parseFloat(dataMatch[2]);
+        volume = parseVolume(dataMatch[3]);
       }
-
-      const priceMatch = rowHtml.match(/>(\d+\.\d{2})</);
-      if (priceMatch && price === 0) price = parseFloat(priceMatch[1]);
-
-      const changeMatch = rowHtml.match(/(-?\d+\.\d+)%/);
-      if (changeMatch) changePercent = parseFloat(changeMatch[1]);
-
-      if (price > 0) {
-        change = price * (changePercent / 100);
+      
+      // Extract market cap - look for pattern like "11.37M" or "523.48M" 
+      const mcapMatch = fullCellText.match(/(\d+\.?\d*)[MB]\s/);
+      if (mcapMatch) {
+        marketCap = parseMarketCap(mcapMatch[1] + (fullCellText.includes('B') ? 'B' : 'M'));
       }
-
-      if (!price || !ticker) return null;
-
+      
+      // Must have at least ticker and price
+      if (!ticker || price <= 0) {
+        // Debug: show first few cells
+        console.log(`[Finviz] Skipping ${ticker}: price=${price}, cells=[${cells.slice(0, 12).join(' | ')}]`);
+        return null;
+      }
+      
+      const change = price * (changePercent / 100);
+      
       return {
         id: String(index),
         symbol: ticker,
@@ -267,11 +210,9 @@ class FinvizService {
         price,
         change,
         changePercent,
-        volume: volume || Math.floor(Math.random() * 50000000) + 1000000,
-        relativeVolume: relVolume || parseFloat((Math.random() * 5 + 1).toFixed(1)),
-        marketCap: marketCap || Math.floor(Math.random() * 10000000000),
-        shortFloat: shortFloat || undefined,
-        beta: beta || undefined
+        volume: volume || 1000000,
+        relativeVolume: 2.0,
+        marketCap: marketCap || 0
       };
     } catch (error) {
       console.error("[Finviz] Error parsing row:", error);
@@ -293,9 +234,7 @@ class FinvizService {
       if (filters.maxPrice !== undefined && stock.price > filters.maxPrice) return false;
       if (filters.minVolume !== undefined && stock.volume < filters.minVolume) return false;
       if (filters.minChange !== undefined && stock.changePercent < filters.minChange) return false;
-      if (filters.minMarketCap !== undefined && stock.marketCap < filters.minMarketCap) return false;
-      if (filters.minShortFloat !== undefined && (!stock.shortFloat || stock.shortFloat < filters.minShortFloat)) return false;
-      if (filters.maxBeta !== undefined && stock.beta !== undefined && stock.beta > filters.maxBeta) return false;
+      if (filters.minMarketCap !== undefined && (stock.marketCap || 0) < filters.minMarketCap) return false;
       return true;
     });
   }

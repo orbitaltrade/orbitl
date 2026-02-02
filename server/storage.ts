@@ -309,8 +309,8 @@ export class MemStorage implements IStorage {
         console.log("[Storage] Fetching LIFT-OFF stocks from FinViz...");
         const finvizStocks = await finvizService.fetchByFilters({
           maxPrice: 5,
-          minVolume: 500000,
-          minChange: 3
+          minVolume: 100000,  // Lower volume requirement for penny stocks
+          minChange: 1        // Lower change requirement to get more results
         });
         
         if (finvizStocks.length > 0) {

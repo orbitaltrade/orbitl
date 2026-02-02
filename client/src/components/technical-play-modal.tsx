@@ -506,52 +506,6 @@ function StockOverviewContent({
         )}
       </div>
 
-      {/* Price & 1-Day Forecast */}
-      <div className="flex items-center justify-between rounded-lg border border-border bg-black/20 p-4">
-        <div>
-          <div className="flex items-center gap-2 text-muted-foreground mb-1">
-            <Calendar className="h-4 w-4" />
-            <span className="text-xs uppercase tracking-wide">1-Day Forecast</span>
-          </div>
-          {forecastLoading ? (
-            <div className="flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin text-primary" />
-              <span className="text-sm text-muted-foreground">Loading...</span>
-            </div>
-          ) : forecast ? (
-            <p className={`text-lg font-mono font-bold ${
-              forecast.direction === "bullish" ? "text-emerald-400" : 
-              forecast.direction === "bearish" ? "text-red-500" : 
-              "text-yellow-400"
-            }`}>
-              {forecast.expectedMove}
-            </p>
-          ) : (
-            <button 
-              onClick={() => fetchForecast()}
-              className="text-sm text-primary hover:underline"
-            >
-              Generate forecast
-            </button>
-          )}
-        </div>
-        <div className="text-right">
-          <p className="text-lg font-mono font-bold text-foreground">
-            ${stock.price.toFixed(2)}
-          </p>
-          <div className="flex items-center justify-end gap-1">
-            {isPositive ? (
-              <TrendingUp className="h-4 w-4 text-emerald-400" />
-            ) : (
-              <TrendingDown className="h-4 w-4 text-red-500" />
-            )}
-            <span className={`text-sm font-medium ${isPositive ? "text-emerald-400" : "text-red-500"}`}>
-              {isPositive ? "+" : ""}{stock.changePercent.toFixed(2)}%
-            </span>
-          </div>
-        </div>
-      </div>
-
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-lg border border-border bg-black/20 p-3">
           <div className="flex items-center gap-2 text-muted-foreground mb-1">

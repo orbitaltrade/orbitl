@@ -121,71 +121,69 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
           </div>
         </div>
 
-        <ScrollArea className="max-h-[300px]">
-          <div className="p-2 space-y-1">
-            {items.slice(0, 4).map((item) => {
-              const isPositive = item.stock.changePercent >= 0;
+        <div className="p-2 space-y-1">
+          {items.slice(0, 4).map((item) => {
+            const isPositive = item.stock.changePercent >= 0;
 
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => onSelect(item)}
-                  className="flex items-center justify-between rounded-md p-3 hover-elevate cursor-pointer bg-black/60 border border-transparent hover:border-border/30"
-                  data-testid={`watchlist-item-${item.stock.symbol}`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex flex-col min-w-0">
-                      <span className="font-semibold text-foreground">{item.stock.symbol}</span>
-                      <span className="text-xs text-muted-foreground truncate">
-                        {item.stock.name}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="flex flex-col items-end">
-                      <span className="font-mono text-sm font-semibold text-foreground">
-                        ${item.stock.price.toFixed(2)}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {isPositive ? (
-                          <TrendingUp className="h-3 w-3 text-emerald-400" />
-                        ) : (
-                          <TrendingDown className="h-3 w-3 text-red-500" />
-                        )}
-                        <span className={`font-mono text-xs ${isPositive ? 'text-emerald-400' : 'text-red-500'}`}>
-                          {isPositive ? '+' : ''}{item.stock.changePercent.toFixed(2)}%
-                        </span>
-                      </div>
-                    </div>
-
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onRemove(item.id);
-                      }}
-                      className="h-7 w-7"
-                      data-testid={`watchlist-remove-${item.stock.symbol}`}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
+            return (
+              <div
+                key={item.id}
+                onClick={() => onSelect(item)}
+                className="flex items-center justify-between rounded-md p-3 hover-elevate cursor-pointer bg-black/60 border border-transparent hover:border-border/30"
+                data-testid={`watchlist-item-${item.stock.symbol}`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-semibold text-foreground">{item.stock.symbol}</span>
+                    <span className="text-xs text-muted-foreground truncate">
+                      {item.stock.name}
+                    </span>
                   </div>
                 </div>
-              );
-            })}
-            {items.length > 4 && (
-              <button
-                onClick={() => setIsExpanded(true)}
-                className="w-full py-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors uppercase tracking-wider"
-                data-testid="button-see-more-watchlist"
-              >
-                OPEN ALL ({items.length} stocks)
-              </button>
-            )}
-          </div>
-        </ScrollArea>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex flex-col items-end">
+                    <span className="font-mono text-sm font-semibold text-foreground">
+                      ${item.stock.price.toFixed(2)}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {isPositive ? (
+                        <TrendingUp className="h-3 w-3 text-emerald-400" />
+                      ) : (
+                        <TrendingDown className="h-3 w-3 text-red-500" />
+                      )}
+                      <span className={`font-mono text-xs ${isPositive ? 'text-emerald-400' : 'text-red-500'}`}>
+                        {isPositive ? '+' : ''}{item.stock.changePercent.toFixed(2)}%
+                      </span>
+                    </div>
+                  </div>
+
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemove(item.id);
+                    }}
+                    className="h-7 w-7"
+                    data-testid={`watchlist-remove-${item.stock.symbol}`}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {items.length > 4 && (
+          <button
+            onClick={() => setIsExpanded(true)}
+            className="w-full py-3 text-sm font-semibold text-primary hover:text-primary/80 hover:bg-primary/10 transition-colors uppercase tracking-wider border-t border-border/30"
+            data-testid="button-open-all-watchlist"
+          >
+            OPEN ALL ({items.length} stocks)
+          </button>
+        )}
       </Card>
 
       <Dialog open={isExpanded} onOpenChange={(open) => {

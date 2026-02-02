@@ -357,7 +357,7 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
       )}
 
       {(onAddToMissionControl || onAddToWatchlist) && (
-        <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
+        <div className="flex justify-between gap-2 pt-2 border-t border-white/10">
           {onAddToMissionControl && (
             isInMissionControl ? (
               <Button 
@@ -374,7 +374,6 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
               <Button 
                 onClick={() => onAddToMissionControl(stock.symbol)}
                 disabled={isMissionControlPending}
-                variant="outline"
                 size="sm"
                 data-testid="button-add-to-mission-control"
               >

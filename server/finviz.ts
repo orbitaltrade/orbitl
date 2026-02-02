@@ -44,7 +44,17 @@ function parsePercent(value: string): number {
 class FinvizService {
   private cachedStocks: Stock[] = [];
   private lastFetch: number = 0;
-  private readonly CACHE_DURATION = 1000 * 60 * 2; // 2 minute cache to avoid rate limits
+  private readonly CACHE_DURATION = 1000 * 60 * 1; // 1 minute cache with Elite API
+  private readonly apiKey: string | undefined;
+
+  constructor() {
+    this.apiKey = process.env.FINVIZ_API_KEY;
+    if (this.apiKey) {
+      console.log("[Finviz] Elite API key configured - using authenticated requests");
+    } else {
+      console.log("[Finviz] No API key - using public scraper");
+    }
+  }
 
   async fetchTopGainers(): Promise<Stock[]> {
     if (Date.now() - this.lastFetch < this.CACHE_DURATION && this.cachedStocks.length > 0) {
@@ -68,6 +78,107 @@ class FinvizService {
 
   private async fetchFromScreener(): Promise<Stock[]> {
     try {
+      // Use export endpoint for Elite users (CSV format, faster)
+      // Fall back to HTML scraping for non-Elite
+      if (this.apiKey) {
+        return await this.fetchFromExport();
+      }
+      return await this.fetchFromHtml();
+    } catch (error) {
+      console.error("[Finviz] Screener error:", error);
+      return [];
+    }
+  }
+
+  private async fetchFromExport(): Promise<Stock[]> {
+    try {
+      // Elite export endpoint - returns CSV with real-time data
+      const exportUrl = "https://elite.finviz.com/export.ashx?v=111&s=ta_topgainers&o=-change";
+      
+      const headers: Record<string, string> = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Accept": "text/csv,*/*",
+        "Cookie": `screenerUrl=screener.ashx; api_token=${this.apiKey}`
+      };
+
+      console.log("[Finviz] Fetching top gainers via Elite export API...");
+      const response = await fetch(exportUrl, { 
+        headers,
+        redirect: 'follow'
+      });
+
+      if (!response.ok) {
+        console.log(`[Finviz] Elite export failed (${response.status}), falling back to HTML`);
+        return await this.fetchFromHtml();
+      }
+
+      const csv = await response.text();
+      
+      // Check if we got actual CSV data or an error page
+      if (csv.includes('<!DOCTYPE') || csv.includes('<html')) {
+        console.log("[Finviz] Received HTML instead of CSV, falling back to HTML parser");
+        return await this.fetchFromHtml();
+      }
+
+      const stocks = this.parseCsv(csv);
+      if (stocks.length > 0) {
+        console.log(`[Finviz] Elite API: parsed ${stocks.length} stocks`);
+        return stocks;
+      }
+      
+      return await this.fetchFromHtml();
+    } catch (error) {
+      console.error("[Finviz] Export error:", error);
+      return await this.fetchFromHtml();
+    }
+  }
+
+  private parseCsv(csv: string): Stock[] {
+    const lines = csv.trim().split('\n');
+    if (lines.length < 2) return [];
+
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    const stocks: Stock[] = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      try {
+        const values = lines[i].split(',');
+        const row: Record<string, string> = {};
+        headers.forEach((h, idx) => {
+          row[h] = values[idx]?.replace(/"/g, '').trim() || '';
+        });
+
+        const ticker = row['ticker'] || row['symbol'] || '';
+        const company = row['company'] || row['name'] || ticker;
+        const price = parseNumber(row['price'] || '0');
+        const change = parsePercent(row['change'] || '0');
+        const volume = parseVolume(row['volume'] || '0');
+        const marketCap = parseMarketCap(row['market cap'] || row['marketcap'] || '0');
+        const relVol = parseNumber(row['rel vol'] || row['relative volume'] || '0');
+
+        if (ticker && price > 0) {
+          stocks.push({
+            id: String(i),
+            symbol: ticker,
+            name: company,
+            price,
+            change: price * change / 100,
+            changePercent: change,
+            volume,
+            relativeVolume: relVol,
+            marketCap
+          });
+        }
+      } catch (e) {
+        continue;
+      }
+    }
+
+    return stocks;
+  }
+
+  private async fetchFromHtml(): Promise<Stock[]> {
+    try {
       // Use overview view (v=111) which has simpler HTML structure
       const screenerUrl = "https://finviz.com/screener.ashx?v=111&s=ta_topgainers&o=-change";
       
@@ -77,6 +188,10 @@ class FinvizService {
         "Accept-Language": "en-US,en;q=0.9",
         "Referer": "https://finviz.com/"
       };
+
+      if (this.apiKey) {
+        headers["Cookie"] = `api_token=${this.apiKey}`;
+      }
 
       console.log("[Finviz] Fetching top gainers from screener...");
       const response = await fetch(screenerUrl, { headers });
@@ -97,7 +212,7 @@ class FinvizService {
 
       return stocks;
     } catch (error) {
-      console.error("[Finviz] Screener error:", error);
+      console.error("[Finviz] HTML fetch error:", error);
       return [];
     }
   }

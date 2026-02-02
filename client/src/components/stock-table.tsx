@@ -25,6 +25,7 @@ interface StockTableProps {
   onViewTechnicalPlay: (stock: Stock) => void;
   isLoading?: boolean;
   selectedPackName?: string;
+  selectedPackColor?: string;
 }
 
 function formatVolume(volume: number): string {
@@ -102,6 +103,7 @@ export function StockTable({
   onViewTechnicalPlay,
   isLoading,
   selectedPackName,
+  selectedPackColor,
 }: StockTableProps) {
   const canWatch = marketPhase !== "closed";
   const [sortColumn, setSortColumn] = useState<SortColumn>("rank");
@@ -221,8 +223,17 @@ export function StockTable({
     );
   }
 
+  // Glow effect based on selected mission pack color
+  const glowStyles: Record<string, string> = {
+    amber: "shadow-[0_0_30px_-5px_rgba(245,158,11,0.3)]",
+    emerald: "shadow-[0_0_30px_-5px_rgba(16,185,129,0.3)]",
+    blue: "shadow-[0_0_30px_-5px_rgba(59,130,246,0.3)]",
+    rose: "shadow-[0_0_30px_-5px_rgba(244,63,94,0.3)]",
+  };
+  const glowClass = selectedPackColor ? glowStyles[selectedPackColor] || "" : "";
+
   return (
-    <div className="rounded-lg border border-border bg-card overflow-hidden">
+    <div className={`rounded-lg border border-border bg-card overflow-hidden transition-shadow duration-500 ${glowClass}`}>
       {/* TradingView Chart Section */}
       {selectedChartSymbol && (
         <div className="border-b border-primary/30 bg-black overflow-hidden" data-testid="stocktable-tradingview-widget">

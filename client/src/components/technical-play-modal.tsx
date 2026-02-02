@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { X, TrendingUp, TrendingDown, Target, Shield, Zap, BarChart3, Activity, Clock, Volume2, DollarSign, ExternalLink, Rocket, Loader2, AlertTriangle, ChevronDown, ChevronUp, Calendar, Plus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -141,6 +141,20 @@ type ExpandedSection = "quicktake" | "forecast";
 
 export function TechnicalPlayModal({ stock, isOpen, onClose, defaultTab = "range-trade", onAddToWatchlist, isInWatchlist, isPending }: TechnicalPlayModalProps) {
   const [openSections, setOpenSections] = useState<Set<ExpandedSection>>(new Set<ExpandedSection>(["quicktake", "forecast"]));
+  
+  // Handle escape key to close modal
+  useEffect(() => {
+    if (!isOpen) return;
+    
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isOpen, onClose]);
   
   if (!isOpen || !stock) return null;
   

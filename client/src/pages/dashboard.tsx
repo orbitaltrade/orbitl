@@ -287,6 +287,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
                 onViewTechnicalPlay={handleViewTechnicalPlay}
                 isLoading={isStocksLoading}
                 selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+                selectedPackColor={missionPacks.find(p => p.id === selectedPack)?.color}
               />
             </div>
           </div>

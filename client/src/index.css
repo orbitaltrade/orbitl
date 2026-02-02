@@ -283,6 +283,29 @@
     animation: green-pulse 2s ease-in-out infinite;
   }
 
+  /* Elliptical orbit animation */
+  @keyframes orbit-ellipse {
+    0% {
+      transform: translate(-50%, 0) rotate(0deg) translateX(50px) translateY(0);
+    }
+    25% {
+      transform: translate(-50%, 0) rotate(90deg) translateX(50px) translateY(0) scaleY(0.4);
+    }
+    50% {
+      transform: translate(-50%, 0) rotate(180deg) translateX(50px) translateY(0);
+    }
+    75% {
+      transform: translate(-50%, 0) rotate(270deg) translateX(50px) translateY(0) scaleY(0.4);
+    }
+    100% {
+      transform: translate(-50%, 0) rotate(360deg) translateX(50px) translateY(0);
+    }
+  }
+
+  .orbit-ellipse {
+    animation: orbit-ellipse 4s linear infinite;
+  }
+
   /* Shimmer effect for loading */
   @keyframes shimmer {
     0% {

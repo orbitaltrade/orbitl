@@ -25,23 +25,19 @@ export function Header({ currentTime, onOpenSettings, onOpenTutorial }: HeaderPr
                 <h1 className="text-lg font-bold tracking-luxury" data-testid="text-app-title">
                   <span className="text-gold-gradient">ORBITL</span>
                 </h1>
-                {/* Orbiting circle around the word */}
+                {/* Orbiting circle - elliptical path around the word */}
                 <div 
-                  className="absolute inset-0 animate-spin pointer-events-none"
+                  className="absolute pointer-events-none"
                   style={{ 
-                    animationDuration: '4s',
-                    width: 'calc(100% + 16px)',
-                    height: 'calc(100% + 16px)',
-                    top: '-8px',
-                    left: '-8px'
+                    top: '50%',
+                    left: '50%',
+                    width: '0',
+                    height: '0'
                   }}
                 >
                   <div 
-                    className="absolute w-1.5 h-1.5 rounded-full bg-primary"
+                    className="absolute w-1.5 h-1.5 rounded-full bg-primary orbit-ellipse"
                     style={{ 
-                      top: '0',
-                      left: '50%',
-                      transform: 'translateX(-50%)',
                       boxShadow: '0 0 6px 2px rgba(247, 181, 0, 0.7)'
                     }}
                   />

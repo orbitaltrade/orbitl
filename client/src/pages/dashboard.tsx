@@ -219,6 +219,11 @@ export default function Dashboard() {
     setTechnicalPlayStock(stock);
   }, []);
 
+  const handleMoonshotSelect = useCallback((stock: Stock) => {
+    setTechnicalPlayDefaultTab("range-trade");
+    setTechnicalPlayStock(stock);
+  }, []);
+
   const defaultStatus: MarketStatus = {
     phase: "fueling",
     statusText: "Scanning for Gaps",
@@ -307,7 +312,7 @@ const watchlistSymbols = watchlist.map((w) => w.stockId);
             
             <TopMoonshots
               stocks={allStocks}
-              onSelect={handleStockPreview}
+              onSelect={handleMoonshotSelect}
               isLoading={isStocksLoading}
               pinnedSymbols={pinnedSymbols}
               onPinStock={handlePinStock}

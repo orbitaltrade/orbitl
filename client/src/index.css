@@ -4,52 +4,52 @@
 
 /* LIGHT MODE - Luxury Dark Theme (Dark by default for trading app) */
 :root {
-  --button-outline: rgba(255,255,255, .12);
-  --badge-outline: rgba(255,255,255, .08);
+  --button-outline: rgba(255,255,255, .10);
+  --badge-outline: rgba(255,255,255, .06);
 
-  --opaque-button-border-intensity: 8;
+  --opaque-button-border-intensity: 6;
 
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .10);
+  --elevate-1: rgba(255,255,255, .03);
+  --elevate-2: rgba(255,255,255, .08);
 
-  --background: 230 30% 2%;
-  --foreground: 45 30% 92%;
+  --background: 0 0% 1%;
+  --foreground: 40 10% 95%;
 
-  --border: 220 20% 8%;
+  --border: 0 0% 10%;
 
-  --card: 220 25% 4%;
-  --card-foreground: 45 30% 92%;
-  --card-border: 220 20% 6%;
+  --card: 0 0% 3%;
+  --card-foreground: 40 10% 95%;
+  --card-border: 0 0% 8%;
 
-  --sidebar: 220 25% 3%;
-  --sidebar-foreground: 45 25% 85%;
-  --sidebar-border: 220 20% 6%;
-  --sidebar-primary: 45 85% 55%;
-  --sidebar-primary-foreground: 220 25% 3%;
-  --sidebar-accent: 220 20% 6%;
-  --sidebar-accent-foreground: 45 25% 90%;
-  --sidebar-ring: 45 85% 55%;
+  --sidebar: 0 0% 2%;
+  --sidebar-foreground: 40 8% 88%;
+  --sidebar-border: 0 0% 8%;
+  --sidebar-primary: 45 95% 48%;
+  --sidebar-primary-foreground: 0 0% 2%;
+  --sidebar-accent: 0 0% 6%;
+  --sidebar-accent-foreground: 40 8% 92%;
+  --sidebar-ring: 45 95% 48%;
 
-  --popover: 220 25% 5%;
-  --popover-foreground: 45 30% 92%;
-  --popover-border: 220 20% 8%;
+  --popover: 0 0% 4%;
+  --popover-foreground: 40 10% 95%;
+  --popover-border: 0 0% 12%;
 
-  --primary: 45 85% 55%;
-  --primary-foreground: 220 25% 3%;
+  --primary: 45 95% 48%;
+  --primary-foreground: 0 0% 2%;
 
-  --secondary: 220 20% 8%;
-  --secondary-foreground: 45 25% 90%;
+  --secondary: 0 0% 8%;
+  --secondary-foreground: 40 8% 92%;
 
-  --muted: 220 20% 6%;
-  --muted-foreground: 220 10% 65%;
+  --muted: 0 0% 6%;
+  --muted-foreground: 0 0% 50%;
 
-  --accent: 220 20% 8%;
-  --accent-foreground: 45 25% 90%;
+  --accent: 0 0% 8%;
+  --accent-foreground: 40 8% 92%;
 
-  --destructive: 0 72% 55%;
+  --destructive: 0 72% 48%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 220 20% 10%;
+  --input: 0 0% 6%;
   --ring: 45 85% 55%;
   
   --chart-1: 45 85% 55%;
@@ -104,52 +104,52 @@
 }
 
 .dark {
-  --button-outline: rgba(255,255,255, .12);
-  --badge-outline: rgba(255,255,255, .08);
+  --button-outline: rgba(255,255,255, .10);
+  --badge-outline: rgba(255,255,255, .06);
 
-  --opaque-button-border-intensity: 8;
+  --opaque-button-border-intensity: 6;
 
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .10);
+  --elevate-1: rgba(255,255,255, .03);
+  --elevate-2: rgba(255,255,255, .08);
 
-  --background: 230 30% 2%;
-  --foreground: 45 30% 92%;
+  --background: 0 0% 1%;
+  --foreground: 40 10% 95%;
 
-  --border: 220 20% 8%;
+  --border: 0 0% 10%;
 
-  --card: 220 25% 4%;
-  --card-foreground: 45 30% 92%;
-  --card-border: 220 20% 6%;
+  --card: 0 0% 3%;
+  --card-foreground: 40 10% 95%;
+  --card-border: 0 0% 8%;
 
-  --sidebar: 220 25% 3%;
-  --sidebar-foreground: 45 25% 85%;
-  --sidebar-border: 220 20% 6%;
-  --sidebar-primary: 45 85% 55%;
-  --sidebar-primary-foreground: 220 25% 3%;
-  --sidebar-accent: 220 20% 6%;
-  --sidebar-accent-foreground: 45 25% 90%;
-  --sidebar-ring: 45 85% 55%;
+  --sidebar: 0 0% 2%;
+  --sidebar-foreground: 40 8% 88%;
+  --sidebar-border: 0 0% 8%;
+  --sidebar-primary: 45 95% 48%;
+  --sidebar-primary-foreground: 0 0% 2%;
+  --sidebar-accent: 0 0% 6%;
+  --sidebar-accent-foreground: 40 8% 92%;
+  --sidebar-ring: 45 95% 48%;
 
-  --popover: 220 25% 5%;
-  --popover-foreground: 45 30% 92%;
-  --popover-border: 220 20% 8%;
+  --popover: 0 0% 4%;
+  --popover-foreground: 40 10% 95%;
+  --popover-border: 0 0% 12%;
 
-  --primary: 45 85% 55%;
-  --primary-foreground: 220 25% 3%;
+  --primary: 45 95% 48%;
+  --primary-foreground: 0 0% 2%;
 
-  --secondary: 220 20% 8%;
-  --secondary-foreground: 45 25% 90%;
+  --secondary: 0 0% 8%;
+  --secondary-foreground: 40 8% 92%;
 
-  --muted: 220 20% 6%;
-  --muted-foreground: 220 10% 65%;
+  --muted: 0 0% 6%;
+  --muted-foreground: 0 0% 50%;
 
-  --accent: 220 20% 8%;
-  --accent-foreground: 45 25% 90%;
+  --accent: 0 0% 8%;
+  --accent-foreground: 40 8% 92%;
 
-  --destructive: 0 72% 55%;
+  --destructive: 0 72% 48%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 220 20% 10%;
+  --input: 0 0% 6%;
   --ring: 45 85% 55%;
   
   --chart-1: 45 85% 55%;

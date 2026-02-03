@@ -306,10 +306,10 @@ export function StockTable({
                 Chart
               </TableHead>
               <TableHead className="w-24 text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <span className="inline-flex gap-3">
-                  <span>ADD</span>
-                  <span>VIEW</span>
-                </span>
+                <div className="flex items-center justify-end gap-1">
+                  <span className="w-9 text-center">ADD</span>
+                  <span className="w-9 text-center">VIEW</span>
+                </div>
               </TableHead>
             </TableRow>
           </TableHeader>

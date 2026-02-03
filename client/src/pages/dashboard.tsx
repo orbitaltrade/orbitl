@@ -12,7 +12,7 @@ import { SettingsModal } from "@/components/settings-modal";
 import { TechnicalPlayModal } from "@/components/technical-play-modal";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Target, Sparkles, RotateCcw, ChevronDown } from "lucide-react";
+import { Target, Sparkles, RotateCcw, ChevronDown, Moon, Sun } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -266,13 +266,26 @@ export default function Dashboard() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setScanMode("mission")}
-              className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors ${
+              className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors flex items-center gap-2 ${
                 scanMode === "mission"
                   ? "bg-primary text-black"
                   : "bg-slate-800 text-muted-foreground hover-elevate"
               }`}
               data-testid="button-mode-mission"
             >
+              {status.phase === "closed" ? (
+                <Moon className="h-3.5 w-3.5" />
+              ) : status.phase === "preflight" ? (
+                <Sun className="h-3.5 w-3.5 text-amber-400" style={{ filter: 'drop-shadow(0 0 4px #fbbf24)' }} />
+              ) : status.phase === "liftoff" ? (
+                <Sun className="h-3.5 w-3.5 text-emerald-400" style={{ filter: 'drop-shadow(0 0 4px #34d399)' }} />
+              ) : status.phase === "orbit" ? (
+                <Sun className="h-3.5 w-3.5 text-blue-400" style={{ filter: 'drop-shadow(0 0 4px #60a5fa)' }} />
+              ) : status.phase === "reentry" ? (
+                <Sun className="h-3.5 w-3.5 text-rose-400" style={{ filter: 'drop-shadow(0 0 4px #fb7185)' }} />
+              ) : (
+                <Moon className="h-3.5 w-3.5" />
+              )}
               MISSIONS
             </button>
             <button

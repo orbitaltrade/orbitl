@@ -335,7 +335,7 @@ export default function Dashboard() {
         {/* Mission/Scanner Controls */}
         <div className="space-y-4">
           {/* Controls Row */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-3">
             <Select
               value={selectedPack || ""}
               onValueChange={(value) => {
@@ -344,7 +344,7 @@ export default function Dashboard() {
               }}
             >
               <SelectTrigger 
-                className="w-full sm:w-[240px] h-[42px] bg-card text-sm text-foreground border border-border animate-pulse-subtle"
+                className="w-[240px] h-[46px] bg-card text-sm text-foreground border border-border animate-pulse-subtle"
                 data-testid="select-mission"
               >
                 <SelectValue placeholder="Select a mission...">
@@ -385,17 +385,10 @@ export default function Dashboard() {
               </SelectContent>
             </Select>
 
-            <div className="w-[280px]">
-              <StockSearch onStockFound={(stock) => {
-                if (!stocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
-                  setSearchedStocks(prev => [stock, ...prev]);
-                }
-              }} />
             </div>
-          </div>
 
           {/* Main Content Grid - Results on left, AI Picks + Watchlist on right */}
-          <div className="grid gap-2 lg:grid-cols-3">
+          <div className="grid gap-4 lg:grid-cols-3">
             {/* Left Column: Mission Brief + Results */}
             <div className="lg:col-span-2 space-y-4">
               <FlightCommander 
@@ -409,6 +402,14 @@ export default function Dashboard() {
               
               {/* Results Section */}
               <div className="space-y-4">
+                <div className="mb-4">
+                  <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
+                  <StockSearch onStockFound={(stock) => {
+                    if (!stocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
+                      setSearchedStocks(prev => [stock, ...prev]);
+                    }
+                  }} />
+                </div>
                 <div className="flex items-center justify-between mb-1">
                   <h2 className="text-sm font-bold text-primary uppercase tracking-wide ml-4">
                     {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}

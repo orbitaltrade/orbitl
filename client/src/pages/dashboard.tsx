@@ -425,7 +425,7 @@ export default function Dashboard() {
               </div>
               
               {/* AI Picks Panel */}
-              <div className="rounded-lg border border-border bg-black p-2 sm:p-4 animate-pulse-subtle">
+              <div className="rounded-lg border border-border bg-black p-2 sm:p-4">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-xs font-bold text-primary uppercase tracking-wide flex items-center gap-1">
                     <svg viewBox="0 0 32 32" className="h-3 w-3">
@@ -439,7 +439,7 @@ export default function Dashboard() {
                   <button
                     onClick={() => scanMutation.mutate()}
                     disabled={scanMutation.isPending}
-                    className="text-[10px] font-semibold px-2 py-1 rounded bg-primary/20 text-primary hover-elevate transition-all"
+                    className="text-[10px] font-semibold px-2 py-1 rounded bg-primary/20 text-primary hover-elevate transition-all animate-pulse"
                     data-testid="button-scan-stocks"
                   >
                     {scanMutation.isPending ? "SCANNING..." : "SCAN"}

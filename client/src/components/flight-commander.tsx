@@ -58,13 +58,13 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
             <div className="flex-1 min-w-0">
               {isLoading ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold uppercase text-primary">Mission Brief</span>
+                  <span className="text-sm font-bold uppercase text-primary">Mission Brief</span>
                   <Terminal className="h-4 w-4 text-primary" />
                   <div className="h-4 w-48 rounded shimmer" />
                 </div>
               ) : insight ? (
                 <p className="text-sm flex items-center gap-1.5 flex-wrap">
-                  <span className="font-semibold uppercase text-primary">Mission Brief</span>
+                  <span className="text-sm font-bold uppercase text-primary">Mission Brief</span>
                   <Terminal className="h-4 w-4 text-primary" />
                   <span className="text-white">Target: </span>
                   <span className="font-semibold text-primary">{insight.stockSymbol}</span>
@@ -72,7 +72,7 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
                 </p>
               ) : (
                 <p className="text-sm flex items-center gap-1.5 flex-wrap">
-                  <span className="font-semibold uppercase text-primary">Mission Brief</span>
+                  <span className="text-sm font-bold uppercase text-primary">Mission Brief</span>
                   <Terminal className="h-4 w-4 text-primary" />
                   <span className="text-white">{contentText}</span>
                 </p>

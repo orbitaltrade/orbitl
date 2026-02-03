@@ -309,14 +309,14 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-            <span className="text-sm font-semibold text-primary">{status.statusText}</span>
+            <span className="text-base font-bold text-primary">{status.statusText}</span>
           </div>
           
           {/* Timer - Right */}
           <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xs text-muted-foreground">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
-              <span className="font-mono text-sm font-bold text-primary">{status.timeRemaining}</span>
+              <span className="text-sm text-muted-foreground">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
+              <span className="font-mono text-base font-bold text-primary">{status.timeRemaining}</span>
             </div>
             <button
               onClick={() => cyclePhaseMutation.mutate()}
@@ -400,7 +400,7 @@ export default function Dashboard() {
               {/* Results Section */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-bold text-primary uppercase tracking-wide">
+                  <h2 className="text-base font-bold text-primary uppercase tracking-wide">
                     {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}
                   </h2>
                   <span className="text-sm text-muted-foreground">
@@ -431,8 +431,8 @@ export default function Dashboard() {
               {/* AI Picks Panel */}
               <div className="rounded-lg border border-slate-700/50 bg-slate-900/95 p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-bold text-primary uppercase tracking-wide flex items-center gap-2">
-                    <Target className="h-4 w-4" />
+                  <h3 className="text-xs font-bold text-primary uppercase tracking-wide flex items-center gap-2">
+                    <Target className="h-3 w-3" />
                     AI PICKS
                   </h3>
                   <button

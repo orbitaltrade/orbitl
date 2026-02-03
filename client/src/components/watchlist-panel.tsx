@@ -70,7 +70,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
         <div className="p-4">
           <div className="flex items-center gap-2 mb-3">
             <Eye className="h-4 w-4 text-primary" />
-            <span className="text-sm font-semibold text-primary uppercase">Watchlist</span>
+            <span className="text-xs font-semibold text-primary uppercase">Watchlist</span>
           </div>
           <p className="text-xs text-muted-foreground text-center py-4">
             No stocks in watchlist
@@ -91,7 +91,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
               data-testid="watchlist-header-expand"
             >
               <Eye className="h-4 w-4 text-primary" />
-              <span className="text-sm font-semibold text-primary uppercase">Watchlist</span>
+              <span className="text-xs font-semibold text-primary uppercase">Watchlist</span>
               <span className="text-xs text-muted-foreground">({items.length})</span>
             </div>
             <Button
@@ -154,7 +154,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
           <DialogHeader className="border-b border-primary/20 pb-3">
             <DialogTitle className="flex items-center gap-2 text-primary">
               <Eye className="h-5 w-5" />
-              <span className="text-lg font-bold tracking-wide">WATCHLIST</span>
+              <span className="text-sm font-bold tracking-wide">WATCHLIST</span>
               <span className="text-sm text-muted-foreground ml-2">({items.length} stocks)</span>
             </DialogTitle>
           </DialogHeader>

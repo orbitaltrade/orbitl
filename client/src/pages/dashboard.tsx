@@ -454,6 +454,14 @@ export default function Dashboard() {
                   </div>
                 ) : scanResults && scanResults.length > 0 ? (
                   <div className="space-y-2 max-h-[200px] overflow-y-auto">
+                    <div className="flex items-center justify-between px-2 py-1 text-[10px] text-muted-foreground uppercase tracking-wide border-b border-border">
+                      <div className="flex items-center gap-2">
+                        <span className="w-4">#</span>
+                        <span>Symbol</span>
+                        <span className="ml-2">Strength</span>
+                      </div>
+                      <span>Upside</span>
+                    </div>
                     {scanResults.map((result, idx) => (
                       <div 
                         key={idx}
@@ -464,9 +472,10 @@ export default function Dashboard() {
                         }}
                       >
                         <div className="flex items-center gap-2">
+                          <span className="w-4 text-xs text-muted-foreground">{idx + 1}</span>
                           <span className="font-bold text-sm text-foreground">{result.symbol}</span>
                           <span 
-                            className="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                            className="text-[10px] font-bold px-1.5 py-0.5 rounded ml-1"
                             style={{
                               backgroundColor: result.confidence === "HIGH" ? "rgba(34, 197, 94, 0.2)" : 
                                                result.confidence === "MEDIUM" ? "rgba(234, 179, 8, 0.2)" : "rgba(239, 68, 68, 0.2)",

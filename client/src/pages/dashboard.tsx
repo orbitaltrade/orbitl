@@ -539,7 +539,7 @@ export default function Dashboard() {
         stock={technicalPlayStock}
         isOpen={technicalPlayStock !== null}
         onClose={() => setTechnicalPlayStock(null)}
-        onAddToWatchlist={handleToggleWatchlist}
+        onAddToWatchlist={isAuthenticated ? handleToggleWatchlist : undefined}
         isInWatchlist={technicalPlayStock ? watchlistSymbols.includes(technicalPlayStock.symbol) : false}
         isPending={addToWatchlistMutation.isPending}
       />

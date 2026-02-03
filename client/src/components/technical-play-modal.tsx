@@ -349,9 +349,9 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
         </div>
       )}
 
-      {onAddToWatchlist && (
-        <div className="pt-2 border-t border-white/10">
-          {isInWatchlist ? (
+      <div className="pt-2 border-t border-white/10">
+        {onAddToWatchlist ? (
+          isInWatchlist ? (
             <Button 
               variant="outline" 
               size="sm" 
@@ -376,9 +376,19 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
               <Plus className="h-4 w-4 mr-2" />
               {isPending ? "Adding..." : "Add to Watchlist"}
             </Button>
-          )}
-        </div>
-      )}
+          )
+        ) : (
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="w-full text-muted-foreground"
+            onClick={() => window.location.href = "/api/login"}
+            data-testid="button-sign-in-for-watchlist"
+          >
+            Sign in to track stocks
+          </Button>
+        )}
+      </div>
     </>
   );
 }

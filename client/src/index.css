@@ -495,3 +495,17 @@
     100% { opacity: 0.75; }
   }
 }
+
+/* Subtle pulse animation for action elements */
+@keyframes pulse-subtle {
+  0%, 100% { 
+    box-shadow: 0 0 0 0 rgba(234, 179, 8, 0);
+  }
+  50% { 
+    box-shadow: 0 0 8px 2px rgba(234, 179, 8, 0.3);
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 2.5s ease-in-out infinite;
+}

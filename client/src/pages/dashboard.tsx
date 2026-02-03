@@ -341,7 +341,7 @@ export default function Dashboard() {
               }}
             >
               <SelectTrigger 
-                className={`w-[240px] h-[46px] bg-slate-900/95 text-sm ${scanMode === "mission" ? "border-primary" : "border-slate-700"}`}
+                className={`w-[240px] h-[46px] bg-slate-900/95 text-sm ${scanMode === "mission" ? "border-primary" : "border-slate-700 animate-pulse-subtle"}`}
                 data-testid="select-mission"
               >
                 <SelectValue placeholder="Select a mission...">
@@ -429,7 +429,7 @@ export default function Dashboard() {
             {/* Right Column: AI Picks + Watchlist */}
             <div className="space-y-4">
               {/* AI Picks Panel */}
-              <div className="rounded-lg border border-slate-700/50 bg-slate-900/95 p-4">
+              <div className="rounded-lg border border-slate-700/50 bg-slate-900/95 p-4 animate-pulse-subtle">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-xs font-bold text-primary uppercase tracking-wide flex items-center gap-2">
                     <Target className="h-3 w-3" />

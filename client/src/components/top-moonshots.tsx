@@ -158,53 +158,11 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
   const hasMore = sortedStocks.length > displayCount;
 
   return (
-    <Card className="bg-card/75 border-primary/20">
+    <Card className="bg-card border-border">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center justify-between">
-          <button 
-            onClick={() => setIsExpanded(true)}
-            className="flex items-center gap-2 text-sm font-semibold hover:opacity-80 transition-opacity cursor-pointer"
-            data-testid="button-expand-ai-scanner-header"
-          >
-            <Target className="h-4 w-4 text-primary" />
-            <span className="text-primary">AI SCANNER</span>
-          </button>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => handleSort("price")}
-              className={`h-6 px-2 text-[10px] ${sortField === "price" ? "text-primary" : "text-muted-foreground"}`}
-              data-testid="sort-scanner-price"
-            >
-              Price
-              {sortField === "price" && (
-                <ArrowUpDown className="h-3 w-3 ml-1" />
-              )}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => handleSort("change")}
-              className={`h-6 px-2 text-[10px] ${sortField === "change" ? "text-primary" : "text-muted-foreground"}`}
-              data-testid="sort-scanner-change"
-            >
-              Change
-              {sortField === "change" && (
-                <ArrowUpDown className="h-3 w-3 ml-1" />
-              )}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsExpanded(true)}
-              className="h-6 w-6 text-muted-foreground hover:text-primary"
-              aria-label="Expand scanner view"
-              data-testid="button-expand-ai-scanner"
-            >
-              <Expand className="h-3 w-3" />
-            </Button>
-          </div>
+        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+          <Target className="h-4 w-4 text-primary" />
+          <span className="text-primary">AI SCANNER</span>
         </CardTitle>
       </CardHeader>
       
@@ -249,17 +207,16 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
           <div className="space-y-2">
             {/* Timestamp */}
             {generatedAt && (
-              <div className="flex items-center justify-between text-xs text-muted-foreground pb-2 border-b border-primary/10">
+              <div className="flex items-center justify-between text-xs text-muted-foreground pb-2 border-b border-border">
                 <span>Generated {formatTime(generatedAt)}</span>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => generateMutation.mutate()}
-                  className="h-6 px-2 text-xs text-primary hover:text-primary/80"
                   data-testid="button-rescan-stocks"
                 >
                   <Sparkles className="h-3 w-3 mr-1" />
-                  RESCAN
+                  Rescan
                 </Button>
               </div>
             )}
@@ -269,28 +226,21 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
               <button
                 key={`${moonshot.symbol}-${index}`}
                 onClick={() => onSelect(moonshot.stock)}
-                className="w-full flex flex-col py-3 px-3 rounded-md hover-elevate transition-colors text-left border border-primary/20"
+                className="w-full flex flex-col py-3 px-3 rounded-md hover-elevate transition-colors text-left border border-border"
                 data-testid={`ai-scan-result-${moonshot.symbol}`}
               >
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-primary bg-primary/20 w-5 h-5 rounded flex items-center justify-center">
-                      {index + 1}
-                    </span>
-                    <span className="font-bold text-sm text-primary">{moonshot.symbol}</span>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                      moonshot.confidence === 'HIGH' ? 'bg-green-500/20 text-green-500' :
-                      moonshot.confidence === 'MEDIUM' ? 'bg-yellow-500/20 text-yellow-500' :
-                      'bg-red-500/20 text-red-500'
-                    }`}>
+                    <span className="font-bold text-sm text-foreground">{moonshot.symbol}</span>
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                       {moonshot.confidence}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-muted-foreground">
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-mono text-foreground">
                       ${(moonshot.stock.price || 0).toFixed(2)}
                     </span>
-                    <span className="text-xs font-bold text-green-500">
+                    <span className="text-xs font-bold text-primary">
                       +{moonshot.potentialUpside}
                     </span>
                   </div>

@@ -66,12 +66,14 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
 
   if (items.length === 0) {
     return (
-      <Card className="border-border/50 bg-card/75">
-        <div className="p-6 text-center">
-          <Eye className="h-10 w-10 mx-auto text-muted-foreground/30 mb-3" />
-          <h4 className="text-sm font-medium text-foreground mb-1">Your Watchlist is Empty</h4>
-          <p className="text-xs text-muted-foreground">
-            Add stocks during pre-market to track them here.
+      <Card className="border-border bg-card">
+        <div className="p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Eye className="h-4 w-4 text-primary" />
+            <span className="text-sm font-semibold text-primary uppercase">Watchlist</span>
+          </div>
+          <p className="text-xs text-muted-foreground text-center py-4">
+            No stocks in watchlist
           </p>
         </div>
       </Card>
@@ -80,48 +82,17 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
 
   return (
     <>
-      <Card className="border-border/50 bg-card/75 overflow-hidden">
-        <div className="border-b border-border/50 bg-black/60 px-4 py-2">
-          <div className="flex items-center justify-between">
-            <button 
-              onClick={() => setIsExpanded(true)}
-              className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer"
-              data-testid="button-expand-watchlist-header"
-            >
-              <Eye className="h-4 w-4 text-primary" />
-              <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-                Watchlist
-              </span>
-            </button>
+      <Card className="border-border bg-card">
+        <div className="p-4">
+          <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">{items.length} stocks</span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setIsExpanded(true)}
-                className="h-6 px-2 text-xs text-primary hover:text-primary/80"
-                data-testid="button-expand-watchlist"
-              >
-                <Maximize2 className="h-3 w-3 mr-1" />
-                Expand
-              </Button>
-              {onClearAll && items.length > 0 && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={onClearAll}
-                  className="h-6 px-2 text-xs text-muted-foreground hover:text-destructive"
-                  data-testid="button-clear-watchlist"
-                >
-                  <Trash2 className="h-3 w-3 mr-1" />
-                  Clear
-                </Button>
-              )}
+              <Eye className="h-4 w-4 text-primary" />
+              <span className="text-sm font-semibold text-primary uppercase">Watchlist</span>
             </div>
+            <span className="text-xs text-muted-foreground">{items.length}</span>
           </div>
-        </div>
 
-        <div className="p-2 space-y-1">
+          <div className="space-y-1">
           {items.slice(0, 4).map((item) => {
             const isPositive = item.stock.changePercent >= 0;
 
@@ -129,35 +100,20 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
               <div
                 key={item.id}
                 onClick={() => onSelect(item)}
-                className="flex items-center justify-between rounded-md p-3 hover-elevate cursor-pointer bg-black/60 border border-transparent hover:border-border/30"
+                className="flex items-center justify-between rounded-md p-2 hover-elevate cursor-pointer border border-border"
                 data-testid={`watchlist-item-${item.stock.symbol}`}
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-semibold text-foreground">{item.stock.symbol}</span>
-                    <span className="text-xs text-muted-foreground truncate">
-                      {item.stock.name}
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-medium text-sm text-foreground">{item.stock.symbol}</span>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex flex-col items-end">
-                    <span className="font-mono text-sm font-semibold text-foreground">
-                      ${item.stock.price.toFixed(2)}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      {isPositive ? (
-                        <TrendingUp className="h-3 w-3 text-emerald-400" />
-                      ) : (
-                        <TrendingDown className="h-3 w-3 text-red-500" />
-                      )}
-                      <span className={`font-mono text-xs ${isPositive ? 'text-emerald-400' : 'text-red-500'}`}>
-                        {isPositive ? '+' : ''}{item.stock.changePercent.toFixed(2)}%
-                      </span>
-                    </div>
-                  </div>
-
+                  <span className="font-mono text-sm text-foreground">
+                    ${item.stock.price.toFixed(2)}
+                  </span>
+                  <span className={`font-mono text-xs ${isPositive ? 'text-emerald-500' : 'text-red-500'}`}>
+                    {isPositive ? '+' : ''}{item.stock.changePercent.toFixed(1)}%
+                  </span>
                   <Button
                     size="icon"
                     variant="ghost"
@@ -165,7 +121,6 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
                       e.stopPropagation();
                       onRemove(item.id);
                     }}
-                    className="h-7 w-7"
                     data-testid={`watchlist-remove-${item.stock.symbol}`}
                   >
                     <X className="h-4 w-4" />
@@ -174,16 +129,19 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
               </div>
             );
           })}
+          </div>
+          {items.length > 4 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsExpanded(true)}
+              className="w-full mt-2"
+              data-testid="button-open-all-watchlist"
+            >
+              View all ({items.length})
+            </Button>
+          )}
         </div>
-        {items.length > 4 && (
-          <button
-            onClick={() => setIsExpanded(true)}
-            className="w-full py-3 text-sm font-semibold text-primary hover:text-primary/80 hover:bg-primary/10 transition-colors uppercase tracking-wider border-t border-border/30"
-            data-testid="button-open-all-watchlist"
-          >
-            OPEN ALL ({items.length} stocks)
-          </button>
-        )}
       </Card>
 
       <Dialog open={isExpanded} onOpenChange={(open) => {

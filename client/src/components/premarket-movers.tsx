@@ -51,27 +51,21 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
   // Show unavailable state when not pre-market (unless in demo mode)
   if (!showAsPreMarket) {
     return (
-      <Card className="border-amber-900/30 bg-gradient-to-b from-amber-950/20 to-background">
+      <Card className="border-border bg-card">
         <div className="p-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Sunrise className="h-5 w-5 text-amber-400/50" />
-              <h3 className="font-semibold text-amber-400/50 uppercase tracking-wide text-sm">
+              <Sunrise className="h-4 w-4 text-muted-foreground" />
+              <h3 className="font-semibold text-muted-foreground uppercase tracking-wide text-sm">
                 PRE-MARKET MOVERS
               </h3>
             </div>
-            <Badge variant="outline" className="text-[10px] border-amber-800/30 text-amber-400/50">
-              4:00 - 9:30 AM ET
-            </Badge>
           </div>
           
-          <div className="flex flex-col items-center justify-center py-8 text-center">
-            <Clock className="h-10 w-10 text-amber-400/30 mb-3" />
-            <p className="text-sm font-semibold text-amber-400/70 uppercase tracking-wide mb-1">
-              Only Available During Pre-Market
-            </p>
+          <div className="flex flex-col items-center justify-center py-6 text-center">
+            <Clock className="h-8 w-8 text-muted-foreground/30 mb-2" />
             <p className="text-xs text-muted-foreground">
-              Check back between 4:00 AM - 9:30 AM ET
+              Available 4:00 - 9:30 AM ET
             </p>
           </div>
         </div>
@@ -81,41 +75,21 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
   
   if (isLoading) {
     return (
-      <Card className="border-amber-900/30 bg-gradient-to-b from-amber-950/20 to-background">
+      <Card className="border-border bg-card">
         <div className="p-4">
           <div className="flex items-center gap-2 mb-4">
-            <Sunrise className="h-5 w-5 text-amber-400" />
-            <h3 className="font-semibold text-amber-400 uppercase tracking-wide text-sm">
+            <Sunrise className="h-4 w-4 text-primary" />
+            <h3 className="font-semibold text-primary uppercase tracking-wide text-sm">
               PRE-MARKET MOVERS
             </h3>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            {/* Gainers skeleton */}
-            <div className="space-y-2">
-              <div className="h-3 w-16 rounded shimmer mb-2" />
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center justify-between py-1.5" style={{ opacity: 1 - i * 0.2 }}>
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-12 rounded shimmer" />
-                    <div className="h-3 w-16 rounded shimmer" />
-                  </div>
-                  <div className="h-4 w-12 rounded shimmer" />
-                </div>
-              ))}
-            </div>
-            {/* Losers skeleton */}
-            <div className="space-y-2">
-              <div className="h-3 w-14 rounded shimmer mb-2" />
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center justify-between py-1.5" style={{ opacity: 1 - i * 0.2 }}>
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-12 rounded shimmer" />
-                    <div className="h-3 w-16 rounded shimmer" />
-                  </div>
-                  <div className="h-4 w-12 rounded shimmer" />
-                </div>
-              ))}
-            </div>
+          <div className="space-y-2">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center justify-between py-1.5" style={{ opacity: 1 - i * 0.2 }}>
+                <div className="h-4 w-16 rounded shimmer" />
+                <div className="h-4 w-12 rounded shimmer" />
+              </div>
+            ))}
           </div>
         </div>
       </Card>
@@ -124,16 +98,16 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
   
   if (stocks.length === 0) {
     return (
-      <Card className="border-amber-900/30 bg-gradient-to-b from-amber-950/20 to-background">
+      <Card className="border-border bg-card">
         <div className="p-4">
           <div className="flex items-center gap-2 mb-4">
-            <Sunrise className="h-5 w-5 text-amber-400" />
-            <h3 className="font-semibold text-amber-400 uppercase tracking-wide text-sm">
+            <Sunrise className="h-4 w-4 text-primary" />
+            <h3 className="font-semibold text-primary uppercase tracking-wide text-sm">
               PRE-MARKET MOVERS
             </h3>
           </div>
-          <p className="text-sm text-muted-foreground text-center py-4">
-            Pre-market data loading...
+          <p className="text-xs text-muted-foreground text-center py-4">
+            Loading pre-market data...
           </p>
         </div>
       </Card>
@@ -141,71 +115,36 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
   }
 
   return (
-    <Card className="border-amber-900/30 bg-gradient-to-b from-amber-950/20 to-background">
+    <Card className="border-border bg-card">
       <div className="p-4">
-        <div className="flex items-center justify-between mb-4">
-          <button 
-            onClick={() => setIsExpanded(true)}
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer"
-            data-testid="button-expand-premarketmovers-header"
-          >
-            <Sunrise className="h-5 w-5 text-amber-400" />
-            <h3 className="font-semibold text-amber-400 uppercase tracking-wide text-sm">
-              PRE-MARKET MOVERS
-            </h3>
-          </button>
-          <Badge variant="outline" className="text-[10px] border-amber-800/50 text-amber-400/80">
-            {demoMode ? "DEMO PREVIEW" : "EXTENDED HOURS"}
-          </Badge>
+        <div className="flex items-center gap-2 mb-4">
+          <Sunrise className="h-4 w-4 text-primary" />
+          <h3 className="font-semibold text-primary uppercase tracking-wide text-sm">
+            PRE-MARKET MOVERS
+          </h3>
         </div>
         
         {/* Gainers Section */}
         {gainers.length > 0 && (
-          <div className="mb-4">
+          <div className="mb-3">
             <div className="flex items-center gap-1.5 mb-2">
-              <TrendingUp className="h-3.5 w-3.5 text-green-500" />
-              <span className="text-xs font-medium text-green-500 uppercase tracking-wide">Gainers</span>
+              <TrendingUp className="h-3 w-3 text-emerald-500" />
+              <span className="text-xs font-medium text-muted-foreground uppercase">Gainers</span>
             </div>
-            <div className="space-y-1.5">
-              {displayGainers.map((stock, index) => (
-                <div
+            <div className="space-y-1">
+              {displayGainers.map((stock) => (
+                <button
                   key={stock.symbol}
-                  className="w-full flex items-center justify-between p-2 rounded-md bg-green-950/20 border border-green-900/30 hover-elevate transition-all"
+                  onClick={() => onSelect(stock)}
+                  className="w-full flex items-center justify-between p-2 rounded-md border border-border hover-elevate"
+                  data-testid={`premarket-gainer-${stock.symbol}`}
                 >
-                  <button
-                    onClick={() => onSelect(stock)}
-                    className="flex-1 flex items-center justify-between"
-                    data-testid={`premarket-gainer-${stock.symbol}`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-green-500/60 w-4">
-                        #{index + 1}
-                      </span>
-                      <span className="font-semibold text-sm text-foreground">{stock.symbol}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">${stock.price.toFixed(2)}</span>
-                      <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">
-                        +{stock.changePercent.toFixed(2)}%
-                      </Badge>
-                    </div>
-                  </button>
-                  {onPinStock && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onPinStock(stock.symbol);
-                      }}
-                      disabled={pinnedSymbols.includes(stock.symbol)}
-                      className={`ml-2 h-7 w-7 ${pinnedSymbols.includes(stock.symbol) ? "text-primary" : ""}`}
-                      data-testid={`pin-premarket-${stock.symbol}`}
-                    >
-                      <Pin className={`h-3.5 w-3.5 ${pinnedSymbols.includes(stock.symbol) ? "fill-primary" : ""}`} />
-                    </Button>
-                  )}
-                </div>
+                  <span className="font-medium text-sm text-foreground">{stock.symbol}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-mono text-foreground">${stock.price.toFixed(2)}</span>
+                    <span className="text-xs font-medium text-emerald-500">+{stock.changePercent.toFixed(1)}%</span>
+                  </div>
+                </button>
               ))}
             </div>
           </div>
@@ -215,78 +154,52 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
         {losers.length > 0 && (
           <div>
             <div className="flex items-center gap-1.5 mb-2">
-              <TrendingDown className="h-3.5 w-3.5 text-red-500" />
-              <span className="text-xs font-medium text-red-500 uppercase tracking-wide">Losers</span>
+              <TrendingDown className="h-3 w-3 text-red-500" />
+              <span className="text-xs font-medium text-muted-foreground uppercase">Losers</span>
             </div>
-            <div className="space-y-1.5">
-              {displayLosers.map((stock, index) => (
-                <div
+            <div className="space-y-1">
+              {displayLosers.map((stock) => (
+                <button
                   key={stock.symbol}
-                  className="w-full flex items-center justify-between p-2 rounded-md bg-red-950/20 border border-red-900/30 hover-elevate transition-all"
+                  onClick={() => onSelect(stock)}
+                  className="w-full flex items-center justify-between p-2 rounded-md border border-border hover-elevate"
+                  data-testid={`premarket-loser-${stock.symbol}`}
                 >
-                  <button
-                    onClick={() => onSelect(stock)}
-                    className="flex-1 flex items-center justify-between"
-                    data-testid={`premarket-loser-${stock.symbol}`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-red-500/60 w-4">
-                        #{index + 1}
-                      </span>
-                      <span className="font-semibold text-sm text-foreground">{stock.symbol}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">${stock.price.toFixed(2)}</span>
-                      <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-xs">
-                        {stock.changePercent.toFixed(2)}%
-                      </Badge>
-                    </div>
-                  </button>
-                  {onPinStock && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onPinStock(stock.symbol);
-                      }}
-                      disabled={pinnedSymbols.includes(stock.symbol)}
-                      className={`ml-2 h-7 w-7 ${pinnedSymbols.includes(stock.symbol) ? "text-primary" : ""}`}
-                      data-testid={`pin-premarket-loser-${stock.symbol}`}
-                    >
-                      <Pin className={`h-3.5 w-3.5 ${pinnedSymbols.includes(stock.symbol) ? "fill-primary" : ""}`} />
-                    </Button>
-                  )}
-                </div>
+                  <span className="font-medium text-sm text-foreground">{stock.symbol}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-mono text-foreground">${stock.price.toFixed(2)}</span>
+                    <span className="text-xs font-medium text-red-500">{stock.changePercent.toFixed(1)}%</span>
+                  </div>
+                </button>
               ))}
             </div>
           </div>
         )}
         
-        {/* Expand/Collapse or View All link */}
-        {(gainers.length > 3 || losers.length > 3) && (
-          <>
-            {!isExpanded ? (
-              <button
-                onClick={() => setIsExpanded(true)}
-                className="w-full mt-3 flex items-center justify-center gap-1 py-2 text-xs text-amber-400/80 hover:text-amber-400 transition-colors"
-                data-testid="button-expand-premarket"
-              >
-                <ChevronDown className="h-3.5 w-3.5" />
-                Show More
-              </button>
-            ) : (
-              <a
-                href="https://elite.finviz.com/screener.ashx"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block w-full mt-3 py-2 text-center text-sm font-bold text-primary hover:text-primary/80 transition-colors"
-                data-testid="link-view-all-stocks-premarket"
-              >
-                CLICK TO VIEW ALL STOCKS
-              </a>
-            )}
-          </>
+        {/* Expand/Collapse link */}
+        {(gainers.length > 3 || losers.length > 3) && !isExpanded && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsExpanded(true)}
+            className="w-full mt-2"
+            data-testid="button-expand-premarket"
+          >
+            <ChevronDown className="h-3 w-3 mr-1" />
+            Show More
+          </Button>
+        )}
+        {isExpanded && (gainers.length > 3 || losers.length > 3) && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsExpanded(false)}
+            className="w-full mt-2"
+            data-testid="button-collapse-premarket"
+          >
+            <ChevronUp className="h-3 w-3 mr-1" />
+            Show Less
+          </Button>
         )}
       </div>
     </Card>

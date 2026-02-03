@@ -13,7 +13,6 @@ import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
 import { TechnicalPlayModal } from "@/components/technical-play-modal";
-import { TutorialModal } from "@/components/tutorial-modal";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -35,7 +34,6 @@ export default function Dashboard() {
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
     const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isTutorialOpen, setIsTutorialOpen] = useState(false);
 
   useEffect(() => {
     const updateTime = () => {
@@ -197,13 +195,10 @@ export default function Dashboard() {
   const watchlistSymbols = watchlist.map((w) => w.stockId);
 
   return (
-    <div className="min-h-screen bg-background relative overflow-x-hidden">
-      <div className="starfield" aria-hidden="true" />
-      <div className="relative z-10">
+    <div className="min-h-screen bg-background">
       <Header 
         currentTime={currentTime} 
         onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenTutorial={() => setIsTutorialOpen(true)}
       />
 
       <main className="container mx-auto px-4 py-6 pb-16 space-y-6 max-w-7xl">
@@ -292,12 +287,6 @@ export default function Dashboard() {
         isInWatchlist={technicalPlayStock ? watchlistSymbols.includes(technicalPlayStock.symbol) : false}
         isPending={addToWatchlistMutation.isPending}
       />
-
-      <TutorialModal
-        isOpen={isTutorialOpen}
-        onClose={() => setIsTutorialOpen(false)}
-      />
-      </div>
     </div>
   );
 }

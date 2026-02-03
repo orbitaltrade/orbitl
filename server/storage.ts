@@ -218,7 +218,7 @@ const MISSION_PACKS: MissionPack[] = [
     name: "LIFT-OFF",
     subtitle: "Under $5",
     description: "High-risk plays for traders with small accounts looking for massive percentage gains.",
-    algorithm: "Price < $5, Vol > 500K, Change > 3%",
+    algorithm: "Stocks under $5 with volume over 500K and up more than 3%",
     icon: "rocket",
     color: "amber",
     level: 1
@@ -228,7 +228,7 @@ const MISSION_PACKS: MissionPack[] = [
     name: "ACCELERATE",
     subtitle: "High Float Rotation",
     description: "Potential squeeze candidates with high short interest and increasing price.",
-    algorithm: "Short Float > 20%, Price increasing",
+    algorithm: "Short interest over 20% with rising price action",
     icon: "zap",
     color: "emerald",
     level: 2
@@ -238,7 +238,7 @@ const MISSION_PACKS: MissionPack[] = [
     name: "ORBIT",
     subtitle: "Big Tech",
     description: "Safer trades on NVDA, TSLA, or AAPL when they are moving fast.",
-    algorithm: "Mkt Cap > 200B, Rel Vol > 2.0",
+    algorithm: "Large caps over $200B with 2x normal volume",
     icon: "orbit",
     color: "blue",
     level: 3
@@ -248,7 +248,7 @@ const MISSION_PACKS: MissionPack[] = [
     name: "RE-ENTRY",
     subtitle: "Slow & Steady",
     description: "Low volatility stocks with steady uptrends for risk-averse beginners.",
-    algorithm: "Low Beta, Steady uptrend",
+    algorithm: "Low volatility stocks in steady uptrends",
     icon: "parachute",
     color: "rose",
     level: 4

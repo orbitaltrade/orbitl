@@ -258,7 +258,15 @@ export default function Dashboard() {
             />
             
             {scanMode === "mission" ? (
-              <div className="space-y-2">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-bold text-primary uppercase tracking-wide">
+                    {missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results
+                  </h2>
+                  <span className="text-sm text-muted-foreground">
+                    {stocks.length} {stocks.length === 1 ? "stock" : "stocks"} found
+                  </span>
+                </div>
                 <div className="mb-4">
                   <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
                   <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />

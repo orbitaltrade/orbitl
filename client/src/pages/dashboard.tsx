@@ -43,7 +43,7 @@ export default function Dashboard() {
   const { isAuthenticated } = useAuth();
   const { isLive, lastUpdate } = useLiveData();
   const [scanMode, setScanMode] = useState<"mission" | "scanner">("mission");
-  const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
+  const [selectedPack, setSelectedPack] = useState<string | null>(null);
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);

@@ -40,7 +40,7 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
           <div className="flex items-center gap-2">
             <Terminal className="h-4 w-4 text-primary" />
             <span className="text-sm font-semibold uppercase text-primary">
-              Flight Commander
+              Mission Brief
             </span>
           </div>
           {insight && (
@@ -85,12 +85,9 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
             <div className="flex items-start gap-2">
               <span className="font-mono text-xs text-muted-foreground">{">"}</span>
               <div className="flex-1">
-                <p className="font-mono text-sm leading-relaxed text-foreground">
-                  <span className="text-primary">Captain's Update:</span>{" "}
-                  <span className="text-slate-400">
-                    No available missions for {selectedPackName || "this pack"} at this time. 
-                    Market conditions don't currently meet our criteria. Stand by for new opportunities.
-                  </span>
+                <p className="font-mono text-sm leading-relaxed text-white">
+                  No available missions for {selectedPackName || "this pack"} at this time. 
+                  Market conditions don't currently meet our criteria. Stand by for new opportunities.
                 </p>
               </div>
             </div>
@@ -100,10 +97,8 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
             <div className="flex items-start gap-2">
               <span className="font-mono text-xs text-muted-foreground">{">"}</span>
               <div className="flex-1">
-                <p className="font-mono text-sm leading-relaxed text-foreground">
-                  <span className="text-primary">Captain's Update:</span>{" "}
-                  The primary target is{" "}
-                  <span className="font-semibold text-primary">{insight.stockSymbol}</span>.{" "}
+                <p className="font-mono text-sm leading-relaxed text-white">
+                  Primary target: <span className="font-semibold text-primary">{insight.stockSymbol}</span>.{" "}
                   {insight.message}
                 </p>
               </div>

@@ -4,7 +4,6 @@ import { Header } from "@/components/header";
 import { ChronoTrigger } from "@/components/chrono-trigger";
 import { MissionPacks } from "@/components/mission-packs";
 import { FlightCommander } from "@/components/flight-commander";
-import { MissionControlPreview } from "@/components/mission-control-preview";
 import { StockTable } from "@/components/stock-table";
 import { StockSearch } from "@/components/stock-search";
 import { WatchlistPanel } from "@/components/watchlist-panel";
@@ -24,8 +23,7 @@ import type {
   Stock, 
   MissionPack, 
   WatchlistItem, 
-  AiInsight,
-  MissionControlSlotWithStock
+  AiInsight
 } from "@shared/schema";
 
 export default function Dashboard() {
@@ -89,11 +87,6 @@ export default function Dashboard() {
     queryKey: ["/api/watchlist"],
   });
 
-  const { data: missionControlSlots = [] } = useQuery<MissionControlSlotWithStock[]>({
-    queryKey: ["/api/mission-control"],
-    enabled: isAuthenticated,
-  });
-
   // Flight Commander uses selected pack's top stock
   // If a pack is selected but has no stocks, show "no missions available"
   const packHasNoStocks = selectedPack && stocks.length === 0;
@@ -150,47 +143,9 @@ export default function Dashboard() {
     },
   });
 
-  const addToMissionControlMutation = useMutation({
-    mutationFn: async (stockSymbol: string) => {
-      // Find the first empty slot
-      const emptySlotIndex = missionControlSlots.findIndex(slot => !slot.stockSymbol);
-      const position = emptySlotIndex >= 0 ? emptySlotIndex : missionControlSlots.length;
-      return apiRequest("POST", "/api/mission-control", { 
-        position, 
-        stockSymbol 
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/mission-control"] });
-      toast({
-        title: "Added to Mission Control",
-        description: "Stock has been added to your Mission Control grid.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to add stock to Mission Control. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
   const handleClearWatchlist = useCallback(() => {
     clearWatchlistMutation.mutate();
   }, [clearWatchlistMutation]);
-
-  const handleAddToMissionControl = useCallback((stockSymbol: string) => {
-    if (!isAuthenticated) {
-      toast({
-        title: "Login Required",
-        description: "Please log in to add stocks to Mission Control.",
-        variant: "destructive",
-      });
-      return;
-    }
-    addToMissionControlMutation.mutate(stockSymbol);
-  }, [isAuthenticated, addToMissionControlMutation, toast]);
 
   const handleSelectPack = useCallback((packId: string) => {
     setSelectedPack(packId);
@@ -240,7 +195,6 @@ export default function Dashboard() {
   const status = marketStatus || defaultStatus;
   // Now stored by symbol (stable) rather than numeric ID
   const watchlistSymbols = watchlist.map((w) => w.stockId);
-  const missionControlSymbols = missionControlSlots.filter(s => s.stockSymbol).map(s => s.stockSymbol);
 
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">
@@ -291,8 +245,6 @@ export default function Dashboard() {
           </div>
 
           <div className="space-y-6">
-            <MissionControlPreview />
-            
             <WatchlistPanel
               items={watchlist}
               onRemove={handleRemoveFromWatchlist}
@@ -339,9 +291,6 @@ export default function Dashboard() {
         onAddToWatchlist={handleToggleWatchlist}
         isInWatchlist={technicalPlayStock ? watchlistSymbols.includes(technicalPlayStock.symbol) : false}
         isPending={addToWatchlistMutation.isPending}
-        onAddToMissionControl={handleAddToMissionControl}
-        isInMissionControl={technicalPlayStock ? missionControlSymbols.includes(technicalPlayStock.symbol) : false}
-        isMissionControlPending={addToMissionControlMutation.isPending}
       />
 
       <TutorialModal

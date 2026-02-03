@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Rocket, TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, Pin, BarChart3, ExternalLink, X, Sparkles, Loader2 } from "lucide-react";
+import { TrendingUp, TrendingDown, ArrowUpDown, Expand, Target, Activity, Pin, BarChart3, ExternalLink, X, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -164,10 +164,10 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
           <button 
             onClick={() => setIsExpanded(true)}
             className="flex items-center gap-2 text-sm font-semibold hover:opacity-80 transition-opacity cursor-pointer"
-            data-testid="button-expand-moonshots-header"
+            data-testid="button-expand-ai-scanner-header"
           >
-            <Rocket className="h-4 w-4 text-primary" />
-            <span className="text-primary">TOP MOONSHOTS</span>
+            <Target className="h-4 w-4 text-primary" />
+            <span className="text-primary">AI SCANNER</span>
           </button>
           <div className="flex items-center gap-1">
             <Button
@@ -175,7 +175,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
               size="sm"
               onClick={() => handleSort("price")}
               className={`h-6 px-2 text-[10px] ${sortField === "price" ? "text-primary" : "text-muted-foreground"}`}
-              data-testid="sort-moonshots-price"
+              data-testid="sort-scanner-price"
             >
               Price
               {sortField === "price" && (
@@ -187,7 +187,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
               size="sm"
               onClick={() => handleSort("change")}
               className={`h-6 px-2 text-[10px] ${sortField === "change" ? "text-primary" : "text-muted-foreground"}`}
-              data-testid="sort-moonshots-change"
+              data-testid="sort-scanner-change"
             >
               Change
               {sortField === "change" && (
@@ -199,8 +199,8 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
               size="icon"
               onClick={() => setIsExpanded(true)}
               className="h-6 w-6 text-muted-foreground hover:text-primary"
-              aria-label="Expand moonshots table"
-              data-testid="button-expand-moonshots"
+              aria-label="Expand scanner view"
+              data-testid="button-expand-ai-scanner"
             >
               <Expand className="h-3 w-3" />
             </Button>
@@ -215,14 +215,14 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
             <Button
               onClick={() => generateMutation.mutate()}
               className="w-full bg-primary text-black font-bold text-sm py-6"
-              data-testid="button-generate-moonshots"
+              data-testid="button-scan-stocks"
             >
-              <Rocket className="h-5 w-5 mr-2" />
-              GENERATE MOONSHOTS
+              <Target className="h-5 w-5 mr-2" />
+              SCAN FOR OPPORTUNITIES
               <Sparkles className="h-4 w-4 ml-2" />
             </Button>
             <p className="text-xs text-muted-foreground text-center mt-2">
-              AI-powered analysis to find explosive opportunities
+              AI analyzes market data to find high-potential trades
             </p>
           </div>
         )}
@@ -233,13 +233,13 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
             <div className="relative inline-flex items-center justify-center">
               <div className="absolute w-16 h-16 border-2 border-primary/30 rounded-full animate-ping" />
               <div className="absolute w-12 h-12 border-2 border-primary/50 rounded-full animate-pulse" />
-              <Rocket className="h-8 w-8 text-primary animate-bounce" />
+              <Target className="h-8 w-8 text-primary animate-bounce" />
             </div>
             <p className="text-sm font-semibold text-primary mt-4 animate-pulse">
               SCANNING MARKET DATA...
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              AI is analyzing stocks for moonshot potential
+              AI is analyzing stocks for trade opportunities
             </p>
           </div>
         )}
@@ -256,21 +256,21 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
                   size="sm"
                   onClick={() => generateMutation.mutate()}
                   className="h-6 px-2 text-xs text-primary hover:text-primary/80"
-                  data-testid="button-regenerate-moonshots"
+                  data-testid="button-rescan-stocks"
                 >
                   <Sparkles className="h-3 w-3 mr-1" />
-                  REFRESH
+                  RESCAN
                 </Button>
               </div>
             )}
             
-            {/* Moonshot Items */}
+            {/* AI Scan Results */}
             {generatedMoonshots.map((moonshot, index) => (
               <button
                 key={`${moonshot.symbol}-${index}`}
                 onClick={() => onSelect(moonshot.stock)}
                 className="w-full flex flex-col py-3 px-3 rounded-md hover-elevate transition-colors text-left border border-primary/20"
-                data-testid={`generated-moonshot-${moonshot.symbol}`}
+                data-testid={`ai-scan-result-${moonshot.symbol}`}
               >
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-2">

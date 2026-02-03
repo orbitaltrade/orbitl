@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, TrendingUp, TrendingDown, Target, Shield, BarChart3, Clock, ExternalLink, ChevronDown, ChevronUp, Plus, Check, Radio } from "lucide-react";
+import { X, TrendingUp, TrendingDown, Target, Shield, BarChart3, Clock, ExternalLink, ChevronDown, ChevronUp, Plus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,9 +12,6 @@ interface TechnicalPlayModalProps {
   onAddToWatchlist?: (symbol: string) => void;
   isInWatchlist?: boolean;
   isPending?: boolean;
-  onAddToMissionControl?: (symbol: string) => void;
-  isInMissionControl?: boolean;
-  isMissionControlPending?: boolean;
 }
 
 function calculateTechnicalLevels(stock: Stock) {
@@ -123,7 +120,7 @@ function calculateProjectedEOD(stock: Stock): number {
 }
 
 
-export function TechnicalPlayModal({ stock, isOpen, onClose, onAddToWatchlist, isInWatchlist, isPending, onAddToMissionControl, isInMissionControl, isMissionControlPending }: TechnicalPlayModalProps) {
+export function TechnicalPlayModal({ stock, isOpen, onClose, onAddToWatchlist, isInWatchlist, isPending }: TechnicalPlayModalProps) {
   // Handle escape key to close modal
   useEffect(() => {
     if (!isOpen) return;
@@ -189,9 +186,6 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, onAddToWatchlist, i
             onAddToWatchlist={onAddToWatchlist}
             isInWatchlist={isInWatchlist}
             isPending={isPending}
-            onAddToMissionControl={onAddToMissionControl}
-            isInMissionControl={isInMissionControl}
-            isMissionControlPending={isMissionControlPending}
           />
         </div>
 
@@ -209,7 +203,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, onAddToWatchlist, i
   );
 }
 
-function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatchlist, isInWatchlist, isPending, onAddToMissionControl, isInMissionControl, isMissionControlPending }: { 
+function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatchlist, isInWatchlist, isPending }: { 
   stock: Stock; 
   levels: ReturnType<typeof calculateTechnicalLevels>; 
   play: ReturnType<typeof getPlayType>;
@@ -217,9 +211,6 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
   onAddToWatchlist?: (symbol: string) => void;
   isInWatchlist?: boolean;
   isPending?: boolean;
-  onAddToMissionControl?: (symbol: string) => void;
-  isInMissionControl?: boolean;
-  isMissionControlPending?: boolean;
 }) {
   const [showChart, setShowChart] = useState(false);
   
@@ -356,57 +347,30 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
         </div>
       )}
 
-      {(onAddToMissionControl || onAddToWatchlist) && (
-        <div className="flex justify-between gap-2 pt-2 border-t border-white/10">
-          {onAddToMissionControl && (
-            isInMissionControl ? (
-              <Button 
-                variant="outline" 
-                size="sm" 
-                disabled 
-                className="flex-1 text-emerald-400 border-emerald-400/30"
-                data-testid="button-already-in-mission-control"
-              >
-                <Check className="h-4 w-4 mr-2" />
-                In Mission Control
-              </Button>
-            ) : (
-              <Button 
-                onClick={() => onAddToMissionControl(stock.symbol)}
-                disabled={isMissionControlPending}
-                size="sm"
-                className="flex-1 bg-primary text-black hover:bg-primary/90"
-                data-testid="button-add-to-mission-control"
-              >
-                <Radio className="h-4 w-4 mr-2" />
-                {isMissionControlPending ? "Adding..." : "Add to Mission Control"}
-              </Button>
-            )
-          )}
-          {onAddToWatchlist && (
-            isInWatchlist ? (
-              <Button 
-                variant="outline" 
-                size="sm" 
-                disabled 
-                className="flex-1 text-emerald-400 border-emerald-400/30"
-                data-testid="button-already-in-watchlist-technical"
-              >
-                <Check className="h-4 w-4 mr-2" />
-                In Watchlist
-              </Button>
-            ) : (
-              <Button 
-                onClick={() => onAddToWatchlist(stock.symbol)}
-                disabled={isPending}
-                size="sm"
-                className="flex-1 bg-primary text-black hover:bg-primary/90"
-                data-testid="button-add-to-watchlist-technical"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                {isPending ? "Adding..." : "Add to Watchlist"}
-              </Button>
-            )
+      {onAddToWatchlist && (
+        <div className="pt-2 border-t border-white/10">
+          {isInWatchlist ? (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              disabled 
+              className="w-full text-emerald-400 border-emerald-400/30"
+              data-testid="button-already-in-watchlist-technical"
+            >
+              <Check className="h-4 w-4 mr-2" />
+              In Watchlist
+            </Button>
+          ) : (
+            <Button 
+              onClick={() => onAddToWatchlist(stock.symbol)}
+              disabled={isPending}
+              size="sm"
+              className="w-full bg-primary text-black"
+              data-testid="button-add-to-watchlist-technical"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              {isPending ? "Adding..." : "Add to Watchlist"}
+            </Button>
           )}
         </div>
       )}

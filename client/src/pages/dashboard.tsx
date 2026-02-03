@@ -210,14 +210,15 @@ export default function Dashboard() {
 
       <main className="container mx-auto px-4 py-6 pb-16 space-y-6 max-w-7xl">
         {/* Compact Header: Market Status + Mode Toggle */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-card border border-border">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-900/80 border border-slate-700/50">
           {/* Market Status - Compact */}
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <div className={`h-2 w-2 rounded-full flex-shrink-0 ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500 animate-pulse" : "bg-primary"}`} />
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-sm font-semibold text-primary truncate">{status.statusText}</span>
               <span className="text-xs text-muted-foreground hidden sm:inline">•</span>
-              <span className="text-xs text-muted-foreground hidden sm:inline truncate">{status.timeRemaining}</span>
+              <span className="text-xs text-muted-foreground hidden sm:inline">Opens in</span>
+              <span className="font-mono text-sm font-bold text-primary hidden sm:inline">{status.timeRemaining}</span>
             </div>
           </div>
           
@@ -228,7 +229,7 @@ export default function Dashboard() {
               className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors ${
                 scanMode === "mission"
                   ? "bg-primary text-black"
-                  : "bg-muted text-muted-foreground hover-elevate"
+                  : "bg-slate-800 text-muted-foreground hover-elevate"
               }`}
               data-testid="button-mode-mission"
             >
@@ -239,7 +240,7 @@ export default function Dashboard() {
               className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors ${
                 scanMode === "scanner"
                   ? "bg-primary text-black"
-                  : "bg-muted text-muted-foreground hover-elevate"
+                  : "bg-slate-800 text-muted-foreground hover-elevate"
               }`}
               data-testid="button-mode-scanner"
             >

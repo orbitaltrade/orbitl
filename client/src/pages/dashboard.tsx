@@ -336,57 +336,8 @@ export default function Dashboard() {
         <div className="space-y-4">
           {/* Controls Row */}
           <div className="flex flex-wrap items-center gap-2">
-            <Select
-              value={selectedPack || ""}
-              onValueChange={(value) => {
-                setScanMode("mission");
-                setSelectedPack(value);
-              }}
-            >
-              <SelectTrigger 
-                className="w-full sm:w-[200px] h-[40px] bg-black text-sm text-foreground border border-border animate-pulse-subtle"
-                data-testid="select-mission"
-              >
-                <SelectValue placeholder="Select a mission...">
-                  {selectedPack && missionPacks.find(p => p.id === selectedPack)?.name}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent className="bg-black border-slate-700">
-                {missionPacks.map((pack) => {
-                  const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
-                  const riskLevel = riskLevels[pack.id] || 1;
-                  
-                  return (
-                    <SelectItem 
-                      key={pack.id} 
-                      value={pack.id}
-                      className="text-sm cursor-pointer"
-                      data-testid={`mission-option-${pack.id}`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="font-semibold">{pack.name}</span>
-                        <span 
-                          className="text-[10px] font-bold uppercase"
-                          style={{ 
-                            color: riskLevel === 1 ? '#22c55e' : 
-                                   riskLevel === 2 ? '#eab308' : 
-                                   riskLevel === 3 ? '#f97316' : '#dc2626'
-                          }}
-                        >
-                          {riskLevel === 1 ? 'LOW RISK' : 
-                           riskLevel === 2 ? 'MODERATE' : 
-                           riskLevel === 3 ? 'HIGH RISK' : 'VOLATILE'}
-                        </span>
-                        <span className="text-xs text-muted-foreground">{pack.description}</span>
-                      </div>
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-
-            {/* Mission Pack Quick Cards */}
-            <div className="hidden sm:flex items-center gap-1.5 flex-1 overflow-x-auto">
+            {/* Mission Pack Cards */}
+            <div className="flex items-center gap-1.5 flex-wrap">
               {missionPacks.map((pack) => {
                 const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
                 const riskLevel = riskLevels[pack.id] || 1;

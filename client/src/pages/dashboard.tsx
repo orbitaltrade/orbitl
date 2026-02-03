@@ -312,7 +312,10 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-            <span className="text-base font-bold text-primary">{status.statusText}</span>
+            <div className="flex flex-col">
+              <span className="text-xs text-muted-foreground uppercase tracking-wide">Market Status</span>
+              <span className="text-base font-bold text-primary">{status.statusText}</span>
+            </div>
           </div>
           
           {/* Timer - Right */}

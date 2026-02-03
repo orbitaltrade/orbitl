@@ -267,7 +267,7 @@ export function StockTable({
       )}
       <div>
         <Table>
-          <TableHeader>
+          <TableHeader className="sticky top-0 z-10 bg-card">
             <TableRow className="border-border hover:bg-transparent">
               <TableHead 
                 className="w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"

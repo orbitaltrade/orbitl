@@ -264,7 +264,13 @@ export default function Dashboard() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-900/80 border border-slate-700/50">
           {/* Mode Toggle - Left */}
           <div className="flex items-center gap-2">
-            <Moon className="h-4 w-4 text-slate-400" />
+            <svg viewBox="0 0 32 32" className="h-5 w-5">
+              <path
+                d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
+                fill="#F7B500"
+                opacity="0.9"
+              />
+            </svg>
             <button
               onClick={() => setScanMode("mission")}
               className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors ${

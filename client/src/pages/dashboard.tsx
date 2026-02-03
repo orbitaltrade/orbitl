@@ -390,12 +390,12 @@ export default function Dashboard() {
                     {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}
                   </h2>
                   <span className="text-sm text-muted-foreground">
-                    {stocks.length + searchedStocks.length} {stocks.length + searchedStocks.length === 1 ? "stock" : "stocks"} found
+                    {Math.min(5, stocks.length + searchedStocks.length)} of {stocks.length + searchedStocks.length} stocks
                   </span>
                 </div>
                 <div className="max-h-[280px] overflow-y-auto rounded-lg border border-border">
                   <StockTable
-                    stocks={[...searchedStocks, ...stocks]}
+                    stocks={[...searchedStocks, ...stocks].slice(0, 5)}
                     marketPhase={status.phase}
                     watchlist={watchlistSymbols}
                     onToggleWatchlist={handleToggleWatchlist}

@@ -32,6 +32,7 @@ export default function Dashboard() {
   const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
+  const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
     const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -85,21 +86,23 @@ export default function Dashboard() {
     queryKey: ["/api/watchlist"],
   });
 
-  // Flight Commander uses selected pack's top stock
+  // Flight Commander uses selected stock or pack's top stock
   // If a pack is selected but has no stocks, show "no missions available"
   const packHasNoStocks = selectedPack && stocks.length === 0;
   const topStockForInsight = stocks.length > 0 ? stocks[0] : null;
-  const topStockSymbol = topStockForInsight?.symbol || null;
+  // Use user-selected stock if available, otherwise use top stock from pack
+  const insightStock = selectedStock || topStockForInsight;
+  const insightStockSymbol = insightStock?.symbol || null;
   
   const { data: insight, isLoading: isInsightLoading } = useQuery<AiInsight | null>({
-    queryKey: ["/api/insight", topStockSymbol, selectedPack],
+    queryKey: ["/api/insight", insightStockSymbol],
     queryFn: async () => {
-      if (!topStockSymbol) return null;
-      const res = await fetch(`/api/insight?symbol=${topStockSymbol}`, { credentials: "include" });
+      if (!insightStockSymbol) return null;
+      const res = await fetch(`/api/insight?symbol=${insightStockSymbol}`, { credentials: "include" });
       if (!res.ok) return null;
       return res.json();
     },
-    enabled: !!topStockSymbol && !packHasNoStocks,
+    enabled: !!insightStockSymbol && !packHasNoStocks,
   });
 
   const addToWatchlistMutation = useMutation({
@@ -178,6 +181,10 @@ export default function Dashboard() {
     setTechnicalPlayStock(stock);
   }, []);
 
+  const handleSelectStock = useCallback((stock: Stock) => {
+    setSelectedStock(stock);
+  }, []);
+
   const handleMoonshotSelect = useCallback((stock: Stock) => {
     setTechnicalPlayStock(stock);
   }, []);
@@ -230,7 +237,7 @@ export default function Dashboard() {
                 marketPhase={status.phase}
                 watchlist={watchlistSymbols}
                 onToggleWatchlist={handleToggleWatchlist}
-                onSimulateTrade={handleViewTechnicalPlay}
+                onSelect={handleSelectStock}
                 onViewTechnicalPlay={handleViewTechnicalPlay}
                 isLoading={isStocksLoading}
                 selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}

@@ -32,25 +32,23 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
   const SentimentIcon = config.icon;
 
   return (
-    <Card className="border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 overflow-hidden">
-      <div className="border-b border-border/50 bg-black/60 px-4 py-2">
-        <div className="flex items-center justify-between">
+    <Card className="border-border bg-card overflow-hidden">
+      <div className="px-4 py-3">
+        <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Terminal className="h-4 w-4 text-primary" />
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+            <span className="text-sm font-semibold uppercase text-primary">
               Flight Commander
             </span>
           </div>
           {insight && (
             <div className="flex items-center gap-1.5">
               <SentimentIcon className={`h-3.5 w-3.5 ${config.color}`} />
-              <span className={`font-mono text-xs ${config.color}`}>{config.label}</span>
+              <span className={`text-xs font-medium ${config.color}`}>{config.label}</span>
             </div>
           )}
         </div>
-      </div>
 
-      <div className="p-4">
         {isLoading ? (
           <div className="space-y-4">
             <div className="flex items-start gap-2">

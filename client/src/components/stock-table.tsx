@@ -21,7 +21,7 @@ interface StockTableProps {
   marketPhase: MarketPhase;
   watchlist: string[];
   onToggleWatchlist: (stockId: string) => void;
-  onSimulateTrade: (stock: Stock) => void;
+  onSelect: (stock: Stock) => void;
   onViewTechnicalPlay: (stock: Stock) => void;
   isLoading?: boolean;
   selectedPackName?: string;
@@ -99,7 +99,7 @@ export function StockTable({
   marketPhase,
   watchlist,
   onToggleWatchlist,
-  onSimulateTrade,
+  onSelect,
   onViewTechnicalPlay,
   isLoading,
   selectedPackName,
@@ -347,7 +347,7 @@ export function StockTable({
                   key={stock.id} 
                   className="border-border hover-elevate cursor-pointer"
                   data-testid={`row-stock-${stock.symbol}`}
-                  onClick={() => onSimulateTrade(stock)}
+                  onClick={() => onSelect(stock)}
                 >
                   <TableCell className="font-mono text-sm">
                     <Badge 
@@ -423,10 +423,10 @@ export function StockTable({
                         variant="ghost"
                         onClick={(e) => {
                           e.stopPropagation();
-                          onSimulateTrade(stock);
+                          onViewTechnicalPlay(stock);
                         }}
                         data-testid={`view-btn-${stock.symbol}`}
-                        title="View Details"
+                        title="View Technical Play"
                       >
                         <Eye className="h-4 w-4" />
                       </Button>

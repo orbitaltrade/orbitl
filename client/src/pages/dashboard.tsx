@@ -11,7 +11,7 @@ import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
 import { TechnicalPlayModal } from "@/components/technical-play-modal";
 import { Button } from "@/components/ui/button";
-import { Target, Sparkles } from "lucide-react";
+import { Target, Sparkles, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -100,6 +100,17 @@ export default function Dashboard() {
 
   const { data: watchlist = [] } = useQuery<WatchlistItem[]>({
     queryKey: ["/api/watchlist"],
+  });
+
+  // Demo: Cycle through market phases
+  const cyclePhaseMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/demo/cycle-phase");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/market/status"] });
+    },
   });
 
   // AI Scanner mutation
@@ -252,11 +263,18 @@ export default function Dashboard() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-900/80 border border-slate-700/50">
           {/* Market Status - Compact */}
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className={`h-2 w-2 rounded-full flex-shrink-0 ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500 animate-pulse" : "bg-primary"}`} />
+            <button
+              onClick={() => cyclePhaseMutation.mutate()}
+              className="h-5 w-5 rounded-full flex-shrink-0 flex items-center justify-center hover:bg-slate-700 transition-colors"
+              title="Cycle market phase (demo)"
+              data-testid="button-cycle-phase"
+            >
+              <div className={`h-2 w-2 rounded-full ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500 animate-pulse" : status.phase === "orbit" ? "bg-blue-500" : status.phase === "reentry" ? "bg-rose-500" : "bg-primary"}`} />
+            </button>
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-sm font-semibold text-primary truncate">{status.statusText}</span>
               <span className="text-xs text-muted-foreground hidden sm:inline">•</span>
-              <span className="text-xs text-muted-foreground hidden sm:inline">Opens in</span>
+              <span className="text-xs text-muted-foreground hidden sm:inline">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
               <span className="font-mono text-sm font-bold text-primary hidden sm:inline">{status.timeRemaining}</span>
             </div>
           </div>

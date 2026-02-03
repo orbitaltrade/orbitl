@@ -341,7 +341,7 @@ export default function Dashboard() {
               }}
             >
               <SelectTrigger 
-                className="w-[240px] h-[46px] bg-card text-sm border border-border animate-pulse-subtle"
+                className="w-[240px] h-[46px] bg-card text-sm text-foreground border border-border animate-pulse-subtle"
                 data-testid="select-mission"
               >
                 <SelectValue placeholder="Select a mission...">

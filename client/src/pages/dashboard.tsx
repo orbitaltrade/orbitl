@@ -402,14 +402,6 @@ export default function Dashboard() {
               
               {/* Results Section */}
               <div className="space-y-2 sm:space-y-4">
-                <div className="mb-2 sm:mb-4">
-                  <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-2">Search for any stock outside the recommendations:</p>
-                  <StockSearch onStockFound={(stock) => {
-                    if (!stocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
-                      setSearchedStocks(prev => [stock, ...prev]);
-                    }
-                  }} />
-                </div>
                 <div className="flex items-center justify-between mb-1">
                   <h2 className="text-sm font-bold text-primary uppercase tracking-wide ml-4">
                     {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}
@@ -434,8 +426,18 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Right Column: AI Picks + Watchlist */}
+            {/* Right Column: Search + AI Picks + Watchlist */}
             <div className="space-y-2 sm:space-y-4">
+              {/* Search Bar */}
+              <div>
+                <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-2">Search for any stock:</p>
+                <StockSearch onStockFound={(stock) => {
+                  if (!stocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
+                    setSearchedStocks(prev => [stock, ...prev]);
+                  }
+                }} />
+              </div>
+              
               {/* AI Picks Panel */}
               <div className="rounded-lg border border-border bg-card p-2 sm:p-4 animate-pulse-subtle">
                 <div className="flex items-center justify-between mb-3">

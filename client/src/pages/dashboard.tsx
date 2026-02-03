@@ -320,9 +320,9 @@ export default function Dashboard() {
           
           {/* Timer - Right */}
           <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-sm text-muted-foreground">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
-              <span className="font-mono text-base font-bold text-primary">{status.timeRemaining}</span>
+            <div className="flex flex-col items-end min-w-0">
+              <span className="text-xs text-muted-foreground uppercase tracking-wide">Countdown</span>
+              <span className="font-mono text-base font-bold text-primary animate-pulse">{status.timeRemaining}</span>
             </div>
             <button
               onClick={() => cyclePhaseMutation.mutate()}

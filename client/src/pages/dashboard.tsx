@@ -377,7 +377,7 @@ export default function Dashboard() {
                 <button
                   onClick={() => scanMutation.mutate()}
                   disabled={scanMutation.isPending}
-                  className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-slate-900/80 border border-primary text-foreground hover-elevate transition-all"
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-900/80 border border-primary text-foreground hover-elevate transition-all"
                   data-testid="button-scan-stocks"
                 >
                   <Target className="h-4 w-4 text-primary" />

@@ -187,7 +187,7 @@ export function TopMoonshots({
           </div>
         )}
 
-        {/* Generated Moonshots Display */}
+        {/* Generated Moonshots Display - Table Format */}
         {generatedMoonshots && generatedMoonshots.length > 0 && (
           <div className="space-y-2">
             {/* Timestamp */}
@@ -208,35 +208,91 @@ export function TopMoonshots({
               </div>
             )}
             
-            {/* AI Scan Results */}
-            {generatedMoonshots.map((moonshot, index) => (
-              <button
-                key={`${moonshot.symbol}-${index}`}
-                onClick={() => onSelect(moonshot.stock)}
-                className="w-full flex flex-col py-3 px-3 rounded-md hover-elevate transition-colors text-left border border-border"
-                data-testid={`ai-scan-result-${moonshot.symbol}`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-foreground">{moonshot.symbol}</span>
-                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                      {moonshot.confidence}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-mono text-foreground">
-                      ${(moonshot.stock.price || 0).toFixed(2)}
-                    </span>
-                    <span className="text-xs font-bold text-primary">
-                      +{moonshot.potentialUpside}
-                    </span>
-                  </div>
-                </div>
-                <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">
-                  {moonshot.reasoning}
-                </p>
-              </button>
-            ))}
+            {/* AI Scan Results - Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-muted-foreground uppercase tracking-wider border-b border-border">
+                    <th className="py-2 px-2">Rank</th>
+                    <th className="py-2 px-2">Symbol</th>
+                    <th className="py-2 px-2 text-right">Price</th>
+                    <th className="py-2 px-2 text-right">Upside</th>
+                    <th className="py-2 px-2 text-center">Confidence</th>
+                    <th className="py-2 px-2 text-center">Chart</th>
+                    <th className="py-2 px-2 text-center">View</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {generatedMoonshots.map((moonshot, index) => {
+                    const isPositive = (moonshot.stock.changePercent || 0) >= 0;
+                    return (
+                      <tr
+                        key={`${moonshot.symbol}-${index}`}
+                        className="border-b border-border/50 hover:bg-muted/10 transition-colors"
+                        data-testid={`ai-scan-result-${moonshot.symbol}`}
+                      >
+                        <td className="py-3 px-2">
+                          <span className={`inline-flex items-center justify-center w-6 h-6 rounded text-xs font-bold ${
+                            index === 0 ? "bg-primary/20 text-primary border border-primary" : "text-muted-foreground"
+                          }`}>
+                            #{index + 1}
+                          </span>
+                        </td>
+                        <td className="py-3 px-2">
+                          <div className="flex flex-col">
+                            <span className="font-bold text-foreground">{moonshot.symbol}</span>
+                            <span className="text-xs text-muted-foreground truncate max-w-[120px]">
+                              {moonshot.stock.name}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-2 text-right font-mono text-foreground">
+                          ${(moonshot.stock.price || 0).toFixed(2)}
+                        </td>
+                        <td className="py-3 px-2 text-right">
+                          <span className="font-bold text-primary">+{moonshot.potentialUpside}</span>
+                        </td>
+                        <td className="py-3 px-2 text-center">
+                          <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
+                            moonshot.confidence === "HIGH" ? "bg-green-500/20 text-green-400" :
+                            moonshot.confidence === "MEDIUM" ? "bg-primary/20 text-primary" :
+                            "bg-muted text-muted-foreground"
+                          }`}>
+                            {moonshot.confidence}
+                          </span>
+                        </td>
+                        <td className="py-3 px-2 text-center">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedChartSymbol(
+                                selectedChartSymbol === moonshot.symbol ? null : moonshot.symbol
+                              );
+                              setIsExpanded(true);
+                            }}
+                            data-testid={`chart-ai-${moonshot.symbol}`}
+                          >
+                            <BarChart3 className="h-4 w-4" />
+                          </Button>
+                        </td>
+                        <td className="py-3 px-2 text-center">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => onSelect(moonshot.stock)}
+                            data-testid={`view-ai-${moonshot.symbol}`}
+                          >
+                            <Activity className="h-4 w-4" />
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

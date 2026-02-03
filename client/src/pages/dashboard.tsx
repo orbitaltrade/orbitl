@@ -424,7 +424,7 @@ export default function Dashboard() {
               {/* AI Picks Panel */}
               <div className="rounded-lg border border-border bg-black p-2 sm:p-4 animate-pulse-subtle">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-bold text-primary uppercase tracking-wide flex items-center gap-2">
+                  <h3 className="text-xs font-bold text-primary uppercase tracking-wide flex items-center gap-1">
                     <svg viewBox="0 0 32 32" className="h-3 w-3">
                       <path
                         d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"

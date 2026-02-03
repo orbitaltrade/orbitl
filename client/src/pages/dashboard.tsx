@@ -267,7 +267,7 @@ export default function Dashboard() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-900/95 border border-slate-700/50">
           {/* Mode Toggle - Left */}
           <div className="flex items-center gap-2">
-            {/* Phase Icon */}
+            {/* Phase Icon + Status Text - Left */}
             {status.phase === "closed" ? (
               <svg viewBox="0 0 32 32" className="h-5 w-5">
                 <path
@@ -309,15 +309,14 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-            </div>
+            <span className="text-sm font-semibold text-primary">{status.statusText}</span>
+          </div>
           
-          {/* Market Status - Right */}
+          {/* Timer - Right */}
           <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-sm font-semibold text-primary truncate">{status.statusText}</span>
-              <span className="text-xs text-muted-foreground hidden sm:inline">•</span>
-              <span className="text-xs text-muted-foreground hidden sm:inline">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
-              <span className="font-mono text-sm font-bold text-primary hidden sm:inline">{status.timeRemaining}</span>
+              <span className="text-xs text-muted-foreground">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
+              <span className="font-mono text-sm font-bold text-primary">{status.timeRemaining}</span>
             </div>
             <button
               onClick={() => cyclePhaseMutation.mutate()}

@@ -385,7 +385,7 @@ export default function Dashboard() {
               </SelectContent>
             </Select>
 
-            <div className="flex-1">
+            <div className="w-[280px]">
               <StockSearch onStockFound={(stock) => {
                 if (!stocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
                   setSearchedStocks(prev => [stock, ...prev]);
@@ -395,7 +395,7 @@ export default function Dashboard() {
           </div>
 
           {/* Main Content Grid - Results on left, AI Picks + Watchlist on right */}
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-2 lg:grid-cols-3">
             {/* Left Column: Mission Brief + Results */}
             <div className="lg:col-span-2 space-y-4">
               <FlightCommander 

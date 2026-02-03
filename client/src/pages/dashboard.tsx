@@ -405,6 +405,8 @@ export default function Dashboard() {
               </SelectContent>
             </Select>
 
+            <span className="text-xs text-muted-foreground uppercase">or</span>
+
             <button
               onClick={() => {
                 setScanMode("scanner");

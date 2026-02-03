@@ -267,7 +267,7 @@ export default function Dashboard() {
 
       <main className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 pb-16 space-y-2 sm:space-y-4 max-w-7xl relative z-10">
         {/* Compact Header: Mode Toggle + Market Status */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-black border border-slate-700">
+        <div className="flex flex-row items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-black border border-slate-700">
           {/* Mode Toggle - Left */}
           <div className="flex items-center gap-2">
             {/* Phase Icon + Status Text - Left */}

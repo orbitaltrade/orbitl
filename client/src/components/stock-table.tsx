@@ -205,18 +205,9 @@ export function StockTable({
     );
   }
 
-  // Glow effect based on selected mission pack color
-  const glowStyles: Record<string, string> = {
-    amber: "shadow-[0_0_30px_-5px_rgba(245,158,11,0.3)]",
-    emerald: "shadow-[0_0_30px_-5px_rgba(16,185,129,0.3)]",
-    blue: "shadow-[0_0_30px_-5px_rgba(59,130,246,0.3)]",
-    rose: "shadow-[0_0_30px_-5px_rgba(244,63,94,0.3)]",
-  };
-  const glowClass = selectedPackColor ? glowStyles[selectedPackColor] || "" : "";
-
   if (stocks.length === 0) {
     return (
-      <div className={`rounded-lg border border-border bg-card p-12 text-center transition-shadow duration-500 ${glowClass}`}>
+      <div className="rounded-lg border border-border bg-card p-12 text-center">
         <BarChart3 className="h-12 w-12 mx-auto text-primary/50 mb-4" />
         <h3 className="text-lg font-semibold text-primary mb-2">
           {selectedPackName ? "NO TARGETS FOR THIS MISSION" : "MARKET DATA UNAVAILABLE"}
@@ -233,7 +224,7 @@ export function StockTable({
   }
 
   return (
-    <div className={`rounded-lg border border-border bg-card overflow-hidden transition-shadow duration-500 ${glowClass}`}>
+    <div className="rounded-lg border border-border bg-card overflow-hidden">
       {/* TradingView Chart Section */}
       {selectedChartSymbol && (
         <div className="border-b border-primary/30 bg-black overflow-hidden" data-testid="stocktable-tradingview-widget">

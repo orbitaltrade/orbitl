@@ -55,25 +55,25 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
       <div className="px-4 py-3">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-2 flex-1 min-w-0">
-            <Terminal className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
               {isLoading ? (
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold uppercase text-primary">Mission Brief</span>
+                  <Terminal className="h-3.5 w-3.5 text-primary" />
                   <div className="h-4 w-48 rounded shimmer" />
                 </div>
               ) : insight ? (
-                <p className="text-sm">
+                <p className="text-sm flex items-center gap-1.5 flex-wrap">
                   <span className="font-semibold uppercase text-primary">Mission Brief</span>
-                  <span className="text-muted-foreground mx-2">—</span>
+                  <Terminal className="h-3.5 w-3.5 text-primary" />
                   <span className="text-white">Target: </span>
                   <span className="font-semibold text-primary">{insight.stockSymbol}</span>
                   <span className="text-white">. {insight.message}</span>
                 </p>
               ) : (
-                <p className="text-sm">
+                <p className="text-sm flex items-center gap-1.5 flex-wrap">
                   <span className="font-semibold uppercase text-primary">Mission Brief</span>
-                  <span className="text-muted-foreground mx-2">—</span>
+                  <Terminal className="h-3.5 w-3.5 text-primary" />
                   <span className="text-white">{contentText}</span>
                 </p>
               )}

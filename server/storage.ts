@@ -138,38 +138,137 @@ function getPhaseDetails(phase: MarketPhase): Omit<MarketStatus, "phase"> {
       return {
         statusText: "Scanning for Gaps",
         description: "Pre-market analysis in progress. Build your watchlist before the bell.",
-        timeRemaining: getTimeUntil(9, 30),
+        timeRemaining: getTimeUntilMarketOpen(),
         actionsEnabled: { watchlist: true, trade: false }
       };
     case "liftoff":
       return {
         statusText: "Volatility Live",
         description: "Market is open! Catch the momentum with breakout plays.",
-        timeRemaining: getTimeUntil(10, 30),
+        timeRemaining: getTimeUntilMarketClose(),
         actionsEnabled: { watchlist: true, trade: true }
       };
     case "orbit":
       return {
         statusText: "Stabilization",
         description: "Mid-day trading. Look for trend followers and VWAP holds.",
-        timeRemaining: getTimeUntil(15, 30),
+        timeRemaining: getTimeUntilMarketClose(),
         actionsEnabled: { watchlist: true, trade: true }
       };
     case "reentry":
       return {
         statusText: "Re-Entry",
         description: "Final 30 minutes! Lock in gains or prepare for power hour plays.",
-        timeRemaining: getTimeUntil(16, 0),
+        timeRemaining: getTimeUntilMarketClose(),
         actionsEnabled: { watchlist: true, trade: true }
       };
     case "closed":
       return {
         statusText: "Mission Standby",
         description: "Review your mission report. Markets reopen at 9:30 AM ET.",
-        timeRemaining: getTimeUntil(9, 30, true),
+        timeRemaining: getTimeUntilMarketOpen(),
         actionsEnabled: { watchlist: false, trade: false }
       };
   }
+}
+
+function getTimeUntilMarketClose(): string {
+  const now = new Date();
+  const etFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+  
+  const parts = etFormatter.formatToParts(now);
+  const getPart = (type: string) => parts.find(p => p.type === type)?.value || '0';
+  
+  const etYear = parseInt(getPart('year'));
+  const etMonth = parseInt(getPart('month')) - 1;
+  const etDay = parseInt(getPart('day'));
+  const etHour = parseInt(getPart('hour'));
+  const etMinute = parseInt(getPart('minute'));
+  const etSecond = parseInt(getPart('second'));
+  
+  const marketCloseHour = 16;
+  const marketCloseMinute = 0;
+  
+  const nowET = new Date(etYear, etMonth, etDay, etHour, etMinute, etSecond);
+  const closeET = new Date(etYear, etMonth, etDay, marketCloseHour, marketCloseMinute, 0);
+  
+  let diff = closeET.getTime() - nowET.getTime();
+  
+  if (diff <= 0) {
+    return "00:00:00";
+  }
+  
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+  
+  return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+}
+
+function getTimeUntilMarketOpen(): string {
+  const now = new Date();
+  const etFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+  
+  const parts = etFormatter.formatToParts(now);
+  const getPart = (type: string) => parts.find(p => p.type === type)?.value || '0';
+  
+  const etYear = parseInt(getPart('year'));
+  const etMonth = parseInt(getPart('month')) - 1;
+  const etDay = parseInt(getPart('day'));
+  const etHour = parseInt(getPart('hour'));
+  const etMinute = parseInt(getPart('minute'));
+  const etSecond = parseInt(getPart('second'));
+  const etDayOfWeek = new Date(etYear, etMonth, etDay).getDay();
+  
+  const marketOpenHour = 9;
+  const marketOpenMinute = 30;
+  
+  let daysToAdd = 0;
+  
+  if (etDayOfWeek === 0) {
+    daysToAdd = 1;
+  } else if (etDayOfWeek === 6) {
+    daysToAdd = 2;
+  } else if (etHour >= 16 || (etHour === 15 && etMinute >= 30)) {
+    if (etDayOfWeek === 5) {
+      daysToAdd = 3;
+    } else {
+      daysToAdd = 1;
+    }
+  }
+  
+  const nowET = new Date(etYear, etMonth, etDay, etHour, etMinute, etSecond);
+  const openET = new Date(etYear, etMonth, etDay + daysToAdd, marketOpenHour, marketOpenMinute, 0);
+  
+  let diff = openET.getTime() - nowET.getTime();
+  
+  if (diff <= 0) {
+    return "00:00:00";
+  }
+  
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+  
+  return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 }
 
 function getTimeUntil(targetHour: number, targetMinute: number, nextDay = false): string {

@@ -54,6 +54,7 @@ export default function Dashboard() {
   const [scanResults, setScanResults] = useState<GeneratedMoonshot[] | null>(null);
   const [scanTimestamp, setScanTimestamp] = useState<string | null>(null);
   const [searchedStocks, setSearchedStocks] = useState<Stock[]>([]);
+  const [localCountdown, setLocalCountdown] = useState<string | null>(null);
 
   useEffect(() => {
     const updateTime = () => {
@@ -76,6 +77,43 @@ export default function Dashboard() {
     queryKey: ["/api/market/status"],
     refetchInterval: 30000,
   });
+
+  // Sync local countdown with server and decrement every second
+  useEffect(() => {
+    if (marketStatus?.timeRemaining) {
+      setLocalCountdown(marketStatus.timeRemaining);
+    }
+  }, [marketStatus?.timeRemaining]);
+
+  useEffect(() => {
+    const decrementCountdown = () => {
+      setLocalCountdown(prev => {
+        if (!prev) return prev;
+        const parts = prev.split(':').map(Number);
+        if (parts.length !== 3) return prev;
+        
+        let [hours, minutes, seconds] = parts;
+        seconds -= 1;
+        
+        if (seconds < 0) {
+          seconds = 59;
+          minutes -= 1;
+        }
+        if (minutes < 0) {
+          minutes = 59;
+          hours -= 1;
+        }
+        if (hours < 0) {
+          return "00:00:00";
+        }
+        
+        return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      });
+    };
+    
+    const interval = setInterval(decrementCountdown, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const { data: missionPacks = [] } = useQuery<MissionPack[]>({
     queryKey: ["/api/mission-packs"],
@@ -321,8 +359,10 @@ export default function Dashboard() {
           {/* Timer - Right */}
           <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">
             <div className="flex flex-col items-end min-w-0">
-              <span className="text-xs text-muted-foreground uppercase tracking-wide">Countdown</span>
-              <span className="font-mono text-base font-bold text-primary animate-pulse">{status.timeRemaining}</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wide">
+                {status.phase === "closed" ? "Countdown to Open" : "Countdown to Close"}
+              </span>
+              <span className="font-mono text-base font-bold text-primary animate-pulse">{localCountdown || status.timeRemaining}</span>
             </div>
             <button
               onClick={() => cyclePhaseMutation.mutate()}

@@ -314,7 +314,10 @@ export default function Dashboard() {
             )}
             <div className="flex flex-col">
               <span className="text-xs text-muted-foreground uppercase tracking-wide">Market Status</span>
-              <span className="text-base font-bold text-primary">{status.statusText}</span>
+              <div className="flex items-center gap-2">
+                {status.phase === "closed" && <Moon className="h-4 w-4 text-primary animate-pulse" />}
+                <span className="text-base font-bold text-primary">{status.statusText}</span>
+              </div>
             </div>
           </div>
           

@@ -186,6 +186,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, onAddToWatchlist, i
             onAddToWatchlist={onAddToWatchlist}
             isInWatchlist={isInWatchlist}
             isPending={isPending}
+            onClose={onClose}
           />
         </div>
 
@@ -203,7 +204,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, onAddToWatchlist, i
   );
 }
 
-function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatchlist, isInWatchlist, isPending }: { 
+function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatchlist, isInWatchlist, isPending, onClose }: { 
   stock: Stock; 
   levels: ReturnType<typeof calculateTechnicalLevels>; 
   play: ReturnType<typeof getPlayType>;
@@ -211,6 +212,7 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
   onAddToWatchlist?: (symbol: string) => void;
   isInWatchlist?: boolean;
   isPending?: boolean;
+  onClose: () => void;
 }) {
   const [showChart, setShowChart] = useState(false);
   

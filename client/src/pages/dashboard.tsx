@@ -264,6 +264,7 @@ export default function Dashboard() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-900/80 border border-slate-700/50">
           {/* Mode Toggle - Left */}
           <div className="flex items-center gap-2">
+            <Moon className="h-4 w-4 text-slate-400" />
             <button
               onClick={() => setScanMode("mission")}
               className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors ${

@@ -267,7 +267,7 @@ export default function Dashboard() {
 
       <main className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 pb-16 space-y-2 sm:space-y-4 max-w-7xl">
         {/* Compact Header: Mode Toggle + Market Status */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-slate-900/95 border border-slate-700/50">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-slate-900 border border-slate-700">
           {/* Mode Toggle - Left */}
           <div className="flex items-center gap-2">
             {/* Phase Icon + Status Text - Left */}
@@ -482,7 +482,7 @@ export default function Dashboard() {
                     {scanResults.map((result, idx) => (
                       <div 
                         key={idx}
-                        className="flex items-center justify-between p-2 rounded bg-slate-800/50 hover-elevate cursor-pointer"
+                        className="flex items-center justify-between p-2 rounded bg-slate-800 hover-elevate cursor-pointer"
                         onClick={() => {
                           const stock = allStocks.find(s => s.symbol === result.symbol);
                           if (stock) handleViewTechnicalPlay(stock);

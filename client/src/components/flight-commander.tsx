@@ -88,7 +88,7 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
         </div>
 
         {insight?.warning && (
-          <div className="flex items-start gap-2 rounded-md bg-white/5 border border-primary/20 px-3 py-2 mt-3">
+          <div className="flex items-start gap-2 rounded-md bg-slate-800 border border-primary/30 px-3 py-2 mt-3">
             <AlertTriangle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
             <p className="font-mono text-xs text-primary/90">{insight.warning}</p>
           </div>

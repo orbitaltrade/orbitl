@@ -18,7 +18,7 @@ export function BreakingNews() {
 
   if (isLoading || news.length === 0) {
     return (
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-primary/30 bg-black/95 backdrop-blur-sm">
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-primary/30 bg-black">
         <div className="flex items-center h-10 px-4 gap-4">
           <span className="text-sm text-muted-foreground">
             {isLoading ? "Loading market news..." : "No news available"}
@@ -31,7 +31,7 @@ export function BreakingNews() {
   const duplicatedNews = [...news, ...news];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-primary/30 bg-black/95 backdrop-blur-sm">
+    <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-primary/30 bg-black">
       <div className="flex items-center h-10 px-4 overflow-hidden">
         <div className="flex-1 overflow-hidden">
           <div 

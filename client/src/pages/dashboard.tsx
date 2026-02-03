@@ -273,9 +273,7 @@ export default function Dashboard() {
               }`}
               data-testid="button-mode-mission"
             >
-              {status.phase === "closed" ? (
-                <Moon className="h-3.5 w-3.5" />
-              ) : status.phase === "preflight" ? (
+              {status.phase === "fueling" ? (
                 <Sun className="h-3.5 w-3.5 text-amber-400" style={{ filter: 'drop-shadow(0 0 4px #fbbf24)' }} />
               ) : status.phase === "liftoff" ? (
                 <Sun className="h-3.5 w-3.5 text-emerald-400" style={{ filter: 'drop-shadow(0 0 4px #34d399)' }} />

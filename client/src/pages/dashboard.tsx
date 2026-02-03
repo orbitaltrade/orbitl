@@ -342,7 +342,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold text-primary uppercase tracking-wide">
                   {scanMode === "mission" 
-                    ? `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`
+                    ? (selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`)
                     : "AI Scanner Results"
                   }
                 </h2>

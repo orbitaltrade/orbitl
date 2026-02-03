@@ -335,7 +335,7 @@ export default function Dashboard() {
         {/* Mission/Scanner Controls */}
         <div className="space-y-4">
           {/* Controls Row */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <Select
               value={selectedPack || ""}
               onValueChange={(value) => {
@@ -344,7 +344,7 @@ export default function Dashboard() {
               }}
             >
               <SelectTrigger 
-                className="w-full sm:w-[240px] h-[40px] sm:h-[46px] bg-black text-sm text-foreground border border-border animate-pulse-subtle"
+                className="w-full sm:w-[200px] h-[40px] bg-black text-sm text-foreground border border-border animate-pulse-subtle"
                 data-testid="select-mission"
               >
                 <SelectValue placeholder="Select a mission...">
@@ -385,7 +385,41 @@ export default function Dashboard() {
               </SelectContent>
             </Select>
 
+            {/* Mission Pack Quick Cards */}
+            <div className="hidden sm:flex items-center gap-1.5 flex-1 overflow-x-auto">
+              {missionPacks.map((pack) => {
+                const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
+                const riskLevel = riskLevels[pack.id] || 1;
+                const riskColor = riskLevel === 1 ? '#22c55e' : riskLevel === 2 ? '#eab308' : riskLevel === 3 ? '#f97316' : '#dc2626';
+                const riskText = riskLevel === 1 ? 'LOW' : riskLevel === 2 ? 'MOD' : riskLevel === 3 ? 'HIGH' : 'VOL';
+                const isSelected = selectedPack === pack.id;
+                
+                return (
+                  <button
+                    key={pack.id}
+                    onClick={() => {
+                      setScanMode("mission");
+                      setSelectedPack(pack.id);
+                    }}
+                    className={`px-2 py-1.5 rounded border text-xs font-medium transition-all whitespace-nowrap ${
+                      isSelected 
+                        ? 'bg-primary/20 border-primary text-primary' 
+                        : 'bg-black border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
+                    }`}
+                    data-testid={`mission-card-${pack.id}`}
+                  >
+                    <span className="mr-1.5">{pack.name}</span>
+                    <span 
+                      className="text-[9px] font-bold uppercase"
+                      style={{ color: riskColor }}
+                    >
+                      {riskText}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
           {/* Main Content Grid - Results on left, AI Picks + Watchlist on right */}
           <div className="grid gap-2 sm:gap-4 lg:grid-cols-3">

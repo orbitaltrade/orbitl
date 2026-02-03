@@ -85,7 +85,11 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
       <Card className="border-border bg-card">
         <div className="p-4">
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
+            <div 
+              className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+              onClick={() => setIsExpanded(true)}
+              data-testid="watchlist-header-expand"
+            >
               <Eye className="h-4 w-4 text-primary" />
               <span className="text-sm font-semibold text-primary uppercase">Watchlist</span>
               <span className="text-xs text-muted-foreground">({items.length})</span>

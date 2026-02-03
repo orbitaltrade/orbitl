@@ -264,7 +264,7 @@ export default function Dashboard() {
 
       <main className="container mx-auto px-4 py-4 pb-16 space-y-4 max-w-7xl">
         {/* Compact Header: Mode Toggle + Market Status */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-900/95 border border-slate-700/50">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-800/80 border border-slate-600/50">
           {/* Mode Toggle - Left */}
           <div className="flex items-center gap-2">
             {/* Phase Icon + Status Text - Left */}
@@ -309,14 +309,14 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-            <span className="text-base font-bold text-slate-400">{status.statusText}</span>
+            <span className="text-base font-bold text-primary">{status.statusText}</span>
           </div>
           
           {/* Timer - Right */}
           <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-sm text-slate-500">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
-              <span className="font-mono text-base font-bold text-slate-400">{status.timeRemaining}</span>
+              <span className="text-sm text-muted-foreground">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
+              <span className="font-mono text-base font-bold text-primary">{status.timeRemaining}</span>
             </div>
             <button
               onClick={() => cyclePhaseMutation.mutate()}

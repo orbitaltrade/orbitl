@@ -453,8 +453,8 @@ export default function Dashboard() {
                     <p className="text-xs text-muted-foreground">Analyzing stocks...</p>
                   </div>
                 ) : scanResults && scanResults.length > 0 ? (
-                  <div className="space-y-2 max-h-[200px] overflow-y-auto">
-                    <div className="flex items-center justify-between px-2 py-1 text-[10px] text-muted-foreground uppercase tracking-wide border-b border-border">
+                  <div>
+                    <div className="flex items-center justify-between px-2 py-1 text-[10px] text-muted-foreground uppercase tracking-wide border-b border-border bg-card sticky top-0 z-10">
                       <div className="flex items-center gap-2">
                         <span className="w-4">#</span>
                         <span>Symbol</span>
@@ -462,6 +462,7 @@ export default function Dashboard() {
                       </div>
                       <span>Upside</span>
                     </div>
+                    <div className="space-y-2 max-h-[180px] overflow-y-auto">
                     {scanResults.map((result, idx) => (
                       <div 
                         key={idx}
@@ -491,6 +492,7 @@ export default function Dashboard() {
                         </span>
                       </div>
                     ))}
+                    </div>
                   </div>
                 ) : (
                   <p className="text-xs text-muted-foreground text-center py-4">

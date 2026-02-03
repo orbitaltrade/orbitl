@@ -341,7 +341,7 @@ export default function Dashboard() {
               }}
             >
               <SelectTrigger 
-                className="w-[240px] h-[46px] bg-slate-900/95 border-primary text-sm"
+                className={`w-[240px] h-[46px] bg-slate-900/95 text-sm ${scanMode === "mission" ? "border-primary" : "border-slate-700"}`}
                 data-testid="select-mission"
               >
                 <SelectValue placeholder="Select a mission...">
@@ -390,7 +390,7 @@ export default function Dashboard() {
                 scanMutation.mutate();
               }}
               disabled={scanMutation.isPending}
-              className="flex items-center justify-start gap-2 w-[240px] h-[46px] px-4 rounded-md text-xs font-semibold bg-slate-900/95 border border-primary text-foreground hover-elevate transition-all"
+              className={`flex items-center justify-start gap-2 w-[240px] h-[46px] px-4 rounded-md text-xs font-semibold bg-slate-900/95 border text-foreground hover-elevate transition-all ${scanMode === "scanner" ? "border-primary" : "border-slate-700"}`}
               data-testid="button-scan-stocks"
             >
               <Target className="h-4 w-4 text-primary" />

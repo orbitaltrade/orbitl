@@ -34,7 +34,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 isSelected 
                   ? 'text-primary bg-slate-800 border border-primary' 
-                  : 'text-muted-foreground bg-slate-900/60 border border-slate-700/50 hover-elevate'
+                  : 'text-muted-foreground bg-slate-900/95 border border-slate-700/50 hover-elevate'
               }`}
               data-testid={`mission-pack-${pack.id}`}
             >
@@ -61,7 +61,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
 
       {/* Expanded Details - Only for Selected */}
       {selectedPackData && (
-        <div className="flex items-center gap-3 px-3 py-2 rounded-md bg-slate-900/40 border border-slate-700/30 text-xs text-muted-foreground">
+        <div className="flex items-center gap-3 px-3 py-2 rounded-md bg-slate-900/95 border border-slate-700/50 text-xs text-muted-foreground">
           <span className="text-foreground font-medium">{selectedPackData.subtitle}</span>
           <span className="hidden sm:inline">—</span>
           <span className="hidden sm:inline flex-1">{selectedPackData.description}</span>

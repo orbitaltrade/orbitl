@@ -14,12 +14,6 @@ const riskByPackId: Record<string, { label: string; bars: number }> = {
   "safe": { label: "LOW", bars: 1 },
 };
 
-const colorMap: Record<string, { border: string; borderSelected: string; text: string }> = {
-  amber: { border: "border-primary/30", borderSelected: "border-primary", text: "text-primary" },
-  blue: { border: "border-blue-800/40", borderSelected: "border-blue-400", text: "text-blue-400" },
-  rose: { border: "border-rose-800/40", borderSelected: "border-red-500", text: "text-red-500" },
-  emerald: { border: "border-emerald-800/40", borderSelected: "border-emerald-400", text: "text-emerald-400" },
-};
 
 export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacksProps) {
   const selectedPackData = packs.find(p => p.id === selectedPack);
@@ -29,7 +23,6 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
       {/* Compact Tab Row */}
       <div className="flex gap-1 flex-wrap">
         {packs.map((pack) => {
-          const colors = colorMap[pack.color] || colorMap.amber;
           const isSelected = selectedPack === pack.id;
           const riskLevel = riskByPackId[pack.id]?.bars || 1;
 
@@ -39,7 +32,7 @@ export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacks
               onClick={() => onSelectPack(pack.id)}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 isSelected 
-                  ? `${colors.text} bg-slate-800 border ${colors.borderSelected}` 
+                  ? 'text-primary bg-slate-800 border border-primary' 
                   : 'text-muted-foreground bg-slate-900/60 border border-slate-700/50 hover-elevate'
               }`}
               data-testid={`mission-pack-${pack.id}`}

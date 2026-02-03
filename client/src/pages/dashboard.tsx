@@ -259,7 +259,7 @@ export default function Dashboard() {
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
-      <main className="container mx-auto px-4 py-6 pb-16 space-y-6 max-w-7xl">
+      <main className="container mx-auto px-4 py-4 pb-16 space-y-4 max-w-7xl">
         {/* Compact Header: Mode Toggle + Market Status */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-900/80 border border-slate-700/50">
           {/* Mode Toggle - Left */}

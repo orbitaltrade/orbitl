@@ -309,29 +309,7 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-            <button
-              onClick={() => setScanMode("mission")}
-              className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors ${
-                scanMode === "mission"
-                  ? "bg-primary text-black"
-                  : "bg-slate-800 text-muted-foreground hover-elevate"
-              }`}
-              data-testid="button-mode-mission"
-            >
-              MISSIONS
-            </button>
-            <button
-              onClick={() => setScanMode("scanner")}
-              className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors ${
-                scanMode === "scanner"
-                  ? "bg-primary text-black"
-                  : "bg-slate-800 text-muted-foreground hover-elevate"
-              }`}
-              data-testid="button-mode-scanner"
-            >
-              AI SCANNER
-            </button>
-          </div>
+            </div>
           
           {/* Market Status - Right */}
           <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">

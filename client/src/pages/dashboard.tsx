@@ -402,14 +402,6 @@ export default function Dashboard() {
               
               {/* Results Section */}
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-primary uppercase tracking-wide ml-4">
-                    {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}
-                  </h2>
-                  <span className="text-sm text-muted-foreground">
-                    {stocks.length + searchedStocks.length} {stocks.length + searchedStocks.length === 1 ? "stock" : "stocks"} found
-                  </span>
-                </div>
                 <div className="mb-4">
                   <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
                   <StockSearch onStockFound={(stock) => {
@@ -418,7 +410,14 @@ export default function Dashboard() {
                     }
                   }} />
                 </div>
-                
+                <div className="flex items-center justify-between mb-1">
+                  <h2 className="text-sm font-bold text-primary uppercase tracking-wide ml-4">
+                    {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}
+                  </h2>
+                  <span className="text-sm text-muted-foreground">
+                    {stocks.length + searchedStocks.length} {stocks.length + searchedStocks.length === 1 ? "stock" : "stocks"} found
+                  </span>
+                </div>
                 <div className="max-h-[280px] overflow-y-auto rounded-lg border border-border">
                   <StockTable
                     stocks={[...searchedStocks, ...stocks]}

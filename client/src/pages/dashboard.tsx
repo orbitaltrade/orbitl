@@ -264,13 +264,48 @@ export default function Dashboard() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-900/80 border border-slate-700/50">
           {/* Mode Toggle - Left */}
           <div className="flex items-center gap-2">
-            <svg viewBox="0 0 32 32" className="h-5 w-5">
-              <path
-                d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
-                fill="#F7B500"
-                opacity="0.9"
-              />
-            </svg>
+            {/* Phase Icon */}
+            {status.phase === "closed" ? (
+              <svg viewBox="0 0 32 32" className="h-5 w-5">
+                <path
+                  d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
+                  fill="#F7B500"
+                  opacity="0.9"
+                />
+              </svg>
+            ) : status.phase === "fueling" ? (
+              <svg viewBox="0 0 32 32" className="h-5 w-5">
+                <line x1="4" y1="20" x2="28" y2="20" stroke="#f59e0b" strokeWidth="1.5" opacity="0.6" />
+                <path d="M16 20 A6 6 0 0 1 10 20 L22 20 A6 6 0 0 1 16 20" fill="#f59e0b" opacity="0.9" />
+                <line x1="16" y1="6" x2="16" y2="10" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+                <line x1="8" y1="12" x2="10.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+                <line x1="24" y1="12" x2="21.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+              </svg>
+            ) : (
+              <div className="relative h-5 w-5 flex items-center justify-center">
+                <div 
+                  className="absolute w-2.5 h-2.5 rounded-full"
+                  style={{ 
+                    backgroundColor: status.phase === "liftoff" ? "#22c55e" : status.phase === "orbit" ? "#60a5fa" : "#fb7185",
+                    opacity: 0.9
+                  }}
+                />
+                {[...Array(8)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="absolute"
+                    style={{
+                      width: '1.5px',
+                      height: '3px',
+                      backgroundColor: status.phase === "liftoff" ? "#22c55e" : status.phase === "orbit" ? "#60a5fa" : "#fb7185",
+                      opacity: 0.6,
+                      transform: `rotate(${i * 45}deg) translateY(-8px)`,
+                      transformOrigin: 'center center'
+                    }}
+                  />
+                ))}
+              </div>
+            )}
             <button
               onClick={() => setScanMode("mission")}
               className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors ${

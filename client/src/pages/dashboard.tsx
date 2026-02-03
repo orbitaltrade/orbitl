@@ -328,7 +328,7 @@ export default function Dashboard() {
                   }}
                 >
                   <SelectTrigger 
-                    className="w-[200px] bg-slate-900/80 border-slate-700/50 text-sm"
+                    className="w-[200px] bg-slate-900/80 border-primary text-sm"
                     data-testid="select-mission"
                   >
                     <SelectValue placeholder="Select a mission...">
@@ -377,10 +377,10 @@ export default function Dashboard() {
                 <button
                   onClick={() => scanMutation.mutate()}
                   disabled={scanMutation.isPending}
-                  className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-primary text-black hover-elevate transition-all"
+                  className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-slate-900/80 border border-primary text-foreground hover-elevate transition-all"
                   data-testid="button-scan-stocks"
                 >
-                  <Target className="h-4 w-4" />
+                  <Target className="h-4 w-4 text-primary" />
                   {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
                 </button>
               )}

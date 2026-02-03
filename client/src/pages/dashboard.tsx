@@ -11,7 +11,8 @@ import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
 import { TechnicalPlayModal } from "@/components/technical-play-modal";
 import { Button } from "@/components/ui/button";
-import { Target, Sparkles, RotateCcw } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Target, Sparkles, RotateCcw, ChevronDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -306,69 +307,75 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Mission Packs + AI Scanner - all in one row */}
-        <span className="text-xs font-semibold text-white uppercase tracking-wide mt-2 mb-1">Choose Mission</span>
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Mission pack buttons - dimmed when scanner mode active */}
-          <div className={`flex gap-1 flex-wrap ${scanMode === "scanner" ? "opacity-40" : ""}`}>
-            {missionPacks.map((pack) => {
-              const isSelected = scanMode === "mission" && selectedPack === pack.id;
-              const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
-              const riskLevel = riskLevels[pack.id] || 1;
-
-              return (
-                <button
-                  key={pack.id}
-                  onClick={() => {
-                    setScanMode("mission");
-                    setSelectedPack(pack.id);
-                  }}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                    isSelected 
-                      ? 'text-primary bg-slate-800 border border-primary' 
-                      : 'text-muted-foreground bg-slate-900/60 border border-slate-700/50 hover-elevate'
-                  }`}
-                  data-testid={`mission-pack-${pack.id}`}
-                >
-                  <span>{pack.name}</span>
-                  <div className="flex gap-[2px]">
-                    {[1, 2, 3, 4].map((level) => {
-                      const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
-                      return (
-                        <div
-                          key={level}
-                          className="w-[3px] h-1.5 rounded-sm"
-                          style={{ 
-                            backgroundColor: level <= riskLevel ? barColors[level - 1] : '#444',
-                            opacity: level <= riskLevel ? 1 : 0.3
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
-                </button>
-              );
-            })}
+        {/* Mission Selector Dropdown - shown when MISSIONS mode active */}
+        {scanMode === "mission" && (
+          <div className="flex items-center gap-3">
+            <Select
+              value={selectedPack || ""}
+              onValueChange={(value) => {
+                setScanMode("mission");
+                setSelectedPack(value);
+              }}
+            >
+              <SelectTrigger 
+                className="w-[280px] bg-slate-900/80 border-slate-700/50 text-sm"
+                data-testid="select-mission"
+              >
+                <SelectValue placeholder="Select a mission..." />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-900 border-slate-700">
+                {missionPacks.map((pack) => {
+                  const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
+                  const riskLevel = riskLevels[pack.id] || 1;
+                  
+                  return (
+                    <SelectItem 
+                      key={pack.id} 
+                      value={pack.id}
+                      className="text-sm cursor-pointer"
+                      data-testid={`mission-option-${pack.id}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="font-semibold">{pack.name}</span>
+                        <div className="flex gap-[2px]">
+                          {[1, 2, 3, 4].map((level) => {
+                            const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
+                            return (
+                              <div
+                                key={level}
+                                className="w-[3px] h-2 rounded-sm"
+                                style={{ 
+                                  backgroundColor: level <= riskLevel ? barColors[level - 1] : '#444',
+                                  opacity: level <= riskLevel ? 1 : 0.3
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+                        <span className="text-xs text-muted-foreground ml-1">{pack.description}</span>
+                      </div>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
           </div>
+        )}
 
-          {/* AI Scanner button - dimmed when mission mode active */}
-          <button
-            onClick={() => {
-              setScanMode("scanner");
-              scanMutation.mutate();
-            }}
-            disabled={scanMutation.isPending}
-            className={`flex items-center gap-2 px-3 py-1.5 ml-3 rounded-md text-xs font-semibold transition-all ${
-              scanMode === "scanner"
-                ? "text-primary bg-slate-800 border border-primary"
-                : "text-muted-foreground bg-slate-900/60 border border-slate-700/50 hover-elevate opacity-60"
-            }`}
-            data-testid="button-scan-stocks"
-          >
-            <Target className="h-4 w-4" />
-            {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
-          </button>
-        </div>
+        {/* AI Scanner button - shown when SCANNER mode active */}
+        {scanMode === "scanner" && (
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => scanMutation.mutate()}
+              disabled={scanMutation.isPending}
+              className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-primary text-black hover-elevate transition-all"
+              data-testid="button-scan-stocks"
+            >
+              <Target className="h-4 w-4" />
+              {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
+            </button>
+          </div>
+        )}
 
 
         <div className="grid gap-6 lg:grid-cols-3">

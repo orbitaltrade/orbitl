@@ -28,7 +28,7 @@ export function BreakingNews() {
     );
   }
 
-  const duplicatedNews = [...news, ...news];
+  const duplicatedNews = [...news, ...news, ...news];
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-primary/30 bg-black">
@@ -74,7 +74,7 @@ export function BreakingNews() {
             transform: translateX(0);
           }
           100% {
-            transform: translateX(-50%);
+            transform: translateX(-33.33%);
           }
         }
         .animate-scroll-left {

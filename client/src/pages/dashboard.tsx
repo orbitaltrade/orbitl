@@ -400,7 +400,7 @@ export default function Dashboard() {
               {/* Results Section */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-primary uppercase tracking-wide">
+                  <h2 className="text-sm font-bold text-primary uppercase tracking-wide">
                     {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}
                   </h2>
                   <span className="text-sm text-muted-foreground">

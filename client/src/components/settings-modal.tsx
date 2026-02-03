@@ -57,7 +57,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         className="absolute inset-0 bg-black" 
         onClick={onClose}
       />
-      <Card className="relative z-10 w-full max-w-md border-primary/30 bg-slate-900">
+      <Card className="relative z-10 w-full max-w-md border-primary/30 bg-black">
         <div className="flex items-center justify-between border-b border-border/50 p-4">
           <h2 className="text-lg font-semibold text-foreground">Settings</h2>
           <Button 

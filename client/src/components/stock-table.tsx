@@ -168,9 +168,9 @@ export function StockTable({
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-border bg-slate-900 overflow-hidden">
+      <div className="rounded-lg border border-border bg-black overflow-hidden">
         {/* Table header skeleton */}
-        <div className="border-b border-border bg-slate-800 p-3">
+        <div className="border-b border-border bg-black p-3">
           <div className="flex items-center gap-4">
             <div className="h-4 w-8 rounded shimmer" />
             <div className="h-4 w-20 rounded shimmer" />
@@ -207,7 +207,7 @@ export function StockTable({
 
   if (stocks.length === 0) {
     return (
-      <div className="rounded-lg border border-border bg-slate-900 p-12 text-center">
+      <div className="rounded-lg border border-border bg-black p-12 text-center">
         <BarChart3 className="h-12 w-12 mx-auto text-primary/50 mb-4" />
         <h3 className="text-lg font-semibold text-primary mb-2">
           {selectedPackName ? "NO TARGETS FOR THIS MISSION" : "MARKET DATA UNAVAILABLE"}
@@ -224,7 +224,7 @@ export function StockTable({
   }
 
   return (
-    <div className="rounded-lg border border-border bg-slate-900 overflow-hidden">
+    <div className="rounded-lg border border-border bg-black overflow-hidden">
       {/* TradingView Chart Section */}
       {selectedChartSymbol && (
         <div className="border-b border-primary/30 bg-black overflow-hidden" data-testid="stocktable-tradingview-widget">
@@ -267,7 +267,7 @@ export function StockTable({
       )}
       <div>
         <Table>
-          <TableHeader className="sticky top-0 z-10 bg-slate-900">
+          <TableHeader className="sticky top-0 z-10 bg-black">
             <TableRow className="border-border hover:bg-transparent">
               <TableHead 
                 className="hidden sm:table-cell w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"

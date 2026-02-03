@@ -151,7 +151,7 @@ export function TopMoonshots({
   const hasMore = sortedStocks.length > displayCount;
 
   return (
-    <Card className="bg-slate-900 border-border">
+    <Card className="bg-black border-border">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm font-semibold">
           <Target className="h-4 w-4 text-primary" />

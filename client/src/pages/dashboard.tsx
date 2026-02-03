@@ -441,7 +441,7 @@ export default function Dashboard() {
               <div className="rounded-lg border border-border bg-card p-4 animate-pulse-subtle">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-xs font-bold text-primary uppercase tracking-wide flex items-center gap-2">
-                    <Sparkles className="h-3 w-3" />
+                    <Moon className="h-3 w-3" />
                     GENERATE MOONSHOTS
                   </h3>
                   <button

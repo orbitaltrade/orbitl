@@ -309,14 +309,14 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-            <span className="text-base font-bold text-primary">{status.statusText}</span>
+            <span className="text-base font-bold text-slate-400">{status.statusText}</span>
           </div>
           
           {/* Timer - Right */}
           <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-sm text-muted-foreground">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
-              <span className="font-mono text-base font-bold text-primary">{status.timeRemaining}</span>
+              <span className="text-sm text-slate-500">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
+              <span className="font-mono text-base font-bold text-slate-400">{status.timeRemaining}</span>
             </div>
             <button
               onClick={() => cyclePhaseMutation.mutate()}

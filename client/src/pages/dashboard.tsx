@@ -324,10 +324,18 @@ export default function Dashboard() {
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
             <FlightCommander 
-              insight={insight || null} 
-              isLoading={isInsightLoading}
+              insight={scanMode === "mission" ? (insight || null) : (scanResults && scanResults.length > 0 ? {
+                stockSymbol: scanResults[0].symbol,
+                stockName: scanResults[0].stock?.name || scanResults[0].symbol,
+                sentiment: scanResults[0].confidence === "HIGH" ? "bullish" : scanResults[0].confidence === "MEDIUM" ? "neutral" : "bearish",
+                message: scanResults[0].reasoning,
+                warning: `Potential upside: ${scanResults[0].potentialUpside}`
+              } : null)}
+              isLoading={scanMode === "mission" ? isInsightLoading : scanMutation.isPending}
               noMissionsAvailable={scanMode === "mission" && !!packHasNoStocks}
               selectedPackName={scanMode === "mission" ? missionPacks.find(p => p.id === selectedPack)?.name : "AI Scanner"}
+              isAiScannerMode={scanMode === "scanner"}
+              aiScannerReady={!!scanResults && scanResults.length > 0}
             />
             
             {/* Results Section - Static layout for both modes */}

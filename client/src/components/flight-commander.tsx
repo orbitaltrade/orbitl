@@ -7,9 +7,11 @@ interface FlightCommanderProps {
   isLoading?: boolean;
   noMissionsAvailable?: boolean;
   selectedPackName?: string;
+  isAiScannerMode?: boolean;
+  aiScannerReady?: boolean;
 }
 
-export function FlightCommander({ insight, isLoading, noMissionsAvailable, selectedPackName }: FlightCommanderProps) {
+export function FlightCommander({ insight, isLoading, noMissionsAvailable, selectedPackName, isAiScannerMode, aiScannerReady }: FlightCommanderProps) {
   const sentimentConfig = {
     bullish: {
       icon: TrendingUp,
@@ -62,6 +64,20 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
             <div className="flex items-center gap-3 pt-2">
               <div className="h-6 w-20 rounded shimmer" />
               <div className="h-4 w-32 rounded shimmer" />
+            </div>
+          </div>
+        ) : isAiScannerMode && !aiScannerReady ? (
+          <div className="space-y-3">
+            <div className="flex items-start gap-2">
+              <span className="font-mono text-xs text-muted-foreground">{">"}</span>
+              <div className="flex-1">
+                <p className="font-mono text-sm leading-relaxed text-foreground">
+                  <span className="text-primary">AI Scanner Ready:</span>{" "}
+                  <span className="text-slate-400">
+                    Click "Scan for Opportunities" to analyze the market and find high-potential trades.
+                  </span>
+                </p>
+              </div>
             </div>
           </div>
         ) : noMissionsAvailable ? (

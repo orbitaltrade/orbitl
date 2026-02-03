@@ -214,6 +214,16 @@ const MOCK_STOCKS: Stock[] = [
 
 const MISSION_PACKS: MissionPack[] = [
   {
+    id: "preflight",
+    name: "PRE-FLIGHT",
+    subtitle: "Pre-Market Movers",
+    description: "Biggest pre-market gainers and losers before the opening bell.",
+    algorithm: "Top movers by percentage change in pre-market session",
+    icon: "sunrise",
+    color: "amber",
+    level: 0
+  },
+  {
     id: "lotto",
     name: "LIFT-OFF",
     subtitle: "Under $5",
@@ -311,6 +321,40 @@ export class MemStorage implements IStorage {
   async getStocks(packId: string | null): Promise<Stock[]> {
     const liveStocks = await finnhubService.getStocks();
     
+    // For preflight (PRE-FLIGHT), show biggest pre-market movers by absolute % change
+    if (packId === "preflight") {
+      try {
+        console.log("[Storage] Fetching PRE-FLIGHT stocks from FinViz...");
+        const finvizStocks = await finvizService.fetchByFilters({
+          minVolume: 500000,
+          minChange: 0  // Get all movers, we'll sort by absolute change
+        });
+        
+        if (finvizStocks.length > 0) {
+          console.log(`[Storage] Found ${finvizStocks.length} pre-market movers from FinViz`);
+          
+          // Subscribe discovered stocks to Finnhub WebSocket for real-time updates
+          const symbols = finvizStocks.map((s: Stock) => s.symbol);
+          finnhubService.subscribeToSymbols(symbols);
+          
+          // Sort by absolute change percentage (biggest movers first)
+          const sortedStocks = finvizStocks.sort((a: Stock, b: Stock) => 
+            Math.abs(b.changePercent) - Math.abs(a.changePercent)
+          );
+          
+          return sortedStocks.slice(0, 15);
+        }
+      } catch (error) {
+        console.log("[Storage] FinViz pre-market movers fetch failed, using fallback");
+      }
+      
+      // Fallback: use live stocks sorted by absolute change
+      return liveStocks
+        .filter((s: Stock) => Math.abs(s.changePercent) >= 2)
+        .sort((a: Stock, b: Stock) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
+        .slice(0, 15);
+    }
+
     // For lotto (LIFT-OFF), use FinViz to get REAL top penny stock movers
     if (packId === "lotto") {
       try {

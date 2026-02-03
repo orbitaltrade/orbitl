@@ -8,6 +8,7 @@ interface MissionPacksProps {
 
 // Risk based on pack ID strategy
 const riskByPackId: Record<string, { label: string; bars: number }> = {
+  "preflight": { label: "VARIES", bars: 2 },
   "lotto": { label: "HIGH", bars: 4 },
   "bluechip": { label: "MED-HIGH", bars: 3 },
   "squeeze": { label: "LOW", bars: 2 },

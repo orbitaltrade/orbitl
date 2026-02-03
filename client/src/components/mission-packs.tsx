@@ -1,4 +1,3 @@
-import { Rocket, ChevronDown } from "lucide-react";
 import type { MissionPack } from "@shared/schema";
 
 interface MissionPacksProps {
@@ -23,69 +22,58 @@ const colorMap: Record<string, { border: string; borderSelected: string; text: s
 };
 
 export function MissionPacks({ packs, selectedPack, onSelectPack }: MissionPacksProps) {
+  const selectedPackData = packs.find(p => p.id === selectedPack);
+  
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      {/* Compact Tab Row */}
+      <div className="flex gap-1 flex-wrap">
         {packs.map((pack) => {
           const colors = colorMap[pack.color] || colorMap.amber;
           const isSelected = selectedPack === pack.id;
           const riskLevel = riskByPackId[pack.id]?.bars || 1;
 
           return (
-            <div
+            <button
               key={pack.id}
               onClick={() => onSelectPack(pack.id)}
-              className={`cursor-pointer rounded-lg border transition-all duration-200 bg-slate-900/60 ${isSelected ? colors.borderSelected : colors.border}`}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                isSelected 
+                  ? `${colors.text} bg-slate-800 border ${colors.borderSelected}` 
+                  : 'text-muted-foreground bg-slate-900/60 border border-slate-700/50 hover-elevate'
+              }`}
               data-testid={`mission-pack-${pack.id}`}
             >
-              {/* Compact Header - Always Visible */}
-              <div className="flex items-center justify-between gap-2 px-3 py-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className={`font-semibold text-sm ${isSelected ? colors.text : 'text-foreground'}`}>
-                    {pack.name}
-                  </span>
-                  <span className="text-xs text-muted-foreground hidden sm:inline">
-                    {pack.subtitle}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {/* Mini Risk Meter */}
-                  <div className="flex gap-[2px]">
-                    {[1, 2, 3, 4].map((level) => {
-                      const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
-                      return (
-                        <div
-                          key={level}
-                          className="w-[4px] h-2 rounded-sm"
-                          style={{ 
-                            backgroundColor: level <= riskLevel ? barColors[level - 1] : '#333',
-                            opacity: level <= riskLevel ? 1 : 0.3
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
-                  <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${isSelected ? 'rotate-180' : ''}`} />
-                </div>
+              <span>{pack.name}</span>
+              <div className="flex gap-[2px]">
+                {[1, 2, 3, 4].map((level) => {
+                  const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
+                  return (
+                    <div
+                      key={level}
+                      className="w-[3px] h-1.5 rounded-sm"
+                      style={{ 
+                        backgroundColor: level <= riskLevel ? barColors[level - 1] : '#444',
+                        opacity: level <= riskLevel ? 1 : 0.3
+                      }}
+                    />
+                  );
+                })}
               </div>
-
-              {/* Expandable Details - Only When Selected */}
-              {isSelected && (
-                <div className="px-3 pb-3 pt-1 border-t border-border/50 space-y-2">
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {pack.description}
-                  </p>
-                  <div className="rounded bg-black/50 px-2 py-1">
-                    <p className="font-mono text-[10px] text-muted-foreground">
-                      {pack.algorithm}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
+            </button>
           );
         })}
       </div>
+
+      {/* Expanded Details - Only for Selected */}
+      {selectedPackData && (
+        <div className="flex items-center gap-3 px-3 py-2 rounded-md bg-slate-900/40 border border-slate-700/30 text-xs text-muted-foreground">
+          <span className="text-foreground font-medium">{selectedPackData.subtitle}</span>
+          <span className="hidden sm:inline">—</span>
+          <span className="hidden sm:inline flex-1">{selectedPackData.description}</span>
+          <span className="font-mono text-[10px] hidden lg:inline opacity-70">{selectedPackData.algorithm}</span>
+        </div>
+      )}
     </div>
   );
 }

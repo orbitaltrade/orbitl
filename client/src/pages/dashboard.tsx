@@ -30,6 +30,7 @@ interface GeneratedMoonshot {
   reasoning: string;
   confidence: "HIGH" | "MEDIUM" | "LOW";
   potentialUpside: string;
+  technicalSetup?: string;
   stock: Stock;
 }
 
@@ -441,7 +442,7 @@ export default function Dashboard() {
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-xs font-bold text-primary uppercase tracking-wide flex items-center gap-2">
                     <Target className="h-3 w-3" />
-                    AI PICKS
+                    AI TECHNICAL PICKS
                   </h3>
                   <button
                     onClick={() => scanMutation.mutate()}
@@ -464,9 +465,12 @@ export default function Dashboard() {
                       <div className="flex items-center gap-2">
                         <span className="w-4">#</span>
                         <span>Symbol</span>
-                        <span className="ml-2">Strength</span>
+                        <span className="ml-1">Signal</span>
                       </div>
-                      <span>Upside</span>
+                      <div className="flex items-center gap-3">
+                        <span>Setup</span>
+                        <span>Target</span>
+                      </div>
                     </div>
                     <div className="space-y-2 max-h-[180px] overflow-y-auto">
                     {scanResults.map((result, idx) => (
@@ -478,11 +482,11 @@ export default function Dashboard() {
                           if (stock) handleViewTechnicalPlay(stock);
                         }}
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-shrink-0">
                           <span className="w-4 text-xs text-muted-foreground">{idx + 1}</span>
                           <span className="font-bold text-sm text-foreground">{result.symbol}</span>
                           <span 
-                            className="text-[10px] font-bold px-1.5 py-0.5 rounded ml-1"
+                            className="text-[10px] font-bold px-1.5 py-0.5 rounded"
                             style={{
                               backgroundColor: result.confidence === "HIGH" ? "rgba(34, 197, 94, 0.2)" : 
                                                result.confidence === "MEDIUM" ? "rgba(234, 179, 8, 0.2)" : "rgba(239, 68, 68, 0.2)",
@@ -493,9 +497,14 @@ export default function Dashboard() {
                             {result.confidence}
                           </span>
                         </div>
-                        <span className="text-xs font-semibold text-emerald-400">
-                          {result.potentialUpside}
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <span className="text-[10px] text-muted-foreground truncate max-w-[80px]" title={result.technicalSetup}>
+                            {result.technicalSetup || "—"}
+                          </span>
+                          <span className="text-xs font-semibold text-emerald-400 w-10 text-right">
+                            {result.potentialUpside}
+                          </span>
+                        </div>
                       </div>
                     ))}
                     </div>

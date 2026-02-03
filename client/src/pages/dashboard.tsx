@@ -391,7 +391,7 @@ export default function Dashboard() {
                 const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
                 const riskLevel = riskLevels[pack.id] || 1;
                 const riskColor = riskLevel === 1 ? '#22c55e' : riskLevel === 2 ? '#eab308' : riskLevel === 3 ? '#f97316' : '#dc2626';
-                const riskText = riskLevel === 1 ? 'LOW' : riskLevel === 2 ? 'MOD' : riskLevel === 3 ? 'HIGH' : 'VOL';
+                const riskText = riskLevel === 1 ? 'LOW RISK' : riskLevel === 2 ? 'MODERATE' : riskLevel === 3 ? 'HIGH RISK' : 'VOLATILE';
                 const isSelected = selectedPack === pack.id;
                 
                 return (

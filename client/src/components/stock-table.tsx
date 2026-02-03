@@ -305,10 +305,10 @@ export function StockTable({
               <TableHead className="hidden sm:table-cell w-16 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Chart
               </TableHead>
-              <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground pr-2">
-                <div className="inline-grid grid-cols-2 gap-4 w-20">
-                  <span className="text-center">ADD</span>
-                  <span className="text-center">VIEW</span>
+              <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="flex justify-end gap-6 pr-3">
+                  <span>ADD</span>
+                  <span>VIEW</span>
                 </div>
               </TableHead>
             </TableRow>

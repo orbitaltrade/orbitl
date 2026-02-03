@@ -423,9 +423,10 @@ export default function Dashboard() {
             )}
           </div>
 
-          {/* Mission Brief + Watchlist Row */}
+          {/* Main Content Grid - Results on left, Watchlist on right */}
           <div className="grid gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+            {/* Left Column: Mission Brief + Results */}
+            <div className="lg:col-span-2 space-y-4">
               <FlightCommander 
                 insight={scanMode === "mission" ? (insight || null) : (scanResults && scanResults.length > 0 ? {
                   stockSymbol: scanResults[0].symbol,
@@ -440,7 +441,57 @@ export default function Dashboard() {
                 isAiScannerMode={scanMode === "scanner"}
                 aiScannerReady={!!scanResults && scanResults.length > 0}
               />
+              
+              {/* Results Section */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-bold text-primary uppercase tracking-wide">
+                    {scanMode === "mission" 
+                      ? (selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`)
+                      : "AI Scanner Results"
+                    }
+                  </h2>
+                  <span className="text-sm text-muted-foreground">
+                    {scanMode === "mission" 
+                      ? `${stocks.length} ${stocks.length === 1 ? "stock" : "stocks"} found`
+                      : scanResults 
+                        ? `${scanResults.length} opportunities found`
+                        : "Click scan to find opportunities"
+                    }
+                  </span>
+                </div>
+                <div className="mb-4">
+                  <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
+                  <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
+                </div>
+                
+                {scanMode === "mission" ? (
+                  <StockTable
+                    stocks={stocks}
+                    marketPhase={status.phase}
+                    watchlist={watchlistSymbols}
+                    onToggleWatchlist={handleToggleWatchlist}
+                    onSelect={handleSelectStock}
+                    onViewTechnicalPlay={handleViewTechnicalPlay}
+                    isLoading={isStocksLoading}
+                    selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+                    selectedPackColor={missionPacks.find(p => p.id === selectedPack)?.color}
+                  />
+                ) : (
+                  <TopMoonshots
+                    stocks={allStocks}
+                    onSelect={handleMoonshotSelect}
+                    isLoading={isStocksLoading}
+                    onScanTrigger={() => scanMutation.mutate()}
+                    isScanning={scanMutation.isPending}
+                    scanResults={scanResults}
+                    scanTimestamp={scanTimestamp}
+                  />
+                )}
+              </div>
             </div>
+
+            {/* Right Column: Watchlist */}
             <div>
               <WatchlistPanel
                 items={watchlist}
@@ -449,54 +500,6 @@ export default function Dashboard() {
                 onClearAll={handleClearWatchlist}
               />
             </div>
-          </div>
-            
-          {/* Results Section - Static layout for both modes */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-primary uppercase tracking-wide">
-                {scanMode === "mission" 
-                  ? (selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`)
-                  : "AI Scanner Results"
-                }
-              </h2>
-              <span className="text-sm text-muted-foreground">
-                {scanMode === "mission" 
-                  ? `${stocks.length} ${stocks.length === 1 ? "stock" : "stocks"} found`
-                  : scanResults 
-                    ? `${scanResults.length} opportunities found`
-                    : "Click scan to find opportunities"
-                }
-              </span>
-            </div>
-            <div className="mb-4">
-              <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
-              <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
-            </div>
-            
-            {scanMode === "mission" ? (
-              <StockTable
-                stocks={stocks}
-                marketPhase={status.phase}
-                watchlist={watchlistSymbols}
-                onToggleWatchlist={handleToggleWatchlist}
-                onSelect={handleSelectStock}
-                onViewTechnicalPlay={handleViewTechnicalPlay}
-                isLoading={isStocksLoading}
-                selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
-                selectedPackColor={missionPacks.find(p => p.id === selectedPack)?.color}
-              />
-            ) : (
-              <TopMoonshots
-                stocks={allStocks}
-                onSelect={handleMoonshotSelect}
-                isLoading={isStocksLoading}
-                onScanTrigger={() => scanMutation.mutate()}
-                isScanning={scanMutation.isPending}
-                scanResults={scanResults}
-                scanTimestamp={scanTimestamp}
-              />
-            )}
           </div>
         </div>
       </main>

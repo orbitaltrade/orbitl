@@ -205,24 +205,7 @@ export function StockTable({
     );
   }
 
-  if (stocks.length === 0) {
-    return (
-      <div className="rounded-lg border border-border bg-black p-12 text-center">
-        <BarChart3 className="h-12 w-12 mx-auto text-primary/50 mb-4" />
-        <h3 className="text-lg font-semibold text-primary mb-2">
-          {selectedPackName ? "NO TARGETS FOR THIS MISSION" : "MARKET DATA UNAVAILABLE"}
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          {selectedPackName 
-            ? `No stocks currently match the ${selectedPackName} criteria. Try another mission pack.`
-            : "Real-time data will appear when market opens"
-          }
-        </p>
-        {!selectedPackName && <RefreshCountdown />}
-      </div>
-    );
-  }
-
+  
   return (
     <div className="rounded-lg border border-border bg-black overflow-hidden">
       {/* TradingView Chart Section */}
@@ -328,7 +311,18 @@ export function StockTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedStocks.map((stock) => {
+            {sortedStocks.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-8">
+                  <p className="text-sm text-muted-foreground">
+                    {selectedPackName 
+                      ? `No stocks currently match the ${selectedPackName} criteria.`
+                      : "Select a mission to view stocks"
+                    }
+                  </p>
+                </TableCell>
+              </TableRow>
+            ) : sortedStocks.map((stock) => {
               const isPositive = stock.changePercent >= 0;
               const isInWatchlist = watchlist.includes(stock.symbol);
               const originalRank = stocks.findIndex(s => s.id === stock.id) + 1;

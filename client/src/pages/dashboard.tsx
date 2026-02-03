@@ -403,12 +403,12 @@ export default function Dashboard() {
                     }}
                     className={`px-2 py-1.5 rounded border text-xs font-medium transition-all whitespace-nowrap ${
                       isSelected 
-                        ? 'bg-primary/20 border-primary text-primary' 
-                        : 'bg-black border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
+                        ? 'bg-primary/20 border-primary' 
+                        : 'bg-black border-border hover:border-primary/50'
                     }`}
                     data-testid={`mission-card-${pack.id}`}
                   >
-                    <span className="mr-1.5">{pack.name}</span>
+                    <span className="mr-1.5 text-white">{pack.name}</span>
                     <span 
                       className="text-[9px] font-bold uppercase"
                       style={{ color: riskColor }}

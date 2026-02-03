@@ -318,10 +318,12 @@ export default function Dashboard() {
               }}
             >
               <SelectTrigger 
-                className="w-[280px] bg-slate-900/80 border-slate-700/50 text-sm"
+                className="w-[200px] bg-slate-900/80 border-slate-700/50 text-sm"
                 data-testid="select-mission"
               >
-                <SelectValue placeholder="Select a mission..." />
+                <SelectValue placeholder="Select a mission...">
+                  {selectedPack && missionPacks.find(p => p.id === selectedPack)?.name}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent className="bg-slate-900 border-slate-700">
                 {missionPacks.map((pack) => {

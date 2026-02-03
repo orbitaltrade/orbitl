@@ -263,7 +263,7 @@ export function StockTable({
                 </div>
               </TableHead>
               <TableHead 
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                className="w-32 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
                 onClick={() => handleSort("symbol")}
                 data-testid="sort-symbol"
               >
@@ -273,7 +273,7 @@ export function StockTable({
                 </div>
               </TableHead>
               <TableHead 
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                className="w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
                 onClick={() => handleSort("price")}
                 data-testid="sort-price"
               >
@@ -283,7 +283,7 @@ export function StockTable({
                 </div>
               </TableHead>
               <TableHead 
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                className="w-24 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
                 onClick={() => handleSort("change")}
                 data-testid="sort-change"
               >
@@ -293,7 +293,7 @@ export function StockTable({
                 </div>
               </TableHead>
               <TableHead 
-                className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                className="hidden sm:table-cell w-24 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
                 onClick={() => handleSort("volume")}
                 data-testid="sort-volume"
               >
@@ -302,10 +302,10 @@ export function StockTable({
                   <SortIcon column="volume" />
                 </div>
               </TableHead>
-              <TableHead className="hidden sm:table-cell text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <TableHead className="hidden sm:table-cell w-16 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Chart
               </TableHead>
-              <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <TableHead className="w-24 text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 <span className="inline-flex gap-3">
                   <span>ADD</span>
                   <span>VIEW</span>

@@ -307,7 +307,7 @@ export default function Dashboard() {
         </div>
 
         {/* Mission Packs + AI Scanner - all in one row */}
-        <span className="text-xs font-semibold text-white uppercase tracking-wide">Choose Mission</span>
+        <span className="text-xs font-semibold text-white uppercase tracking-wide mt-2 mb-1">Choose Mission</span>
         <div className="flex items-center gap-2 flex-wrap">
           {/* Mission pack buttons - dimmed when scanner mode active */}
           <div className={`flex gap-1 flex-wrap ${scanMode === "scanner" ? "opacity-40" : ""}`}>

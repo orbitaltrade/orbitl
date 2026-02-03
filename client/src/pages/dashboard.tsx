@@ -341,7 +341,7 @@ export default function Dashboard() {
               }}
             >
               <SelectTrigger 
-                className={`w-[240px] h-[46px] bg-slate-900/95 text-sm border-0 ${scanMode !== "mission" ? "animate-pulse-subtle" : ""}`}
+                className="w-[240px] h-[46px] bg-slate-900/95 text-sm border-0 animate-pulse-subtle"
                 data-testid="select-mission"
               >
                 <SelectValue placeholder="Select a mission...">

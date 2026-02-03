@@ -439,10 +439,10 @@ export default function Dashboard() {
                   <button
                     onClick={() => scanMutation.mutate()}
                     disabled={scanMutation.isPending}
-                    className="text-[10px] font-semibold px-2 py-1 rounded bg-primary/20 text-primary hover-elevate transition-all animate-pulse"
+                    className="text-[10px] font-semibold px-2 py-1 rounded bg-primary/20 text-primary hover-elevate transition-all"
                     data-testid="button-scan-stocks"
                   >
-                    {scanMutation.isPending ? "SCANNING..." : "SCAN"}
+                    <span className="animate-pulse">{scanMutation.isPending ? "SCANNING..." : "SCAN"}</span>
                   </button>
                 </div>
                 

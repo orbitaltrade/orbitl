@@ -61,7 +61,7 @@ export function BreakingNews() {
                 >
                   {item.headline}
                 </a>
-                <span className="text-primary mx-2">•</span>
+                <span className="mx-4"></span>
               </span>
             ))}
           </div>

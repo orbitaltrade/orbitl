@@ -356,68 +356,67 @@ export default function Dashboard() {
         <div className="space-y-4">
           {/* Controls Row */}
           <div className="flex items-center gap-3">
-            {scanMode === "mission" && (
-              <Select
-                value={selectedPack || ""}
-                onValueChange={(value) => {
-                  setScanMode("mission");
-                  setSelectedPack(value);
-                }}
+            <Select
+              value={selectedPack || ""}
+              onValueChange={(value) => {
+                setScanMode("mission");
+                setSelectedPack(value);
+              }}
+            >
+              <SelectTrigger 
+                className="w-[240px] h-[46px] bg-slate-900/95 border-primary text-sm"
+                data-testid="select-mission"
               >
-                <SelectTrigger 
-                  className="w-[240px] h-[46px] bg-slate-900/95 border-primary text-sm"
-                  data-testid="select-mission"
-                >
-                  <SelectValue placeholder="Select a mission...">
-                    {selectedPack && missionPacks.find(p => p.id === selectedPack)?.name}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-700">
-                  {missionPacks.map((pack) => {
-                    const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
-                    const riskLevel = riskLevels[pack.id] || 1;
-                    
-                    return (
-                      <SelectItem 
-                        key={pack.id} 
-                        value={pack.id}
-                        className="text-sm cursor-pointer"
-                        data-testid={`mission-option-${pack.id}`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="font-semibold">{pack.name}</span>
-                          <span 
-                            className="text-[10px] font-bold uppercase"
-                            style={{ 
-                              color: riskLevel === 1 ? '#22c55e' : 
-                                     riskLevel === 2 ? '#eab308' : 
-                                     riskLevel === 3 ? '#f97316' : '#dc2626'
-                            }}
-                          >
-                            {riskLevel === 1 ? 'LOW RISK' : 
-                             riskLevel === 2 ? 'MODERATE' : 
-                             riskLevel === 3 ? 'HIGH RISK' : 'VOLATILE'}
-                          </span>
-                          <span className="text-xs text-muted-foreground">{pack.description}</span>
-                        </div>
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            )}
+                <SelectValue placeholder="Select a mission...">
+                  {selectedPack && missionPacks.find(p => p.id === selectedPack)?.name}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent className="bg-slate-900 border-slate-700">
+                {missionPacks.map((pack) => {
+                  const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
+                  const riskLevel = riskLevels[pack.id] || 1;
+                  
+                  return (
+                    <SelectItem 
+                      key={pack.id} 
+                      value={pack.id}
+                      className="text-sm cursor-pointer"
+                      data-testid={`mission-option-${pack.id}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="font-semibold">{pack.name}</span>
+                        <span 
+                          className="text-[10px] font-bold uppercase"
+                          style={{ 
+                            color: riskLevel === 1 ? '#22c55e' : 
+                                   riskLevel === 2 ? '#eab308' : 
+                                   riskLevel === 3 ? '#f97316' : '#dc2626'
+                          }}
+                        >
+                          {riskLevel === 1 ? 'LOW RISK' : 
+                           riskLevel === 2 ? 'MODERATE' : 
+                           riskLevel === 3 ? 'HIGH RISK' : 'VOLATILE'}
+                        </span>
+                        <span className="text-xs text-muted-foreground">{pack.description}</span>
+                      </div>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
 
-            {scanMode === "scanner" && (
-              <button
-                onClick={() => scanMutation.mutate()}
-                disabled={scanMutation.isPending}
-                className="flex items-center justify-start gap-2 w-[240px] h-[46px] px-4 rounded-md text-xs font-semibold bg-slate-900/95 border border-primary text-foreground hover-elevate transition-all"
-                data-testid="button-scan-stocks"
-              >
-                <Target className="h-4 w-4 text-primary" />
-                {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
-              </button>
-            )}
+            <button
+              onClick={() => {
+                setScanMode("scanner");
+                scanMutation.mutate();
+              }}
+              disabled={scanMutation.isPending}
+              className="flex items-center justify-start gap-2 w-[240px] h-[46px] px-4 rounded-md text-xs font-semibold bg-slate-900/95 border border-primary text-foreground hover-elevate transition-all"
+              data-testid="button-scan-stocks"
+            >
+              <Target className="h-4 w-4 text-primary" />
+              {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
+            </button>
           </div>
 
           {/* Main Content Grid - Results on left, Watchlist on right */}

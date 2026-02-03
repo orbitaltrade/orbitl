@@ -335,7 +335,7 @@ export default function Dashboard() {
         {/* Mission/Scanner Controls */}
         <div className="space-y-4">
           {/* Controls Row */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
             <Select
               value={selectedPack || ""}
               onValueChange={(value) => {
@@ -344,7 +344,7 @@ export default function Dashboard() {
               }}
             >
               <SelectTrigger 
-                className="w-[240px] h-[46px] bg-card text-sm text-foreground border border-border animate-pulse-subtle"
+                className="w-full sm:w-[240px] h-[42px] bg-card text-sm text-foreground border border-border animate-pulse-subtle"
                 data-testid="select-mission"
               >
                 <SelectValue placeholder="Select a mission...">

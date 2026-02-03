@@ -29,11 +29,12 @@ export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
   const { isLive, lastUpdate } = useLiveData();
+  const [scanMode, setScanMode] = useState<"mission" | "scanner">("mission");
   const [selectedPack, setSelectedPack] = useState<string | null>("lotto");
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
-    const [currentTime, setCurrentTime] = useState("");
+  const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => {
@@ -211,11 +212,40 @@ export default function Dashboard() {
       <main className="container mx-auto px-4 py-6 pb-16 space-y-6 max-w-7xl">
         <ChronoTrigger status={status} />
 
-        <MissionPacks
-          packs={missionPacks}
-          selectedPack={selectedPack}
-          onSelectPack={handleSelectPack}
-        />
+        {/* Mode Toggle */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setScanMode("mission")}
+            className={`flex-1 py-3 px-4 rounded-md font-semibold text-sm transition-colors ${
+              scanMode === "mission"
+                ? "bg-primary text-black"
+                : "bg-card border border-border text-muted-foreground hover-elevate"
+            }`}
+            data-testid="button-mode-mission"
+          >
+            CHOOSE A MISSION
+          </button>
+          <button
+            onClick={() => setScanMode("scanner")}
+            className={`flex-1 py-3 px-4 rounded-md font-semibold text-sm transition-colors ${
+              scanMode === "scanner"
+                ? "bg-primary text-black"
+                : "bg-card border border-border text-muted-foreground hover-elevate"
+            }`}
+            data-testid="button-mode-scanner"
+          >
+            LAUNCH AI SCANNER
+          </button>
+        </div>
+
+        {/* Mission Packs - shown when in mission mode */}
+        {scanMode === "mission" && (
+          <MissionPacks
+            packs={missionPacks}
+            selectedPack={selectedPack}
+            onSelectPack={handleSelectPack}
+          />
+        )}
 
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -223,27 +253,35 @@ export default function Dashboard() {
             <FlightCommander 
               insight={insight || null} 
               isLoading={isInsightLoading}
-              noMissionsAvailable={!!packHasNoStocks}
-              selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+              noMissionsAvailable={scanMode === "mission" && !!packHasNoStocks}
+              selectedPackName={scanMode === "mission" ? missionPacks.find(p => p.id === selectedPack)?.name : "AI Scanner"}
             />
             
-            <div className="space-y-2">
-              <div className="mb-4">
-                <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
-                <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
+            {scanMode === "mission" ? (
+              <div className="space-y-2">
+                <div className="mb-4">
+                  <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
+                  <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
+                </div>
+                <StockTable
+                  stocks={stocks}
+                  marketPhase={status.phase}
+                  watchlist={watchlistSymbols}
+                  onToggleWatchlist={handleToggleWatchlist}
+                  onSelect={handleSelectStock}
+                  onViewTechnicalPlay={handleViewTechnicalPlay}
+                  isLoading={isStocksLoading}
+                  selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+                  selectedPackColor={missionPacks.find(p => p.id === selectedPack)?.color}
+                />
               </div>
-              <StockTable
-                stocks={stocks}
-                marketPhase={status.phase}
-                watchlist={watchlistSymbols}
-                onToggleWatchlist={handleToggleWatchlist}
-                onSelect={handleSelectStock}
-                onViewTechnicalPlay={handleViewTechnicalPlay}
+            ) : (
+              <TopMoonshots
+                stocks={allStocks}
+                onSelect={handleMoonshotSelect}
                 isLoading={isStocksLoading}
-                selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
-                selectedPackColor={missionPacks.find(p => p.id === selectedPack)?.color}
               />
-            </div>
+            )}
           </div>
 
           <div className="space-y-6">
@@ -259,12 +297,6 @@ export default function Dashboard() {
               onSelect={handleStockPreview}
               isLoading={isStocksLoading}
               isPreMarket={status.phase === "fueling"}
-            />
-            
-            <TopMoonshots
-              stocks={allStocks}
-              onSelect={handleViewTechnicalPlay}
-              isLoading={isStocksLoading}
             />
           </div>
         </div>

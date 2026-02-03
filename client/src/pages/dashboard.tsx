@@ -302,16 +302,16 @@ export default function Dashboard() {
         {/* Scan Button - shown when in scanner mode */}
         {scanMode === "scanner" && (
           <div className="flex items-center gap-3">
-            <Button
+            <button
               onClick={() => scanMutation.mutate()}
               disabled={scanMutation.isPending}
-              className="bg-primary text-black font-semibold text-xs px-4 py-2"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all text-primary bg-slate-800 border border-primary"
               data-testid="button-scan-stocks"
             >
-              <Target className="h-4 w-4 mr-2" />
+              <Target className="h-4 w-4" />
               {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
-              {!scanMutation.isPending && <Sparkles className="h-3 w-3 ml-2" />}
-            </Button>
+              {!scanMutation.isPending && <Sparkles className="h-3 w-3" />}
+            </button>
             {scanResults && (
               <span className="text-xs text-muted-foreground">
                 {scanResults.length} opportunities found

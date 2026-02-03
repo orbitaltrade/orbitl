@@ -65,6 +65,10 @@ interface TopMoonshotsProps {
   isLoading: boolean;
   pinnedSymbols?: string[];
   onPinStock?: (symbol: string) => void;
+  onScanTrigger?: () => void;
+  isScanning?: boolean;
+  scanResults?: GeneratedMoonshot[] | null;
+  scanTimestamp?: string | null;
 }
 
 function formatTime(isoString: string): string {
@@ -87,38 +91,27 @@ function getSignalRank(signal: string): number {
   }
 }
 
-export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], onPinStock }: TopMoonshotsProps) {
+export function TopMoonshots({ 
+  stocks, 
+  onSelect, 
+  isLoading, 
+  pinnedSymbols = [], 
+  onPinStock,
+  onScanTrigger,
+  isScanning = false,
+  scanResults = null,
+  scanTimestamp = null
+}: TopMoonshotsProps) {
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [displayCount, setDisplayCount] = useState(5);
   const [expandedDisplayCount, setExpandedDisplayCount] = useState(10);
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedChartSymbol, setSelectedChartSymbol] = useState<string | null>(null);
-  const [generatedMoonshots, setGeneratedMoonshots] = useState<GeneratedMoonshot[] | null>(null);
-  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
-  const { toast } = useToast();
-
-  const generateMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/generate-moonshots");
-      return res.json() as Promise<GenerateMoonshotsResponse>;
-    },
-    onSuccess: (data) => {
-      setGeneratedMoonshots(data.moonshots);
-      setGeneratedAt(data.generatedAt);
-      toast({
-        title: "Moonshots Generated",
-        description: `Found ${data.moonshots.length} high-potential opportunities.`,
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Generation Failed",
-        description: "Unable to generate moonshots. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
+  
+  // Use props if provided, otherwise use internal state
+  const generatedMoonshots = scanResults;
+  const generatedAt = scanTimestamp;
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -167,26 +160,18 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
       </CardHeader>
       
       <CardContent className="pt-0">
-        {/* Generate Moonshots Button - Always visible when no generation yet */}
-        {!generatedMoonshots && !generateMutation.isPending && (
-          <div className="py-4">
-            <Button
-              onClick={() => generateMutation.mutate()}
-              className="w-full bg-primary text-black font-bold text-sm py-6"
-              data-testid="button-scan-stocks"
-            >
-              <Target className="h-5 w-5 mr-2" />
-              SCAN FOR OPPORTUNITIES
-              <Sparkles className="h-4 w-4 ml-2" />
-            </Button>
-            <p className="text-xs text-muted-foreground text-center mt-2">
-              AI analyzes market data to find high-potential trades
+        {/* No results yet - show placeholder */}
+        {!generatedMoonshots && !isScanning && (
+          <div className="py-8 text-center">
+            <Target className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
+            <p className="text-sm text-muted-foreground">
+              Click "Scan for Opportunities" above to find trades
             </p>
           </div>
         )}
 
         {/* Loading/Scanning Animation */}
-        {generateMutation.isPending && (
+        {isScanning && (
           <div className="py-8 text-center">
             <div className="relative inline-flex items-center justify-center">
               <div className="absolute w-16 h-16 border-2 border-primary/30 rounded-full animate-ping" />
@@ -209,15 +194,17 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
             {generatedAt && (
               <div className="flex items-center justify-between text-xs text-muted-foreground pb-2 border-b border-border">
                 <span>Generated {formatTime(generatedAt)}</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => generateMutation.mutate()}
-                  data-testid="button-rescan-stocks"
-                >
-                  <Sparkles className="h-3 w-3 mr-1" />
-                  Rescan
-                </Button>
+                {onScanTrigger && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onScanTrigger}
+                    data-testid="button-rescan-stocks"
+                  >
+                    <Sparkles className="h-3 w-3 mr-1" />
+                    Rescan
+                  </Button>
+                )}
               </div>
             )}
             
@@ -254,7 +241,7 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
         )}
 
         {/* Fallback: Show regular list if no AI generation */}
-        {!generatedMoonshots && !generateMutation.isPending && isLoading && (
+        {!generatedMoonshots && !isScanning && isLoading && (
           <div className="space-y-1 mt-4">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="flex items-center justify-between py-2 px-2 rounded-md" style={{ opacity: 1 - i * 0.12 }}>

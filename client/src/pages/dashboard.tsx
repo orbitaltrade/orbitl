@@ -12,6 +12,8 @@ import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
 import { TechnicalPlayModal } from "@/components/technical-play-modal";
+import { Button } from "@/components/ui/button";
+import { Target, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -24,6 +26,20 @@ import type {
   AiInsight
 } from "@shared/schema";
 
+interface GeneratedMoonshot {
+  symbol: string;
+  reasoning: string;
+  confidence: "HIGH" | "MEDIUM" | "LOW";
+  potentialUpside: string;
+  stock: Stock;
+}
+
+interface GenerateMoonshotsResponse {
+  moonshots: GeneratedMoonshot[];
+  generatedAt: string;
+  totalAnalyzed: number;
+}
+
 export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
@@ -35,6 +51,8 @@ export default function Dashboard() {
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [scanResults, setScanResults] = useState<GeneratedMoonshot[] | null>(null);
+  const [scanTimestamp, setScanTimestamp] = useState<string | null>(null);
 
   useEffect(() => {
     const updateTime = () => {
@@ -84,6 +102,29 @@ export default function Dashboard() {
 
   const { data: watchlist = [] } = useQuery<WatchlistItem[]>({
     queryKey: ["/api/watchlist"],
+  });
+
+  // AI Scanner mutation
+  const scanMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/generate-moonshots");
+      return res.json() as Promise<GenerateMoonshotsResponse>;
+    },
+    onSuccess: (data) => {
+      setScanResults(data.moonshots);
+      setScanTimestamp(data.generatedAt);
+      toast({
+        title: "Scan Complete",
+        description: `Found ${data.moonshots.length} high-potential opportunities.`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Scan Failed",
+        description: "Unable to scan stocks. Please try again.",
+        variant: "destructive",
+      });
+    },
   });
 
   // Flight Commander uses selected stock or pack's top stock
@@ -258,6 +299,27 @@ export default function Dashboard() {
           />
         )}
 
+        {/* Scan Button - shown when in scanner mode */}
+        {scanMode === "scanner" && (
+          <div className="flex items-center gap-3">
+            <Button
+              onClick={() => scanMutation.mutate()}
+              disabled={scanMutation.isPending}
+              className="bg-primary text-black font-semibold text-xs px-4 py-2"
+              data-testid="button-scan-stocks"
+            >
+              <Target className="h-4 w-4 mr-2" />
+              {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
+              {!scanMutation.isPending && <Sparkles className="h-3 w-3 ml-2" />}
+            </Button>
+            {scanResults && (
+              <span className="text-xs text-muted-foreground">
+                {scanResults.length} opportunities found
+              </span>
+            )}
+          </div>
+        )}
+
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
@@ -299,6 +361,10 @@ export default function Dashboard() {
                 stocks={allStocks}
                 onSelect={handleMoonshotSelect}
                 isLoading={isStocksLoading}
+                onScanTrigger={() => scanMutation.mutate()}
+                isScanning={scanMutation.isPending}
+                scanResults={scanResults}
+                scanTimestamp={scanTimestamp}
               />
             )}
           </div>

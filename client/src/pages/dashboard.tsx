@@ -313,95 +313,96 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Mission Selector Dropdown - shown when MISSIONS mode active */}
-        {scanMode === "mission" && (
-          <div className="flex items-center gap-3">
-            <Select
-              value={selectedPack || ""}
-              onValueChange={(value) => {
-                setScanMode("mission");
-                setSelectedPack(value);
-              }}
-            >
-              <SelectTrigger 
-                className="w-[200px] bg-slate-900/80 border-slate-700/50 text-sm"
-                data-testid="select-mission"
-              >
-                <SelectValue placeholder="Select a mission...">
-                  {selectedPack && missionPacks.find(p => p.id === selectedPack)?.name}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                {missionPacks.map((pack) => {
-                  const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
-                  const riskLevel = riskLevels[pack.id] || 1;
-                  
-                  return (
-                    <SelectItem 
-                      key={pack.id} 
-                      value={pack.id}
-                      className="text-sm cursor-pointer"
-                      data-testid={`mission-option-${pack.id}`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="font-semibold">{pack.name}</span>
-                        <div className="flex gap-[2px]">
-                          {[1, 2, 3, 4].map((level) => {
-                            const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
-                            return (
-                              <div
-                                key={level}
-                                className="w-[3px] h-2 rounded-sm"
-                                style={{ 
-                                  backgroundColor: level <= riskLevel ? barColors[level - 1] : '#444',
-                                  opacity: level <= riskLevel ? 1 : 0.3
-                                }}
-                              />
-                            );
-                          })}
-                        </div>
-                        <span className="text-xs text-muted-foreground ml-1">{pack.description}</span>
-                      </div>
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+        {/* Mission/Scanner Controls + Brief + Watchlist - All on one row */}
+        <div className="grid gap-4 lg:grid-cols-3">
+          {/* Left: Mission dropdown or Scanner button + Brief */}
+          <div className="lg:col-span-2 space-y-4">
+            {/* Controls Row */}
+            <div className="flex items-center gap-3">
+              {scanMode === "mission" && (
+                <Select
+                  value={selectedPack || ""}
+                  onValueChange={(value) => {
+                    setScanMode("mission");
+                    setSelectedPack(value);
+                  }}
+                >
+                  <SelectTrigger 
+                    className="w-[200px] bg-slate-900/80 border-slate-700/50 text-sm"
+                    data-testid="select-mission"
+                  >
+                    <SelectValue placeholder="Select a mission...">
+                      {selectedPack && missionPacks.find(p => p.id === selectedPack)?.name}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-900 border-slate-700">
+                    {missionPacks.map((pack) => {
+                      const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
+                      const riskLevel = riskLevels[pack.id] || 1;
+                      
+                      return (
+                        <SelectItem 
+                          key={pack.id} 
+                          value={pack.id}
+                          className="text-sm cursor-pointer"
+                          data-testid={`mission-option-${pack.id}`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="font-semibold">{pack.name}</span>
+                            <div className="flex gap-[2px]">
+                              {[1, 2, 3, 4].map((level) => {
+                                const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
+                                return (
+                                  <div
+                                    key={level}
+                                    className="w-[3px] h-2 rounded-sm"
+                                    style={{ 
+                                      backgroundColor: level <= riskLevel ? barColors[level - 1] : '#444',
+                                      opacity: level <= riskLevel ? 1 : 0.3
+                                    }}
+                                  />
+                                );
+                              })}
+                            </div>
+                            <span className="text-xs text-muted-foreground ml-1">{pack.description}</span>
+                          </div>
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              )}
 
-        {/* AI Scanner button - shown when SCANNER mode active */}
-        {scanMode === "scanner" && (
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => scanMutation.mutate()}
-              disabled={scanMutation.isPending}
-              className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-primary text-black hover-elevate transition-all"
-              data-testid="button-scan-stocks"
-            >
-              <Target className="h-4 w-4" />
-              {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
-            </button>
-          </div>
-        )}
+              {scanMode === "scanner" && (
+                <button
+                  onClick={() => scanMutation.mutate()}
+                  disabled={scanMutation.isPending}
+                  className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-primary text-black hover-elevate transition-all"
+                  data-testid="button-scan-stocks"
+                >
+                  <Target className="h-4 w-4" />
+                  {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
+                </button>
+              )}
 
-
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-6">
-            <FlightCommander 
-              insight={scanMode === "mission" ? (insight || null) : (scanResults && scanResults.length > 0 ? {
-                stockSymbol: scanResults[0].symbol,
-                stockName: scanResults[0].stock?.name || scanResults[0].symbol,
-                sentiment: scanResults[0].confidence === "HIGH" ? "bullish" : scanResults[0].confidence === "MEDIUM" ? "neutral" : "bearish",
-                message: scanResults[0].reasoning,
-                warning: `Potential upside: ${scanResults[0].potentialUpside}`
-              } : null)}
-              isLoading={scanMode === "mission" ? isInsightLoading : scanMutation.isPending}
-              noMissionsAvailable={scanMode === "mission" && !!packHasNoStocks}
-              selectedPackName={scanMode === "mission" ? missionPacks.find(p => p.id === selectedPack)?.name : "AI Scanner"}
-              isAiScannerMode={scanMode === "scanner"}
-              aiScannerReady={!!scanResults && scanResults.length > 0}
-            />
+              {/* Mission Brief inline */}
+              <div className="flex-1">
+                <FlightCommander 
+                  insight={scanMode === "mission" ? (insight || null) : (scanResults && scanResults.length > 0 ? {
+                    stockSymbol: scanResults[0].symbol,
+                    stockName: scanResults[0].stock?.name || scanResults[0].symbol,
+                    sentiment: scanResults[0].confidence === "HIGH" ? "bullish" : scanResults[0].confidence === "MEDIUM" ? "neutral" : "bearish",
+                    message: scanResults[0].reasoning,
+                    warning: `Potential upside: ${scanResults[0].potentialUpside}`
+                  } : null)}
+                  isLoading={scanMode === "mission" ? isInsightLoading : scanMutation.isPending}
+                  noMissionsAvailable={scanMode === "mission" && !!packHasNoStocks}
+                  selectedPackName={scanMode === "mission" ? missionPacks.find(p => p.id === selectedPack)?.name : "AI Scanner"}
+                  isAiScannerMode={scanMode === "scanner"}
+                  aiScannerReady={!!scanResults && scanResults.length > 0}
+                />
+              </div>
+            </div>
             
             {/* Results Section - Static layout for both modes */}
             <div className="space-y-4">

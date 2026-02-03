@@ -259,27 +259,9 @@ export default function Dashboard() {
       />
 
       <main className="container mx-auto px-4 py-6 pb-16 space-y-6 max-w-7xl">
-        {/* Compact Header: Market Status + Mode Toggle */}
+        {/* Compact Header: Mode Toggle + Market Status */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-900/80 border border-slate-700/50">
-          {/* Market Status - Compact */}
-          <div className="flex items-center gap-3 flex-1 min-w-0">
-            <button
-              onClick={() => cyclePhaseMutation.mutate()}
-              className="h-5 w-5 rounded-full flex-shrink-0 flex items-center justify-center hover:bg-slate-700 transition-colors"
-              title="Cycle market phase (demo)"
-              data-testid="button-cycle-phase"
-            >
-              <div className={`h-2 w-2 rounded-full ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500 animate-pulse" : status.phase === "orbit" ? "bg-blue-500" : status.phase === "reentry" ? "bg-rose-500" : "bg-primary"}`} />
-            </button>
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-sm font-semibold text-primary truncate">{status.statusText}</span>
-              <span className="text-xs text-muted-foreground hidden sm:inline">•</span>
-              <span className="text-xs text-muted-foreground hidden sm:inline">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
-              <span className="font-mono text-sm font-bold text-primary hidden sm:inline">{status.timeRemaining}</span>
-            </div>
-          </div>
-          
-          {/* Mode Toggle */}
+          {/* Mode Toggle - Left */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => setScanMode("mission")}
@@ -302,6 +284,24 @@ export default function Dashboard() {
               data-testid="button-mode-scanner"
             >
               AI SCANNER
+            </button>
+          </div>
+          
+          {/* Market Status - Right */}
+          <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-sm font-semibold text-primary truncate">{status.statusText}</span>
+              <span className="text-xs text-muted-foreground hidden sm:inline">•</span>
+              <span className="text-xs text-muted-foreground hidden sm:inline">{status.phase === "liftoff" || status.phase === "orbit" ? "Closes in" : "Opens in"}</span>
+              <span className="font-mono text-sm font-bold text-primary hidden sm:inline">{status.timeRemaining}</span>
+            </div>
+            <button
+              onClick={() => cyclePhaseMutation.mutate()}
+              className="h-5 w-5 rounded-full flex-shrink-0 flex items-center justify-center hover:bg-slate-700 transition-colors"
+              title="Cycle market phase (demo)"
+              data-testid="button-cycle-phase"
+            >
+              <div className={`h-2 w-2 rounded-full ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500 animate-pulse" : status.phase === "orbit" ? "bg-blue-500" : status.phase === "reentry" ? "bg-rose-500" : "bg-primary"}`} />
             </button>
           </div>
         </div>

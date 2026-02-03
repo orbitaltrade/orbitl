@@ -21,7 +21,7 @@ export function Header({ currentTime, onOpenSettings }: HeaderProps) {
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-luxury" data-testid="text-app-title">
-                <span className="text-gold-gradient">ORBITL</span>
+                <span className="text-gold-gradient">ORBITL</span><span className="text-muted-foreground">.APP</span>
               </h1>
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground" data-testid="text-app-subtitle">Navigate Momentum</p>
             </div>

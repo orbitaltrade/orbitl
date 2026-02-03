@@ -385,7 +385,14 @@ export default function Dashboard() {
               </SelectContent>
             </Select>
 
+            <div className="flex-1">
+              <StockSearch onStockFound={(stock) => {
+                if (!stocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
+                  setSearchedStocks(prev => [stock, ...prev]);
+                }
+              }} />
             </div>
+          </div>
 
           {/* Main Content Grid - Results on left, AI Picks + Watchlist on right */}
           <div className="grid gap-4 lg:grid-cols-3">
@@ -402,14 +409,6 @@ export default function Dashboard() {
               
               {/* Results Section */}
               <div className="space-y-4">
-                <div className="mb-4">
-                  <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
-                  <StockSearch onStockFound={(stock) => {
-                    if (!stocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
-                      setSearchedStocks(prev => [stock, ...prev]);
-                    }
-                  }} />
-                </div>
                 <div className="flex items-center justify-between mb-1">
                   <h2 className="text-sm font-bold text-primary uppercase tracking-wide ml-4">
                     {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}

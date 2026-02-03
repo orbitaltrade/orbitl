@@ -332,48 +332,47 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Mission/Scanner Controls */}
-        <div className="space-y-2">
-          {/* Mission Pack Cards */}
-          <span className="text-[10px] text-muted-foreground uppercase tracking-wide ml-1">Choose a Mission</span>
-          <div className="flex items-center gap-1.5 flex-wrap ml-4">
-              {missionPacks.map((pack) => {
-                const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
-                const riskLevel = riskLevels[pack.id] || 1;
-                const riskColor = riskLevel === 1 ? '#22c55e' : riskLevel === 2 ? '#eab308' : riskLevel === 3 ? '#f97316' : '#dc2626';
-                const riskText = riskLevel === 1 ? 'LOW RISK' : riskLevel === 2 ? 'MODERATE' : riskLevel === 3 ? 'HIGH RISK' : 'VOLATILE';
-                const isSelected = selectedPack === pack.id;
-                
-                return (
-                  <button
-                    key={pack.id}
-                    onClick={() => {
-                      setScanMode("mission");
-                      setSelectedPack(pack.id);
-                    }}
-                    className={`px-2 py-1.5 rounded border text-xs font-medium transition-all whitespace-nowrap ${
-                      isSelected 
-                        ? 'bg-primary/20 border-primary' 
-                        : 'bg-black border-border hover:border-primary/50'
-                    }`}
-                    data-testid={`mission-card-${pack.id}`}
-                  >
-                    <span className="mr-1.5 text-white">{pack.name}</span>
-                    <span 
-                      className="text-[9px] font-bold uppercase"
-                      style={{ color: riskColor }}
+        {/* Main Content Grid */}
+        <div className="grid gap-2 sm:gap-4 lg:grid-cols-3">
+          {/* Left Column: Mission Selection + Results */}
+          <div className="lg:col-span-2 space-y-2 sm:space-y-4">
+            {/* Mission Pack Cards */}
+            <div>
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wide ml-1">Choose a Mission</span>
+              <div className="flex items-center gap-1.5 flex-wrap ml-4 mt-2">
+                {missionPacks.map((pack) => {
+                  const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
+                  const riskLevel = riskLevels[pack.id] || 1;
+                  const riskColor = riskLevel === 1 ? '#22c55e' : riskLevel === 2 ? '#eab308' : riskLevel === 3 ? '#f97316' : '#dc2626';
+                  const riskText = riskLevel === 1 ? 'LOW RISK' : riskLevel === 2 ? 'MODERATE' : riskLevel === 3 ? 'HIGH RISK' : 'VOLATILE';
+                  const isSelected = selectedPack === pack.id;
+                  
+                  return (
+                    <button
+                      key={pack.id}
+                      onClick={() => {
+                        setScanMode("mission");
+                        setSelectedPack(pack.id);
+                      }}
+                      className={`px-2 py-1.5 rounded border text-xs font-medium transition-all whitespace-nowrap ${
+                        isSelected 
+                          ? 'bg-primary/20 border-primary' 
+                          : 'bg-black border-border hover:border-primary/50'
+                      }`}
+                      data-testid={`mission-card-${pack.id}`}
                     >
-                      {riskText}
-                    </span>
-                  </button>
-                );
-              })}
-          </div>
-
-          {/* Main Content Grid - Results on left, AI Picks + Watchlist on right */}
-          <div className="grid gap-2 sm:gap-4 lg:grid-cols-3">
-            {/* Left Column: Mission Brief + Results */}
-            <div className="lg:col-span-2 space-y-2 sm:space-y-4">
+                      <span className="mr-1.5 text-white">{pack.name}</span>
+                      <span 
+                        className="text-[9px] font-bold uppercase"
+                        style={{ color: riskColor }}
+                      >
+                        {riskText}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
               <FlightCommander 
                 insight={insight || null}
                 isLoading={isInsightLoading}
@@ -514,7 +513,6 @@ export default function Dashboard() {
               />
             </div>
           </div>
-        </div>
       </main>
 
       <StockPreviewModal

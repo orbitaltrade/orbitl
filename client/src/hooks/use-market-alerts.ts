@@ -82,6 +82,7 @@ export function useMarketAlerts(): UseMarketAlertsReturn {
 
   const [triggeredAlerts, setTriggeredAlerts] = useState<string[]>([]);
   const lastCheckedMinuteRef = useRef<number>(-1);
+  const triggeredAlertsRef = useRef<string[]>([]);
 
   useEffect(() => {
     localStorage.setItem("marketOpenAlertEnabled", String(alertEnabled));
@@ -98,6 +99,7 @@ export function useMarketAlerts(): UseMarketAlertsReturn {
   useEffect(() => {
     if (!alertEnabled) {
       setTriggeredAlerts([]);
+      triggeredAlertsRef.current = [];
       return;
     }
 
@@ -134,8 +136,9 @@ export function useMarketAlerts(): UseMarketAlertsReturn {
 
       matchingAlerts.forEach(alertTime => {
         const todayKey = `${now.toDateString()}-${alertTime}`;
-        if (!triggeredAlerts.includes(todayKey)) {
-          setTriggeredAlerts(prev => [...prev, todayKey]);
+        if (!triggeredAlertsRef.current.includes(todayKey)) {
+          triggeredAlertsRef.current = [...triggeredAlertsRef.current, todayKey];
+          setTriggeredAlerts(triggeredAlertsRef.current);
           
           if (soundEnabled) {
             playBeepSound();
@@ -154,7 +157,7 @@ export function useMarketAlerts(): UseMarketAlertsReturn {
     checkAlerts();
     const interval = setInterval(checkAlerts, 10000);
     return () => clearInterval(interval);
-  }, [alertEnabled, alertTimes, soundEnabled, triggeredAlerts]);
+  }, [alertEnabled, alertTimes, soundEnabled]);
 
   const toggleAlertTime = useCallback((time: string) => {
     setAlertTimes(prev => {

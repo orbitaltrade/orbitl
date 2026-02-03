@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Header } from "@/components/header";
-import { MissionPacks } from "@/components/mission-packs";
 import { FlightCommander } from "@/components/flight-commander";
 import { StockTable } from "@/components/stock-table";
 import { StockSearch } from "@/components/stock-search";
@@ -289,35 +288,69 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Mission Packs - shown when in mission mode */}
-        {scanMode === "mission" && (
-          <MissionPacks
-            packs={missionPacks}
-            selectedPack={selectedPack}
-            onSelectPack={handleSelectPack}
-          />
-        )}
+        {/* Mission Packs + AI Scanner - all in one row */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Mission pack buttons - dimmed when scanner mode active */}
+          <div className={`flex gap-1 flex-wrap ${scanMode === "scanner" ? "opacity-40" : ""}`}>
+            {missionPacks.map((pack) => {
+              const isSelected = scanMode === "mission" && selectedPack === pack.id;
+              const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1 };
+              const riskLevel = riskLevels[pack.id] || 1;
 
-        {/* Scan Button - shown when in scanner mode */}
-        {scanMode === "scanner" && (
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => scanMutation.mutate()}
-              disabled={scanMutation.isPending}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all text-primary bg-slate-800 border border-primary"
-              data-testid="button-scan-stocks"
-            >
-              <Target className="h-4 w-4" />
-              {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
-              {!scanMutation.isPending && <Sparkles className="h-3 w-3" />}
-            </button>
-            {scanResults && (
-              <span className="text-xs text-muted-foreground">
-                {scanResults.length} opportunities found
-              </span>
-            )}
+              return (
+                <button
+                  key={pack.id}
+                  onClick={() => {
+                    setScanMode("mission");
+                    setSelectedPack(pack.id);
+                  }}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                    isSelected 
+                      ? 'text-primary bg-slate-800 border border-primary' 
+                      : 'text-muted-foreground bg-slate-900/60 border border-slate-700/50 hover-elevate'
+                  }`}
+                  data-testid={`mission-pack-${pack.id}`}
+                >
+                  <span>{pack.name}</span>
+                  <div className="flex gap-[2px]">
+                    {[1, 2, 3, 4].map((level) => {
+                      const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
+                      return (
+                        <div
+                          key={level}
+                          className="w-[3px] h-1.5 rounded-sm"
+                          style={{ 
+                            backgroundColor: level <= riskLevel ? barColors[level - 1] : '#444',
+                            opacity: level <= riskLevel ? 1 : 0.3
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        )}
+
+          {/* AI Scanner button - dimmed when mission mode active */}
+          <button
+            onClick={() => {
+              setScanMode("scanner");
+              scanMutation.mutate();
+            }}
+            disabled={scanMutation.isPending}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+              scanMode === "scanner"
+                ? "text-primary bg-slate-800 border border-primary"
+                : "text-muted-foreground bg-slate-900/60 border border-slate-700/50 hover-elevate opacity-60"
+            }`}
+            data-testid="button-scan-stocks"
+          >
+            <Target className="h-4 w-4" />
+            {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
+            {!scanMutation.isPending && <Sparkles className="h-3 w-3" />}
+          </button>
+        </div>
 
 
         <div className="grid gap-6 lg:grid-cols-3">

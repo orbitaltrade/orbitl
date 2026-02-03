@@ -105,6 +105,14 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
             </Button>
           </div>
 
+          <div className="flex items-center justify-between text-[10px] text-muted-foreground uppercase tracking-wide px-2 mb-1">
+            <span>Symbol</span>
+            <div className="flex items-center gap-3">
+              <span>Price</span>
+              <span>Change</span>
+              <span className="w-8"></span>
+            </div>
+          </div>
           <div className="space-y-1">
           {items.slice(0, 4).map((item) => {
             const isPositive = item.stock.changePercent >= 0;

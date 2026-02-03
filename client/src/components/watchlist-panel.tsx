@@ -150,7 +150,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
         setIsExpanded(open);
         if (!open) setSelectedChartSymbol(null);
       }}>
-        <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden bg-background/95 backdrop-blur-xl border-primary/30">
+        <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden bg-background border-primary/30">
           <DialogHeader className="border-b border-primary/20 pb-3">
             <DialogTitle className="flex items-center gap-2 text-primary">
               <Eye className="h-5 w-5" />
@@ -203,7 +203,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
           <div className="overflow-auto max-h-[45vh]">
             <div className="overflow-x-auto">
               <table className="w-full text-sm" data-testid="watchlist-expanded-table">
-                <thead className="sticky top-0 bg-background/95 backdrop-blur-sm z-10">
+                <thead className="sticky top-0 bg-background z-10">
                   <tr className="border-b border-primary/20 text-left text-xs uppercase tracking-wider text-muted-foreground">
                     <th className="py-3 px-2 w-8">#</th>
                     <th 

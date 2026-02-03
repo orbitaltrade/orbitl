@@ -142,13 +142,13 @@ export function StockSearch({ onStockFound }: StockSearchProps) {
         />
         
         {showSuggestions && suggestions.length > 0 && (
-          <div className="absolute top-full left-0 right-0 mt-1 bg-black/95 border border-white/20 rounded z-50 overflow-hidden">
+          <div className="absolute top-full left-0 right-0 mt-1 bg-slate-900 border border-slate-600 rounded z-50 overflow-hidden">
             {suggestions.map((item, index) => (
               <button
                 key={item.symbol}
                 onClick={() => handleSelectStock(item.symbol)}
                 className={`w-full px-3 py-2 text-left flex items-center gap-3 transition-colors ${
-                  index === selectedIndex ? 'bg-white/15' : 'hover:bg-white/10'
+                  index === selectedIndex ? 'bg-slate-700' : 'hover:bg-slate-800'
                 }`}
                 data-testid={`suggestion-${item.symbol}`}
               >

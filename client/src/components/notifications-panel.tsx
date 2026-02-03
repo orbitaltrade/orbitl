@@ -73,7 +73,7 @@ export function NotificationsPanel({ isOpen, onClose, watchlistStocks }: Notific
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
+        className="absolute inset-0 bg-black" 
         onClick={onClose}
       />
       <Card className="relative z-10 w-full max-w-lg border-primary/30 bg-card max-h-[80vh] overflow-hidden flex flex-col">

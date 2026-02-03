@@ -144,13 +144,13 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, onAddToWatchlist, i
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
+        className="absolute inset-0 bg-black" 
         onClick={onClose}
       />
       <Card className="relative z-10 w-full max-w-xl border-primary/30 bg-card max-h-[90vh] overflow-hidden flex flex-col">
         <div className="flex items-center justify-between border-b border-border/50 p-4 bg-gradient-to-r from-white/5 to-transparent">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-white/10">
+            <div className="p-2 rounded-lg bg-slate-700">
               <Target className="h-5 w-5 text-primary" />
             </div>
             <div>
@@ -189,7 +189,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, onAddToWatchlist, i
           />
         </div>
 
-        <div className="border-t border-border/50 p-4 bg-black/20">
+        <div className="border-t border-border p-4 bg-slate-900">
           <Button 
             variant="outline" 
             className="w-full"
@@ -257,7 +257,7 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <div className="bg-black/20 border border-border/30 rounded-lg p-4">
+        <div className="bg-slate-800 border border-border rounded-lg p-4">
           <div className="flex items-center gap-2 mb-3">
             <BarChart3 className="h-4 w-4 text-muted-foreground" />
             <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -272,7 +272,7 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
           </p>
         </div>
         
-        <div className="bg-black/20 border border-border/30 rounded-lg p-4">
+        <div className="bg-slate-800 border border-border rounded-lg p-4">
           <div className="flex items-center gap-2 mb-3">
             <Target className="h-4 w-4 text-muted-foreground" />
             <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -327,7 +327,7 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
         </div>
       </div>
 
-      <div className="flex items-center justify-between bg-black/20 border border-border/30 rounded-lg p-3">
+      <div className="flex items-center justify-between bg-slate-800 border border-border rounded-lg p-3">
         <div className="flex items-center gap-2">
           <Clock className="h-4 w-4 text-muted-foreground" />
           <span className="text-sm text-muted-foreground">Risk/Reward Ratio</span>

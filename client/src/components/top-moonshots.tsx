@@ -323,7 +323,7 @@ export function TopMoonshots({
         setIsExpanded(open);
         if (!open) setSelectedChartSymbol(null);
       }}>
-        <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col bg-background/95 backdrop-blur-xl border-primary/30">
+        <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col bg-background border-primary/30">
           <DialogHeader className="border-b border-primary/20 pb-3">
             <DialogTitle className="flex items-center gap-2 text-primary">
               <Target className="h-5 w-5" />

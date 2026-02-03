@@ -170,7 +170,7 @@ export function StockTable({
     return (
       <div className="rounded-lg border border-border bg-card overflow-hidden">
         {/* Table header skeleton */}
-        <div className="border-b border-border bg-muted/30 p-3">
+        <div className="border-b border-border bg-muted p-3">
           <div className="flex items-center gap-4">
             <div className="h-4 w-8 rounded shimmer" />
             <div className="h-4 w-20 rounded shimmer" />

@@ -313,7 +313,7 @@ export default function Dashboard() {
           <div className={`flex gap-1 flex-wrap ${scanMode === "scanner" ? "opacity-40" : ""}`}>
             {missionPacks.map((pack) => {
               const isSelected = scanMode === "mission" && selectedPack === pack.id;
-              const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1 };
+              const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
               const riskLevel = riskLevels[pack.id] || 1;
 
               return (

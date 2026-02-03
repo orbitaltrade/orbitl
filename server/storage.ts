@@ -262,6 +262,16 @@ const MISSION_PACKS: MissionPack[] = [
     icon: "parachute",
     color: "rose",
     level: 4
+  },
+  {
+    id: "landing",
+    name: "LANDING",
+    subtitle: "Dip Buyers",
+    description: "Stocks pulling back after a recent run - potential bounce plays.",
+    algorithm: "Down 5-15% from recent highs with strong volume",
+    icon: "arrow-down-circle",
+    color: "cyan",
+    level: 2
   }
 ];
 
@@ -504,6 +514,26 @@ export class MemStorage implements IStorage {
         return safeStocks.sort((a: Stock, b: Stock) => 
           Math.abs(a.changePercent) - Math.abs(b.changePercent)
         ).slice(0, 10);
+      }
+      case "landing": {
+        // LANDING: Dip buyers - stocks pulling back with volume (potential bounce plays)
+        try {
+          console.log("[Storage] Fetching LANDING stocks from FinViz...");
+          const finvizStocks = await finvizService.fetchPullbackStocks();
+          if (finvizStocks.length > 0) {
+            console.log(`[Storage] Found ${finvizStocks.length} pullback stocks from FinViz`);
+            const enhanced = enhanceWithFinnhub(finvizStocks);
+            // Sort by change (most negative first - biggest dips)
+            return enhanced.sort((a: Stock, b: Stock) => a.changePercent - b.changePercent).slice(0, 15);
+          }
+        } catch (error) {
+          console.error("[Storage] FinViz LANDING fetch failed:", error);
+        }
+        // Fallback to Finnhub - stocks down 5-15% with high volume
+        const pullbackStocks = liveStocks.filter((s: Stock) => 
+          s.changePercent <= -5 && s.changePercent >= -15 && s.relativeVolume > 1.5
+        );
+        return pullbackStocks.sort((a: Stock, b: Stock) => a.changePercent - b.changePercent).slice(0, 10);
       }
       default:
         return liveStocks;

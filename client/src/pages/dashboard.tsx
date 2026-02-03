@@ -265,9 +265,9 @@ export default function Dashboard() {
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
-      <main className="container mx-auto px-4 py-4 pb-16 space-y-4 max-w-7xl">
+      <main className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 pb-16 space-y-2 sm:space-y-4 max-w-7xl">
         {/* Compact Header: Mode Toggle + Market Status */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-slate-900/95 border border-slate-700/50">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-slate-900/95 border border-slate-700/50">
           {/* Mode Toggle - Left */}
           <div className="flex items-center gap-2">
             {/* Phase Icon + Status Text - Left */}
@@ -344,7 +344,7 @@ export default function Dashboard() {
               }}
             >
               <SelectTrigger 
-                className="w-[240px] h-[46px] bg-card text-sm text-foreground border border-border animate-pulse-subtle"
+                className="w-full sm:w-[240px] h-[40px] sm:h-[46px] bg-card text-sm text-foreground border border-border animate-pulse-subtle"
                 data-testid="select-mission"
               >
                 <SelectValue placeholder="Select a mission...">
@@ -388,9 +388,9 @@ export default function Dashboard() {
             </div>
 
           {/* Main Content Grid - Results on left, AI Picks + Watchlist on right */}
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-2 sm:gap-4 lg:grid-cols-3">
             {/* Left Column: Mission Brief + Results */}
-            <div className="lg:col-span-2 space-y-4">
+            <div className="lg:col-span-2 space-y-2 sm:space-y-4">
               <FlightCommander 
                 insight={insight || null}
                 isLoading={isInsightLoading}
@@ -401,9 +401,9 @@ export default function Dashboard() {
               />
               
               {/* Results Section */}
-              <div className="space-y-4">
-                <div className="mb-4">
-                  <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
+              <div className="space-y-2 sm:space-y-4">
+                <div className="mb-2 sm:mb-4">
+                  <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-2">Search for any stock outside the recommendations:</p>
                   <StockSearch onStockFound={(stock) => {
                     if (!stocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
                       setSearchedStocks(prev => [stock, ...prev]);
@@ -435,9 +435,9 @@ export default function Dashboard() {
             </div>
 
             {/* Right Column: AI Picks + Watchlist */}
-            <div className="space-y-4">
+            <div className="space-y-2 sm:space-y-4">
               {/* AI Picks Panel */}
-              <div className="rounded-lg border border-border bg-card p-4 animate-pulse-subtle">
+              <div className="rounded-lg border border-border bg-card p-2 sm:p-4 animate-pulse-subtle">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-xs font-bold text-primary uppercase tracking-wide flex items-center gap-2">
                     <svg viewBox="0 0 32 32" className="h-3 w-3">

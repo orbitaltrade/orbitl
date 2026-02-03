@@ -270,7 +270,7 @@ export function StockTable({
           <TableHeader className="sticky top-0 z-10 bg-card">
             <TableRow className="border-border hover:bg-transparent">
               <TableHead 
-                className="w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                className="hidden sm:table-cell w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
                 onClick={() => handleSort("rank")}
                 data-testid="sort-rank"
               >
@@ -310,7 +310,7 @@ export function StockTable({
                 </div>
               </TableHead>
               <TableHead 
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
                 onClick={() => handleSort("volume")}
                 data-testid="sort-volume"
               >
@@ -319,7 +319,7 @@ export function StockTable({
                   <SortIcon column="volume" />
                 </div>
               </TableHead>
-              <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <TableHead className="hidden sm:table-cell text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Chart
               </TableHead>
               <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -340,7 +340,7 @@ export function StockTable({
                   data-testid={`row-stock-${stock.symbol}`}
                   onClick={() => onSelect(stock)}
                 >
-                  <TableCell className="font-mono text-sm">
+                  <TableCell className="hidden sm:table-cell font-mono text-sm">
                     <Badge 
                       variant="outline" 
                       className={`border-0 ${originalRank === 1 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
@@ -372,10 +372,10 @@ export function StockTable({
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-sm text-foreground" data-testid={`text-volume-${stock.symbol}`}>
+                  <TableCell className="hidden sm:table-cell font-mono text-sm text-foreground" data-testid={`text-volume-${stock.symbol}`}>
                     {formatVolume(stock.volume)}
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell className="hidden sm:table-cell text-center">
                     <Button
                       size="icon"
                       variant="ghost"

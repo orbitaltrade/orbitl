@@ -434,7 +434,7 @@ export default function Dashboard() {
                         fill="currentColor"
                       />
                     </svg>
-                    GENERATE MOONSHOTS
+                    MOONSHOTS
                   </h3>
                   <button
                     onClick={() => scanMutation.mutate()}

@@ -52,6 +52,7 @@ export default function Dashboard() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [scanResults, setScanResults] = useState<GeneratedMoonshot[] | null>(null);
   const [scanTimestamp, setScanTimestamp] = useState<string | null>(null);
+  const [searchedStocks, setSearchedStocks] = useState<Stock[]>([]);
 
   useEffect(() => {
     const updateTime = () => {
@@ -201,6 +202,7 @@ export default function Dashboard() {
 
   const handleSelectPack = useCallback((packId: string) => {
     setSelectedPack(packId);
+    setSearchedStocks([]); // Clear searched stocks when changing mission
   }, []);
 
   const handleAddToWatchlist = useCallback((stockId: string) => {
@@ -404,17 +406,21 @@ export default function Dashboard() {
                     {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}
                   </h2>
                   <span className="text-sm text-muted-foreground">
-                    {stocks.length} {stocks.length === 1 ? "stock" : "stocks"} found
+                    {stocks.length + searchedStocks.length} {stocks.length + searchedStocks.length === 1 ? "stock" : "stocks"} found
                   </span>
                 </div>
                 <div className="mb-4">
                   <p className="text-xs text-muted-foreground mb-2">Search for any stock outside the recommendations:</p>
-                  <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
+                  <StockSearch onStockFound={(stock) => {
+                    if (!stocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
+                      setSearchedStocks(prev => [stock, ...prev]);
+                    }
+                  }} />
                 </div>
                 
                 <div className="max-h-[280px] overflow-y-auto rounded-lg border border-border">
                   <StockTable
-                    stocks={stocks}
+                    stocks={[...searchedStocks, ...stocks]}
                     marketPhase={status.phase}
                     watchlist={watchlistSymbols}
                     onToggleWatchlist={handleToggleWatchlist}

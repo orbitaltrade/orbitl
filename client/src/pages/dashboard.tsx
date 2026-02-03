@@ -337,7 +337,8 @@ export default function Dashboard() {
           {/* Controls Row */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Mission Pack Cards */}
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Choose a Mission</span>
+            <div className="flex items-center gap-1.5 flex-wrap ml-4">
               {missionPacks.map((pack) => {
                 const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
                 const riskLevel = riskLevels[pack.id] || 1;

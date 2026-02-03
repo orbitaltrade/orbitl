@@ -33,92 +33,67 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
   const config = insight ? sentimentConfig[insight.sentiment] : sentimentConfig.neutral;
   const SentimentIcon = config.icon;
 
+  // Helper to get the content text
+  const getContentText = () => {
+    if (isLoading) return null;
+    if (isAiScannerMode && !aiScannerReady) {
+      return "Click \"Scan for Opportunities\" to analyze the market.";
+    }
+    if (noMissionsAvailable) {
+      return `No missions for ${selectedPackName || "this pack"}. Stand by for new opportunities.`;
+    }
+    if (insight) {
+      return null; // Will render separately with symbol highlight
+    }
+    return "Awaiting market data...";
+  };
+
+  const contentText = getContentText();
+
   return (
     <Card className="border-border bg-card overflow-hidden">
       <div className="px-4 py-3">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <Terminal className="h-4 w-4 text-primary" />
-            <span className="text-sm font-semibold uppercase text-primary">
-              Mission Brief
-            </span>
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start gap-2 flex-1 min-w-0">
+            <Terminal className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              {isLoading ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold uppercase text-primary">Mission Brief</span>
+                  <div className="h-4 w-48 rounded shimmer" />
+                </div>
+              ) : insight ? (
+                <p className="text-sm">
+                  <span className="font-semibold uppercase text-primary">Mission Brief</span>
+                  <span className="text-muted-foreground mx-2">—</span>
+                  <span className="text-white">Target: </span>
+                  <span className="font-semibold text-primary">{insight.stockSymbol}</span>
+                  <span className="text-white">. {insight.message}</span>
+                </p>
+              ) : (
+                <p className="text-sm">
+                  <span className="font-semibold uppercase text-primary">Mission Brief</span>
+                  <span className="text-muted-foreground mx-2">—</span>
+                  <span className="text-white">{contentText}</span>
+                </p>
+              )}
+            </div>
           </div>
           {insight && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 flex-shrink-0">
               <SentimentIcon className={`h-3.5 w-3.5 ${config.color}`} />
               <span className={`text-xs font-medium ${config.color}`}>{config.label}</span>
             </div>
           )}
         </div>
 
-        {isLoading ? (
-          <div className="space-y-4">
-            <div className="flex items-start gap-2">
-              <div className="h-3 w-3 rounded shimmer mt-1" />
-              <div className="flex-1 space-y-2">
-                <div className="h-4 w-full rounded shimmer" />
-                <div className="h-4 w-5/6 rounded shimmer" />
-                <div className="h-4 w-3/4 rounded shimmer" />
-              </div>
-            </div>
-            <div className="flex items-center gap-3 pt-2">
-              <div className="h-6 w-20 rounded shimmer" />
-              <div className="h-4 w-32 rounded shimmer" />
-            </div>
+        {insight?.warning && (
+          <div className="flex items-start gap-2 rounded-md bg-white/5 border border-primary/20 px-3 py-2 mt-3">
+            <AlertTriangle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+            <p className="font-mono text-xs text-primary/90">{insight.warning}</p>
           </div>
-        ) : isAiScannerMode && !aiScannerReady ? (
-          <div className="space-y-3">
-            <div className="flex items-start gap-2">
-              <span className="font-mono text-xs text-muted-foreground">{">"}</span>
-              <div className="flex-1">
-                <p className="font-mono text-sm leading-relaxed text-foreground">
-                  <span className="text-primary">AI Scanner Ready:</span>{" "}
-                  <span className="text-slate-400">
-                    Click "Scan for Opportunities" to analyze the market and find high-potential trades.
-                  </span>
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : noMissionsAvailable ? (
-          <div className="space-y-3">
-            <div className="flex items-start gap-2">
-              <span className="font-mono text-xs text-muted-foreground">{">"}</span>
-              <div className="flex-1">
-                <p className="font-mono text-sm leading-relaxed text-white">
-                  No available missions for {selectedPackName || "this pack"} at this time. 
-                  Market conditions don't currently meet our criteria. Stand by for new opportunities.
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : insight ? (
-          <div className="space-y-3">
-            <div className="flex items-start gap-2">
-              <span className="font-mono text-xs text-muted-foreground">{">"}</span>
-              <div className="flex-1">
-                <p className="font-mono text-sm leading-relaxed text-white">
-                  Primary target: <span className="font-semibold text-primary">{insight.stockSymbol}</span>.{" "}
-                  {insight.message}
-                </p>
-              </div>
-            </div>
-
-            {insight.warning && (
-              <div className="flex items-start gap-2 rounded-md bg-white/5 border border-primary/20 px-3 py-2">
-                <AlertTriangle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                <p className="font-mono text-xs text-primary/90">{insight.warning}</p>
-              </div>
-            )}
-          </div>
-        ) : (
-          <p className="font-mono text-sm text-muted-foreground terminal-cursor">
-            Awaiting market data...
-          </p>
         )}
       </div>
-
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
     </Card>
   );
 }

@@ -386,22 +386,19 @@ export default function Dashboard() {
                       >
                         <div className="flex items-center gap-3">
                           <span className="font-semibold">{pack.name}</span>
-                          <div className="flex gap-[2px]">
-                            {[1, 2, 3, 4].map((level) => {
-                              const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
-                              return (
-                                <div
-                                  key={level}
-                                  className="w-[3px] h-2 rounded-sm"
-                                  style={{ 
-                                    backgroundColor: level <= riskLevel ? barColors[level - 1] : '#444',
-                                    opacity: level <= riskLevel ? 1 : 0.3
-                                  }}
-                                />
-                              );
-                            })}
-                          </div>
-                          <span className="text-xs text-muted-foreground ml-1">{pack.description}</span>
+                          <span 
+                            className="text-[10px] font-bold uppercase"
+                            style={{ 
+                              color: riskLevel === 1 ? '#22c55e' : 
+                                     riskLevel === 2 ? '#eab308' : 
+                                     riskLevel === 3 ? '#f97316' : '#dc2626'
+                            }}
+                          >
+                            {riskLevel === 1 ? 'LOW RISK' : 
+                             riskLevel === 2 ? 'MODERATE' : 
+                             riskLevel === 3 ? 'HIGH RISK' : 'VOLATILE'}
+                          </span>
+                          <span className="text-xs text-muted-foreground">{pack.description}</span>
                         </div>
                       </SelectItem>
                     );

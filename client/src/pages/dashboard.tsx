@@ -382,57 +382,29 @@ export default function Dashboard() {
               </SelectContent>
             </Select>
 
-            <span className="text-xs text-muted-foreground uppercase">or</span>
+            </div>
 
-            <button
-              onClick={() => {
-                setScanMode("scanner");
-                scanMutation.mutate();
-              }}
-              disabled={scanMutation.isPending}
-              className={`flex items-center justify-start gap-2 w-[240px] h-[46px] px-4 rounded-md text-xs font-semibold bg-slate-900/95 border text-foreground hover-elevate transition-all ${scanMode === "scanner" ? "border-primary" : "border-slate-700"}`}
-              data-testid="button-scan-stocks"
-            >
-              <Target className="h-4 w-4 text-primary" />
-              {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
-            </button>
-          </div>
-
-          {/* Main Content Grid - Results on left, Watchlist on right */}
+          {/* Main Content Grid - Results on left, AI Picks + Watchlist on right */}
           <div className="grid gap-4 lg:grid-cols-3">
             {/* Left Column: Mission Brief + Results */}
             <div className="lg:col-span-2 space-y-4">
               <FlightCommander 
-                insight={scanMode === "mission" ? (insight || null) : (scanResults && scanResults.length > 0 ? {
-                  stockSymbol: scanResults[0].symbol,
-                  stockName: scanResults[0].stock?.name || scanResults[0].symbol,
-                  sentiment: scanResults[0].confidence === "HIGH" ? "bullish" : scanResults[0].confidence === "MEDIUM" ? "neutral" : "bearish",
-                  message: scanResults[0].reasoning,
-                  warning: `Potential upside: ${scanResults[0].potentialUpside}`
-                } : null)}
-                isLoading={scanMode === "mission" ? isInsightLoading : scanMutation.isPending}
-                noMissionsAvailable={scanMode === "mission" && !!packHasNoStocks}
-                selectedPackName={scanMode === "mission" ? missionPacks.find(p => p.id === selectedPack)?.name : "AI Scanner"}
-                isAiScannerMode={scanMode === "scanner"}
-                aiScannerReady={!!scanResults && scanResults.length > 0}
+                insight={insight || null}
+                isLoading={isInsightLoading}
+                noMissionsAvailable={!!packHasNoStocks}
+                selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+                isAiScannerMode={false}
+                aiScannerReady={false}
               />
               
               {/* Results Section */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-bold text-primary uppercase tracking-wide">
-                    {scanMode === "mission" 
-                      ? (selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`)
-                      : "AI Scanner Results"
-                    }
+                    {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}
                   </h2>
                   <span className="text-sm text-muted-foreground">
-                    {scanMode === "mission" 
-                      ? `${stocks.length} ${stocks.length === 1 ? "stock" : "stocks"} found`
-                      : scanResults 
-                        ? `${scanResults.length} opportunities found`
-                        : "Click scan to find opportunities"
-                    }
+                    {stocks.length} {stocks.length === 1 ? "stock" : "stocks"} found
                   </span>
                 </div>
                 <div className="mb-4">
@@ -440,34 +412,83 @@ export default function Dashboard() {
                   <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
                 </div>
                 
-                {scanMode === "mission" ? (
-                  <StockTable
-                    stocks={stocks}
-                    marketPhase={status.phase}
-                    watchlist={watchlistSymbols}
-                    onToggleWatchlist={handleToggleWatchlist}
-                    onSelect={handleSelectStock}
-                    onViewTechnicalPlay={handleViewTechnicalPlay}
-                    isLoading={isStocksLoading}
-                    selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
-                    selectedPackColor={missionPacks.find(p => p.id === selectedPack)?.color}
-                  />
-                ) : (
-                  <TopMoonshots
-                    stocks={allStocks}
-                    onSelect={handleMoonshotSelect}
-                    isLoading={isStocksLoading}
-                    onScanTrigger={() => scanMutation.mutate()}
-                    isScanning={scanMutation.isPending}
-                    scanResults={scanResults}
-                    scanTimestamp={scanTimestamp}
-                  />
-                )}
+                <StockTable
+                  stocks={stocks}
+                  marketPhase={status.phase}
+                  watchlist={watchlistSymbols}
+                  onToggleWatchlist={handleToggleWatchlist}
+                  onSelect={handleSelectStock}
+                  onViewTechnicalPlay={handleViewTechnicalPlay}
+                  isLoading={isStocksLoading}
+                  selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+                  selectedPackColor={missionPacks.find(p => p.id === selectedPack)?.color}
+                />
               </div>
             </div>
 
-            {/* Right Column: Watchlist */}
-            <div>
+            {/* Right Column: AI Picks + Watchlist */}
+            <div className="space-y-4">
+              {/* AI Picks Panel */}
+              <div className="rounded-lg border border-slate-700/50 bg-slate-900/95 p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-bold text-primary uppercase tracking-wide flex items-center gap-2">
+                    <Target className="h-4 w-4" />
+                    AI PICKS
+                  </h3>
+                  <button
+                    onClick={() => scanMutation.mutate()}
+                    disabled={scanMutation.isPending}
+                    className="text-[10px] font-semibold px-2 py-1 rounded bg-primary/20 text-primary hover-elevate transition-all"
+                    data-testid="button-scan-stocks"
+                  >
+                    {scanMutation.isPending ? "SCANNING..." : "SCAN"}
+                  </button>
+                </div>
+                
+                {scanMutation.isPending ? (
+                  <div className="text-center py-4">
+                    <div className="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full mx-auto mb-2" />
+                    <p className="text-xs text-muted-foreground">Analyzing stocks...</p>
+                  </div>
+                ) : scanResults && scanResults.length > 0 ? (
+                  <div className="space-y-2 max-h-[200px] overflow-y-auto">
+                    {scanResults.map((result, idx) => (
+                      <div 
+                        key={idx}
+                        className="flex items-center justify-between p-2 rounded bg-slate-800/50 hover-elevate cursor-pointer"
+                        onClick={() => {
+                          const stock = allStocks.find(s => s.symbol === result.symbol);
+                          if (stock) handleViewTechnicalPlay(stock);
+                        }}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm text-foreground">{result.symbol}</span>
+                          <span 
+                            className="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                            style={{
+                              backgroundColor: result.confidence === "HIGH" ? "rgba(34, 197, 94, 0.2)" : 
+                                               result.confidence === "MEDIUM" ? "rgba(234, 179, 8, 0.2)" : "rgba(239, 68, 68, 0.2)",
+                              color: result.confidence === "HIGH" ? "#22c55e" : 
+                                     result.confidence === "MEDIUM" ? "#eab308" : "#ef4444"
+                            }}
+                          >
+                            {result.confidence}
+                          </span>
+                        </div>
+                        <span className="text-xs font-semibold text-emerald-400">
+                          {result.potentialUpside}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground text-center py-4">
+                    Click SCAN to find AI opportunities
+                  </p>
+                )}
+              </div>
+
+              {/* Watchlist */}
               <WatchlistPanel
                 items={watchlist}
                 onRemove={handleRemoveFromWatchlist}

@@ -333,8 +333,8 @@ export function TopMoonshots({ stocks, onSelect, isLoading, pinnedSymbols = [], 
         <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col bg-background/95 backdrop-blur-xl border-primary/30">
           <DialogHeader className="border-b border-primary/20 pb-3">
             <DialogTitle className="flex items-center gap-2 text-primary">
-              <Rocket className="h-5 w-5" />
-              TOP MOONSHOTS | ANALYSIS
+              <Target className="h-5 w-5" />
+              AI SCANNER | ANALYSIS
             </DialogTitle>
           </DialogHeader>
           

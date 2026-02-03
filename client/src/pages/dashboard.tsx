@@ -378,6 +378,7 @@ export default function Dashboard() {
                 isLoading={isInsightLoading}
                 noMissionsAvailable={!!packHasNoStocks}
                 selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+                selectedPackDescription={missionPacks.find(p => p.id === selectedPack)?.description}
                 isAiScannerMode={false}
                 aiScannerReady={false}
               />

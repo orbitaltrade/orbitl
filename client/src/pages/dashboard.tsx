@@ -265,7 +265,7 @@ export default function Dashboard() {
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
-      <main className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 pb-16 space-y-2 sm:space-y-4 max-w-7xl">
+      <main className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 pb-16 space-y-2 sm:space-y-4 max-w-7xl relative z-10">
         {/* Compact Header: Mode Toggle + Market Status */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-slate-900 border border-slate-700">
           {/* Mode Toggle - Left */}
@@ -344,7 +344,7 @@ export default function Dashboard() {
               }}
             >
               <SelectTrigger 
-                className="w-full sm:w-[240px] h-[40px] sm:h-[46px] bg-card text-sm text-foreground border border-border animate-pulse-subtle"
+                className="w-full sm:w-[240px] h-[40px] sm:h-[46px] bg-slate-900 text-sm text-foreground border border-border animate-pulse-subtle"
                 data-testid="select-mission"
               >
                 <SelectValue placeholder="Select a mission...">
@@ -439,7 +439,7 @@ export default function Dashboard() {
               </div>
               
               {/* AI Picks Panel */}
-              <div className="rounded-lg border border-border bg-card p-2 sm:p-4 animate-pulse-subtle">
+              <div className="rounded-lg border border-border bg-slate-900 p-2 sm:p-4 animate-pulse-subtle">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-xs font-bold text-primary uppercase tracking-wide flex items-center gap-2">
                     <svg viewBox="0 0 32 32" className="h-3 w-3">
@@ -467,7 +467,7 @@ export default function Dashboard() {
                   </div>
                 ) : scanResults && scanResults.length > 0 ? (
                   <div>
-                    <div className="flex items-center justify-between px-2 py-1 text-[10px] text-muted-foreground uppercase tracking-wide border-b border-border bg-card sticky top-0 z-10">
+                    <div className="flex items-center justify-between px-2 py-1 text-[10px] text-muted-foreground uppercase tracking-wide border-b border-border bg-slate-900 sticky top-0 z-10">
                       <div className="flex items-center gap-2">
                         <span className="w-4">#</span>
                         <span>Symbol</span>

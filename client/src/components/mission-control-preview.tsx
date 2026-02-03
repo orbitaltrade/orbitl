@@ -46,7 +46,7 @@ export function MissionControlPreview() {
                 className="block"
               >
                 <div
-                  className="p-2 rounded-md bg-card border border-border hover:border-primary/50 transition-colors cursor-pointer"
+                  className="p-2 rounded-md bg-slate-900 border border-border hover:border-primary/50 transition-colors cursor-pointer"
                   data-testid={`preview-slot-${index}`}
                 >
                   <div className="flex items-center justify-between">

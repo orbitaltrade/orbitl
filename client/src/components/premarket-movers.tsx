@@ -51,7 +51,7 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
   // Show unavailable state when not pre-market (unless in demo mode)
   if (!showAsPreMarket) {
     return (
-      <Card className="border-border bg-card">
+      <Card className="border-border bg-slate-900">
         <div className="p-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -75,7 +75,7 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
   
   if (isLoading) {
     return (
-      <Card className="border-border bg-card">
+      <Card className="border-border bg-slate-900">
         <div className="p-4">
           <div className="flex items-center gap-2 mb-4">
             <Sunrise className="h-4 w-4 text-primary" />
@@ -98,7 +98,7 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
   
   if (stocks.length === 0) {
     return (
-      <Card className="border-border bg-card">
+      <Card className="border-border bg-slate-900">
         <div className="p-4">
           <div className="flex items-center gap-2 mb-4">
             <Sunrise className="h-4 w-4 text-primary" />
@@ -115,7 +115,7 @@ export function PreMarketMovers({ stocks, onSelect, isLoading, isPreMarket = fal
   }
 
   return (
-    <Card className="border-border bg-card">
+    <Card className="border-border bg-slate-900">
       <div className="p-4">
         <div className="flex items-center gap-2 mb-4">
           <Sunrise className="h-4 w-4 text-primary" />

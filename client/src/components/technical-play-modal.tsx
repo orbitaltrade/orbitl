@@ -147,7 +147,7 @@ export function TechnicalPlayModal({ stock, isOpen, onClose, onAddToWatchlist, i
         className="absolute inset-0 bg-black" 
         onClick={onClose}
       />
-      <Card className="relative z-10 w-full max-w-xl border-primary/30 bg-card max-h-[90vh] overflow-hidden flex flex-col">
+      <Card className="relative z-10 w-full max-w-xl border-primary/30 bg-slate-900 max-h-[90vh] overflow-hidden flex flex-col">
         <div className="flex items-center justify-between border-b border-border/50 p-4 bg-gradient-to-r from-white/5 to-transparent">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-slate-700">

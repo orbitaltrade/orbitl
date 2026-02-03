@@ -66,7 +66,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
 
   if (items.length === 0) {
     return (
-      <Card className="border-border bg-card">
+      <Card className="border-border bg-slate-900">
         <div className="p-2 sm:p-4">
           <div className="flex items-center gap-2 mb-2 sm:mb-3">
             <Eye className="h-4 w-4 text-primary" />
@@ -82,7 +82,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
 
   return (
     <>
-      <Card className="border-border bg-card">
+      <Card className="border-border bg-slate-900">
         <div className="p-2 sm:p-4">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <div 

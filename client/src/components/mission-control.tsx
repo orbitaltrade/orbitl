@@ -378,7 +378,7 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
   if (pinnedStocks.length === 0) {
     return (
       <>
-        <Card className="p-4 bg-card/50 border-primary/20">
+        <Card className="p-4 bg-slate-900 border-primary/20">
           <div className="flex items-center gap-2 mb-4">
             <Target className="h-5 w-5 text-primary" />
             <h2 className="text-lg font-bold text-primary tracking-wide">MISSION CONTROL</h2>
@@ -402,7 +402,7 @@ export function MissionControl({ stocks, pinnedSymbols, onPinStock, onUnpinStock
 
   return (
     <>
-      <Card className="p-4 bg-card/50 border-primary/20">
+      <Card className="p-4 bg-slate-900 border-primary/20">
         <div className="flex items-center gap-2 mb-4">
           <Target className="h-5 w-5 text-primary" />
           <h2 className="text-lg font-bold text-primary tracking-wide">MISSION CONTROL</h2>

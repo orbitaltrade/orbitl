@@ -163,7 +163,7 @@ export function StockPreviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg border-border bg-card max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-lg border-border bg-slate-900 max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 border border-primary/30">

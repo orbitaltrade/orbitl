@@ -76,7 +76,7 @@ export function NotificationsPanel({ isOpen, onClose, watchlistStocks }: Notific
         className="absolute inset-0 bg-black" 
         onClick={onClose}
       />
-      <Card className="relative z-10 w-full max-w-lg border-primary/30 bg-card max-h-[80vh] overflow-hidden flex flex-col">
+      <Card className="relative z-10 w-full max-w-lg border-primary/30 bg-slate-900 max-h-[80vh] overflow-hidden flex flex-col">
         <div className="flex items-center justify-between border-b border-border/50 p-4">
           <div className="flex items-center gap-2">
             <Bell className="h-5 w-5 text-primary" />

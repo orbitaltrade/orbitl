@@ -333,12 +333,10 @@ export default function Dashboard() {
         </div>
 
         {/* Mission/Scanner Controls */}
-        <div className="space-y-4">
-          {/* Controls Row */}
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Mission Pack Cards */}
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Choose a Mission</span>
-            <div className="flex items-center gap-1.5 flex-wrap ml-4">
+        <div className="space-y-2">
+          {/* Mission Pack Cards */}
+          <span className="text-[10px] text-muted-foreground uppercase tracking-wide ml-1">Choose a Mission</span>
+          <div className="flex items-center gap-1.5 flex-wrap ml-4">
               {missionPacks.map((pack) => {
                 const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
                 const riskLevel = riskLevels[pack.id] || 1;
@@ -370,7 +368,6 @@ export default function Dashboard() {
                   </button>
                 );
               })}
-            </div>
           </div>
 
           {/* Main Content Grid - Results on left, AI Picks + Watchlist on right */}

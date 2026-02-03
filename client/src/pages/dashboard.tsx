@@ -342,7 +342,7 @@ export default function Dashboard() {
             {/* Mission Pack Cards */}
             <div>
               <span className="text-[10px] text-muted-foreground uppercase tracking-wide ml-1">Choose a Mission</span>
-              <div className="flex items-center gap-1.5 flex-wrap ml-4 mt-2">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 ml-0 sm:ml-4 mt-2">
                 {missionPacks.map((pack) => {
                   const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
                   const riskLevel = riskLevels[pack.id] || 1;
@@ -357,16 +357,16 @@ export default function Dashboard() {
                         setScanMode("mission");
                         setSelectedPack(pack.id);
                       }}
-                      className={`px-2 py-1.5 rounded border text-xs font-medium transition-all whitespace-nowrap ${
+                      className={`px-2 py-1.5 rounded border text-xs font-medium transition-all ${
                         isSelected 
                           ? 'bg-primary/20 border-primary' 
                           : 'bg-black border-border hover:border-primary/50'
                       }`}
                       data-testid={`mission-card-${pack.id}`}
                     >
-                      <span className="mr-1.5 text-white">{pack.name}</span>
+                      <span className="mr-1 sm:mr-1.5 text-white text-[11px] sm:text-xs">{pack.name}</span>
                       <span 
-                        className="text-[9px] font-bold uppercase"
+                        className="text-[8px] sm:text-[9px] font-bold uppercase"
                         style={{ color: riskColor }}
                       >
                         {riskText}

@@ -362,7 +362,10 @@ function TechnicalAnalysisContent({ stock, levels, play, isPositive, onAddToWatc
             </Button>
           ) : (
             <Button 
-              onClick={() => onAddToWatchlist(stock.symbol)}
+              onClick={() => {
+                onAddToWatchlist(stock.symbol);
+                onClose();
+              }}
               disabled={isPending}
               size="sm"
               className="w-full bg-primary text-black"

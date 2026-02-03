@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Header } from "@/components/header";
-import { ChronoTrigger } from "@/components/chrono-trigger";
 import { MissionPacks } from "@/components/mission-packs";
 import { FlightCommander } from "@/components/flight-commander";
 import { StockTable } from "@/components/stock-table";
@@ -210,32 +209,43 @@ export default function Dashboard() {
       />
 
       <main className="container mx-auto px-4 py-6 pb-16 space-y-6 max-w-7xl">
-        <ChronoTrigger status={status} />
-
-        {/* Mode Toggle */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setScanMode("mission")}
-            className={`flex-1 py-3 px-4 rounded-md font-semibold text-sm transition-colors ${
-              scanMode === "mission"
-                ? "bg-primary text-black"
-                : "bg-card border border-border text-muted-foreground hover-elevate"
-            }`}
-            data-testid="button-mode-mission"
-          >
-            CHOOSE A MISSION
-          </button>
-          <button
-            onClick={() => setScanMode("scanner")}
-            className={`flex-1 py-3 px-4 rounded-md font-semibold text-sm transition-colors ${
-              scanMode === "scanner"
-                ? "bg-primary text-black"
-                : "bg-card border border-border text-muted-foreground hover-elevate"
-            }`}
-            data-testid="button-mode-scanner"
-          >
-            LAUNCH AI SCANNER
-          </button>
+        {/* Compact Header: Market Status + Mode Toggle */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-lg bg-card border border-border">
+          {/* Market Status - Compact */}
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className={`h-2 w-2 rounded-full flex-shrink-0 ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500 animate-pulse" : "bg-primary"}`} />
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-sm font-semibold text-primary truncate">{status.statusText}</span>
+              <span className="text-xs text-muted-foreground hidden sm:inline">•</span>
+              <span className="text-xs text-muted-foreground hidden sm:inline truncate">{status.timeRemaining}</span>
+            </div>
+          </div>
+          
+          {/* Mode Toggle */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setScanMode("mission")}
+              className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors ${
+                scanMode === "mission"
+                  ? "bg-primary text-black"
+                  : "bg-muted text-muted-foreground hover-elevate"
+              }`}
+              data-testid="button-mode-mission"
+            >
+              MISSIONS
+            </button>
+            <button
+              onClick={() => setScanMode("scanner")}
+              className={`py-2 px-4 rounded-md font-semibold text-xs transition-colors ${
+                scanMode === "scanner"
+                  ? "bg-primary text-black"
+                  : "bg-muted text-muted-foreground hover-elevate"
+              }`}
+              data-testid="button-mode-scanner"
+            >
+              AI SCANNER
+            </button>
+          </div>
         </div>
 
         {/* Mission Packs - shown when in mission mode */}

@@ -412,17 +412,19 @@ export default function Dashboard() {
                   <StockSearch onStockFound={(stock) => setPreviewStock(stock)} />
                 </div>
                 
-                <StockTable
-                  stocks={stocks}
-                  marketPhase={status.phase}
-                  watchlist={watchlistSymbols}
-                  onToggleWatchlist={handleToggleWatchlist}
-                  onSelect={handleSelectStock}
-                  onViewTechnicalPlay={handleViewTechnicalPlay}
-                  isLoading={isStocksLoading}
-                  selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
-                  selectedPackColor={missionPacks.find(p => p.id === selectedPack)?.color}
-                />
+                <div className="max-h-[280px] overflow-y-auto rounded-lg border border-border">
+                  <StockTable
+                    stocks={stocks}
+                    marketPhase={status.phase}
+                    watchlist={watchlistSymbols}
+                    onToggleWatchlist={handleToggleWatchlist}
+                    onSelect={handleSelectStock}
+                    onViewTechnicalPlay={handleViewTechnicalPlay}
+                    isLoading={isStocksLoading}
+                    selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
+                    selectedPackColor={missionPacks.find(p => p.id === selectedPack)?.color}
+                  />
+                </div>
               </div>
             </div>
 

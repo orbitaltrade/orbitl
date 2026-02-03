@@ -358,7 +358,7 @@ export default function Dashboard() {
               scanMutation.mutate();
             }}
             disabled={scanMutation.isPending}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-3 py-1.5 ml-3 rounded-md text-xs font-semibold transition-all ${
               scanMode === "scanner"
                 ? "text-primary bg-slate-800 border border-primary"
                 : "text-muted-foreground bg-slate-900/60 border border-slate-700/50 hover-elevate opacity-60"
@@ -367,7 +367,6 @@ export default function Dashboard() {
           >
             <Target className="h-4 w-4" />
             {scanMutation.isPending ? "SCANNING..." : "SCAN FOR OPPORTUNITIES"}
-            {!scanMutation.isPending && <Sparkles className="h-3 w-3" />}
           </button>
         </div>
 

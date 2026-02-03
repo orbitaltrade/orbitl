@@ -253,7 +253,10 @@ export default function Dashboard() {
   const watchlistSymbols = watchlist.map((w) => w.stockId);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      {/* Subtle Star Field Background */}
+      <div className="starfield" />
+      
       <Header 
         currentTime={currentTime} 
         onOpenSettings={() => setIsSettingsOpen(true)}

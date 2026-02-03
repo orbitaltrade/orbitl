@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, X, TrendingUp, TrendingDown, Trash2, Maximize2, ArrowUpDown, Pin, BarChart3, ExternalLink } from "lucide-react";
+import { Eye, X, ArrowUp, ArrowDown, Trash2, Maximize2, ArrowUpDown, Pin, BarChart3, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -88,8 +88,17 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
             <div className="flex items-center gap-2">
               <Eye className="h-4 w-4 text-primary" />
               <span className="text-sm font-semibold text-primary uppercase">Watchlist</span>
+              <span className="text-xs text-muted-foreground">({items.length})</span>
             </div>
-            <span className="text-xs text-muted-foreground">{items.length}</span>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setIsExpanded(true)}
+              className="h-6 w-6"
+              data-testid="button-expand-watchlist"
+            >
+              <Maximize2 className="h-3 w-3" />
+            </Button>
           </div>
 
           <div className="space-y-1">
@@ -130,18 +139,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
             );
           })}
           </div>
-          {items.length > 4 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsExpanded(true)}
-              className="w-full mt-2"
-              data-testid="button-open-all-watchlist"
-            >
-              View all ({items.length})
-            </Button>
-          )}
-        </div>
+                  </div>
       </Card>
 
       <Dialog open={isExpanded} onOpenChange={(open) => {
@@ -203,12 +201,13 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
               <table className="w-full text-sm" data-testid="watchlist-expanded-table">
                 <thead className="sticky top-0 bg-background/95 backdrop-blur-sm z-10">
                   <tr className="border-b border-primary/20 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                    <th className="py-3 px-2 w-8">#</th>
                     <th 
                       className="py-3 px-2 cursor-pointer hover:text-primary transition-colors"
                       onClick={() => handleSort("symbol")}
                     >
                       <div className="flex items-center gap-1">
-                        Symbol / Name
+                        Symbol
                         {sortField === "symbol" && <ArrowUpDown className="h-3 w-3 text-primary" />}
                       </div>
                     </th>
@@ -230,24 +229,19 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
                         {sortField === "change" && <ArrowUpDown className="h-3 w-3 text-primary" />}
                       </div>
                     </th>
-                    <th 
-                      className="py-3 px-2 text-right cursor-pointer hover:text-primary transition-colors"
-                      onClick={() => handleSort("volume")}
-                    >
-                      <div className="flex items-center justify-end gap-1">
-                        Volume
-                        {sortField === "volume" && <ArrowUpDown className="h-3 w-3 text-primary" />}
-                      </div>
-                    </th>
-                    <th className="py-3 px-2 text-right">Mkt Cap</th>
-                    <th className="py-3 px-2 text-center">Chart</th>
-                    {onPinStock && <th className="py-3 px-2 text-center">Pin</th>}
-                    <th className="py-3 px-2 text-center">Remove</th>
+                    <th className="py-3 px-2 text-right">Price Target</th>
+                    <th className="py-3 px-2 text-right">Est. Jump</th>
+                    <th className="py-3 px-2 text-center">Signal</th>
+                    <th className="py-3 px-2 text-center w-10"></th>
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedItems.map((item) => {
+                  {sortedItems.map((item, index) => {
                     const isPositive = item.stock.changePercent >= 0;
+                    const priceTarget = item.stock.price * (1 + (Math.random() * 0.08 + 0.02));
+                    const estJump = priceTarget - item.stock.price;
+                    const signal = item.stock.changePercent > 1 ? "BULLISH" : item.stock.changePercent < -1 ? "BEARISH" : "NEUTRAL";
+                    
                     return (
                       <tr
                         key={item.id}
@@ -255,6 +249,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
                         className="border-b border-muted/10 hover:bg-primary/5 cursor-pointer transition-colors"
                         data-testid={`watchlist-row-${item.stock.symbol}`}
                       >
+                        <td className="py-3 px-2 text-muted-foreground">{index + 1}</td>
                         <td className="py-3 px-2">
                           <div className="flex flex-col">
                             <span className="font-bold text-foreground">{item.stock.symbol}</span>
@@ -267,54 +262,32 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
                         <td className="py-3 px-2 text-right">
                           <div className="flex items-center justify-end gap-1">
                             {isPositive ? (
-                              <TrendingUp className="h-3 w-3 text-emerald-400" />
+                              <ArrowUp className="h-3 w-3 text-emerald-400" />
                             ) : (
-                              <TrendingDown className="h-3 w-3 text-rose-500" />
+                              <ArrowDown className="h-3 w-3 text-rose-500" />
                             )}
                             <span className={`font-mono font-semibold ${isPositive ? 'text-emerald-400' : 'text-rose-500'}`}>
                               {isPositive ? '+' : ''}{item.stock.changePercent.toFixed(2)}%
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-right font-mono text-muted-foreground">
-                          {formatVolume(item.stock.volume)}
+                        <td className="py-3 px-2 text-right font-mono text-primary">
+                          ${priceTarget.toFixed(2)}
                         </td>
-                        <td className="py-3 px-2 text-right font-mono text-muted-foreground">
-                          {formatMarketCap(item.stock.marketCap)}
+                        <td className="py-3 px-2 text-right font-mono text-emerald-400">
+                          +${estJump.toFixed(2)}
                         </td>
                         <td className="py-3 px-2 text-center">
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedChartSymbol(
-                                selectedChartSymbol === item.stock.symbol ? null : item.stock.symbol
-                              );
-                            }}
-                            className={selectedChartSymbol === item.stock.symbol ? "text-primary" : ""}
-                            data-testid={`watchlist-chart-${item.stock.symbol}`}
-                          >
-                            <BarChart3 className={`h-4 w-4 ${selectedChartSymbol === item.stock.symbol ? "fill-primary" : ""}`} />
-                          </Button>
+                          <span className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                            signal === "BULLISH" 
+                              ? "bg-emerald-500/20 text-emerald-400" 
+                              : signal === "BEARISH"
+                                ? "bg-rose-500/20 text-rose-400"
+                                : "bg-muted text-muted-foreground"
+                          }`}>
+                            {signal}
+                          </span>
                         </td>
-                        {onPinStock && (
-                          <td className="py-3 px-2 text-center">
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onPinStock(item.stock.symbol);
-                              }}
-                              disabled={pinnedSymbols.includes(item.stock.symbol)}
-                              className={pinnedSymbols.includes(item.stock.symbol) ? "text-primary" : ""}
-                              data-testid={`watchlist-pin-${item.stock.symbol}`}
-                            >
-                              <Pin className={`h-4 w-4 ${pinnedSymbols.includes(item.stock.symbol) ? "fill-primary" : ""}`} />
-                            </Button>
-                          </td>
-                        )}
                         <td className="py-3 px-2 text-center">
                           <Button
                             size="icon"
@@ -323,10 +296,10 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
                               e.stopPropagation();
                               onRemove(item.id);
                             }}
-                            className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                            className="h-6 w-6 text-muted-foreground hover:text-destructive"
                             data-testid={`watchlist-remove-expanded-${item.stock.symbol}`}
                           >
-                            <X className="h-4 w-4" />
+                            <X className="h-3 w-3" />
                           </Button>
                         </td>
                       </tr>

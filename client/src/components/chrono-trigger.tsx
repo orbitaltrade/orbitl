@@ -234,7 +234,7 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
           <div className="flex h-14 w-14 items-center justify-center">
             {status.phase === "closed" ? (
               /* Crescent Moon - yellow for closed */
-              <div className="relative h-8 w-8 flex items-center justify-center">
+              <div className="relative h-8 w-8 flex items-center justify-center animate-pulse">
                 <svg viewBox="0 0 32 32" className="h-7 w-7">
                   <path
                     d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"

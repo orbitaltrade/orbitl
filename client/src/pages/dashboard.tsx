@@ -11,8 +11,7 @@ import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
 import { TechnicalPlayModal } from "@/components/technical-play-modal";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Target, Sparkles, RotateCcw, ChevronDown } from "lucide-react";
+import { Target, Sparkles, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -45,6 +44,7 @@ export default function Dashboard() {
   const { isLive, lastUpdate } = useLiveData();
   const [scanMode, setScanMode] = useState<"mission" | "scanner">("mission");
   const [selectedPack, setSelectedPack] = useState<string | null>(null);
+  const [riskTab, setRiskTab] = useState<"conservative" | "moderate" | "aggressive">("moderate");
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
@@ -307,62 +307,75 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Mission Selector Dropdown - shown when MISSIONS mode active */}
-        {scanMode === "mission" && (
-          <div className="flex items-center gap-3">
-            <Select
-              value={selectedPack || ""}
-              onValueChange={(value) => {
-                setScanMode("mission");
-                setSelectedPack(value);
-              }}
-            >
-              <SelectTrigger 
-                className="w-[200px] bg-slate-900/80 border-slate-700/50 text-sm"
-                data-testid="select-mission"
-              >
-                <SelectValue placeholder="Select a mission...">
-                  {selectedPack && missionPacks.find(p => p.id === selectedPack)?.name}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                {missionPacks.map((pack) => {
-                  const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
-                  const riskLevel = riskLevels[pack.id] || 1;
-                  
+        {/* Mission Selector - Tabbed by Risk Level */}
+        {scanMode === "mission" && (() => {
+          const riskCategories: Record<string, { ids: string[]; color: string; label: string }> = {
+            conservative: { ids: ["safe"], color: "emerald", label: "CONSERVATIVE" },
+            moderate: { ids: ["preflight", "squeeze"], color: "primary", label: "MODERATE" },
+            aggressive: { ids: ["lotto", "bluechip", "landing"], color: "rose", label: "AGGRESSIVE" }
+          };
+          const currentCategory = riskCategories[riskTab];
+          const filteredPacks = missionPacks.filter(p => currentCategory.ids.includes(p.id));
+          
+          return (
+            <div className="space-y-3">
+              {/* Risk Level Tabs */}
+              <div className="flex items-center gap-1">
+                {(["conservative", "moderate", "aggressive"] as const).map((tab) => {
+                  const isActive = riskTab === tab;
+                  const tabColors = {
+                    conservative: "text-emerald-400 border-emerald-400",
+                    moderate: "text-primary border-primary",
+                    aggressive: "text-rose-400 border-rose-400"
+                  };
                   return (
-                    <SelectItem 
-                      key={pack.id} 
-                      value={pack.id}
-                      className="text-sm cursor-pointer"
-                      data-testid={`mission-option-${pack.id}`}
+                    <button
+                      key={tab}
+                      onClick={() => {
+                        setRiskTab(tab);
+                        setSelectedPack(null);
+                      }}
+                      className={`px-4 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-md transition-all ${
+                        isActive 
+                          ? `${tabColors[tab]} bg-slate-800 border` 
+                          : "text-muted-foreground bg-slate-900/60 border border-transparent hover-elevate"
+                      }`}
+                      data-testid={`risk-tab-${tab}`}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="font-semibold">{pack.name}</span>
-                        <div className="flex gap-[2px]">
-                          {[1, 2, 3, 4].map((level) => {
-                            const barColors = ['#22c55e', '#eab308', '#f97316', '#dc2626'];
-                            return (
-                              <div
-                                key={level}
-                                className="w-[3px] h-2 rounded-sm"
-                                style={{ 
-                                  backgroundColor: level <= riskLevel ? barColors[level - 1] : '#444',
-                                  opacity: level <= riskLevel ? 1 : 0.3
-                                }}
-                              />
-                            );
-                          })}
-                        </div>
-                        <span className="text-xs text-muted-foreground ml-1">{pack.description}</span>
-                      </div>
-                    </SelectItem>
+                      {riskCategories[tab].label}
+                    </button>
                   );
                 })}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+              </div>
+              
+              {/* Mission Buttons for Selected Risk Level */}
+              <div className="flex items-center gap-2 flex-wrap">
+                {filteredPacks.map((pack) => {
+                  const isSelected = selectedPack === pack.id;
+                  return (
+                    <button
+                      key={pack.id}
+                      onClick={() => setSelectedPack(pack.id)}
+                      className={`group relative px-4 py-2 rounded-md text-sm font-semibold transition-all ${
+                        isSelected 
+                          ? "bg-primary text-black" 
+                          : "bg-slate-800 text-foreground border border-slate-700 hover-elevate"
+                      }`}
+                      data-testid={`mission-btn-${pack.id}`}
+                    >
+                      <div className="flex flex-col items-start gap-0.5">
+                        <span>{pack.name}</span>
+                        <span className={`text-[10px] font-normal ${isSelected ? "text-black/70" : "text-muted-foreground"}`}>
+                          {pack.subtitle}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* AI Scanner button - shown when SCANNER mode active */}
         {scanMode === "scanner" && (

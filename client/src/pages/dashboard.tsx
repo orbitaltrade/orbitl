@@ -472,7 +472,6 @@ export default function Dashboard() {
                 {MISSIONS.map((mission) => {
                   const isActive = selectedPack === mission.id;
                   const isOptimalTime = isMissionOptimalTime(mission.bestTime);
-                  const glowColor = mission.borderColor.replace('border-', '');
                   
                   return (
                     <button
@@ -486,11 +485,6 @@ export default function Dashboard() {
                           ? `${mission.borderColor} bg-gray-900/80` 
                           : 'border-transparent hover:bg-gray-900/40'
                       }`}
-                      style={isOptimalTime ? {
-                        boxShadow: isActive 
-                          ? `0 0 20px var(--${glowColor}-glow, rgba(234, 179, 8, 0.4))` 
-                          : `0 0 12px var(--${glowColor}-glow, rgba(234, 179, 8, 0.2))`
-                      } : undefined}
                       data-testid={`mission-tab-${mission.id}`}
                     >
                       <div className="flex flex-col items-center gap-0.5">

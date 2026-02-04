@@ -306,7 +306,7 @@ export function StockTable({
                 Chart
               </TableHead>
               <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <span className="hidden sm:inline">ADD / VIEW</span>
+                <span className="hidden sm:inline">+ / SUMMARY</span>
                 <span className="sm:hidden">+</span>
               </TableHead>
             </TableRow>
@@ -411,8 +411,8 @@ export function StockTable({
                           e.stopPropagation();
                           onViewTechnicalPlay(stock);
                         }}
-                        data-testid={`view-btn-${stock.symbol}`}
-                        title="View Technical Play"
+                        data-testid={`summary-btn-${stock.symbol}`}
+                        title="AI Summary"
                       >
                         <Eye className="h-4 w-4" />
                       </Button>

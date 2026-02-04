@@ -269,6 +269,104 @@ Respond ONLY with valid JSON in this exact format:
     }
   });
 
+  // AI-powered stock summary with movement analysis and targets
+  app.get("/api/stock-summary/:symbol", async (req, res) => {
+    try {
+      const symbol = req.params.symbol.toUpperCase().trim();
+      if (!symbol || symbol.length > 10) {
+        return res.status(400).json({ error: "Invalid symbol" });
+      }
+
+      // Fetch stock data and news
+      const stock = await finnhubService.getQuote(symbol);
+      if (!stock) {
+        return res.status(404).json({ error: "Stock not found" });
+      }
+
+      const allNews = await finnhubService.fetchMarketNews();
+      const stockNews = allNews.filter(n => n.symbol.toUpperCase() === symbol);
+
+      // Generate AI summary
+      console.log(`[StockSummary] Generating AI summary for ${symbol}...`);
+      
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert stock analyst providing concise, actionable insights for day traders.
+
+Analyze the provided stock data and generate a comprehensive summary including:
+1. Why the stock is moving today (catalyst, news, market conditions)
+2. Key technical levels (support, resistance, targets)
+3. Trading recommendation (buy zones, risk levels)
+
+Be specific with price levels based on the current price. Keep it concise but actionable.
+
+Respond ONLY with valid JSON in this exact format:
+{
+  "movementReason": "Brief explanation of why the stock is moving today",
+  "sentiment": "bullish" | "bearish" | "neutral",
+  "keyLevels": {
+    "support": 0.00,
+    "resistance": 0.00,
+    "target1": 0.00,
+    "target2": 0.00,
+    "stopLoss": 0.00
+  },
+  "tradingInsight": "1-2 sentence trading recommendation",
+  "riskLevel": "LOW" | "MEDIUM" | "HIGH",
+  "catalysts": ["catalyst1", "catalyst2"]
+}`
+          },
+          {
+            role: "user",
+            content: `Analyze this stock:
+
+Symbol: ${stock.symbol}
+Name: ${stock.name}
+Current Price: $${stock.price.toFixed(2)}
+Change: ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%
+Volume: ${stock.volume.toLocaleString()}
+Relative Volume: ${stock.relativeVolume}x
+Market Cap: $${(stock.marketCap / 1000000000).toFixed(2)}B
+
+Recent News:
+${stockNews.length > 0 ? stockNews.map(n => `- ${n.headline} (${n.sentiment})`).join('\n') : 'No specific news available'}
+
+Generate a trading summary with key levels and insights.`
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_completion_tokens: 512
+      });
+
+      const content = completion.choices[0]?.message?.content;
+      if (!content) {
+        throw new Error("No response from AI");
+      }
+
+      const aiSummary = JSON.parse(content);
+      
+      res.json({
+        symbol: stock.symbol,
+        name: stock.name,
+        price: stock.price,
+        change: stock.change,
+        changePercent: stock.changePercent,
+        volume: stock.volume,
+        relativeVolume: stock.relativeVolume,
+        marketCap: stock.marketCap,
+        ...aiSummary,
+        news: stockNews.slice(0, 3),
+        generatedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Stock summary error:", error);
+      res.status(500).json({ error: "Failed to generate stock summary" });
+    }
+  });
+
   // Search for any stock by symbol
   app.get("/api/search/:symbol", async (req, res) => {
     try {

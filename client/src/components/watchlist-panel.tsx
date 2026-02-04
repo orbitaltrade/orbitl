@@ -114,7 +114,7 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
             </div>
           </div>
           <div className="space-y-1">
-          {items.slice(0, 4).map((item) => {
+          {items.slice(0, 8).map((item) => {
             const isPositive = item.stock.changePercent >= 0;
 
             return (

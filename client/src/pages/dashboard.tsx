@@ -358,11 +358,16 @@ export default function Dashboard() {
           {/* Left Column: Mission Selection + Results */}
           <div className="lg:col-span-2 space-y-2 sm:space-y-4">
             {/* Mission Control */}
-            <div className="p-3 bg-black rounded-lg border border-border">
-              <div className="mb-2 text-[10px] text-muted-foreground uppercase tracking-widest">
-                Choose a Mission Profile
+            <div className="p-4 bg-black rounded-lg border border-border">
+              <div className="mb-2 text-xs text-gray-400 uppercase tracking-widest flex justify-between">
+                <span>Choose a Mission Profile</span>
+                {currentMission && (
+                  <span className="text-blue-400 animate-pulse">
+                    Current Target: {currentMission.label}
+                  </span>
+                )}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3">
                 {MISSIONS.map((mission) => {
                   const isActive = selectedPack === mission.id;
                   
@@ -373,24 +378,32 @@ export default function Dashboard() {
                         setScanMode("mission");
                         setSelectedPack(mission.id);
                       }}
-                      className={`flex items-center gap-2 px-3 py-2 border rounded transition-all duration-300 ${
+                      className={`flex flex-col items-start gap-1 px-4 py-3 border rounded transition-all duration-300 min-w-[180px] ${
                         isActive 
-                          ? `${mission.borderColor} bg-gray-900` 
-                          : 'border-gray-800 hover:border-gray-600'
+                          ? `${mission.borderColor} bg-gray-900 bg-opacity-80` 
+                          : 'border-gray-800 hover:border-gray-700 bg-gray-900 bg-opacity-30'
                       }`}
                       data-testid={`mission-card-${mission.id}`}
                     >
-                      <span className={`font-bold text-xs tracking-wider ${isActive ? 'text-white' : 'text-gray-300'}`}>
-                        {mission.label}
-                      </span>
-                      <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-opacity-10 bg-gray-500 ${mission.colorClass}`}>
-                        {mission.riskLabel}
-                      </span>
+                      <div className="flex justify-between w-full items-center">
+                        <span className={`font-bold tracking-wider ${isActive ? 'text-white' : 'text-gray-300'}`}>
+                          {mission.label}
+                        </span>
+                        <span className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-opacity-10 bg-gray-500 ${mission.colorClass}`}>
+                          {mission.riskLabel}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1 mt-1">
+                        <span className="text-gray-500 text-[10px]">⏱</span>
+                        <span className={`text-[10px] font-medium ${isActive ? 'text-blue-300' : 'text-gray-500'}`}>
+                          {mission.bestTime}
+                        </span>
+                      </div>
                     </button>
                   );
                 })}
               </div>
-              <div className="mt-3 h-5 text-xs text-muted-foreground">
+              <div className="mt-4 h-6 text-sm text-gray-400 pl-1 border-l-2 border-gray-700">
                 {currentMission 
                   ? currentMission.description 
                   : "Select a mission to view flight parameters..."}

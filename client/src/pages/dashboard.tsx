@@ -25,6 +25,39 @@ import type {
   AiInsight
 } from "@shared/schema";
 
+function isMissionOptimalTime(bestTime: string): boolean {
+  if (bestTime === "All day") return true;
+  
+  const now = new Date();
+  const etOffset = -5; // EST offset from UTC (adjust for EDT if needed)
+  const utcHours = now.getUTCHours();
+  const utcMinutes = now.getUTCMinutes();
+  const etHours = (utcHours + etOffset + 24) % 24;
+  const currentMinutes = etHours * 60 + utcMinutes;
+  
+  // Parse time range like "9:30 AM - 10:30 AM ET" or "4:00 AM - 9:30 AM ET"
+  const timeMatch = bestTime.match(/(\d{1,2}):(\d{2})\s*(AM|PM)\s*-\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if (!timeMatch) return false;
+  
+  let startHour = parseInt(timeMatch[1]);
+  const startMin = parseInt(timeMatch[2]);
+  const startPeriod = timeMatch[3].toUpperCase();
+  let endHour = parseInt(timeMatch[4]);
+  const endMin = parseInt(timeMatch[5]);
+  const endPeriod = timeMatch[6].toUpperCase();
+  
+  // Convert to 24-hour format
+  if (startPeriod === "PM" && startHour !== 12) startHour += 12;
+  if (startPeriod === "AM" && startHour === 12) startHour = 0;
+  if (endPeriod === "PM" && endHour !== 12) endHour += 12;
+  if (endPeriod === "AM" && endHour === 12) endHour = 0;
+  
+  const startMinutes = startHour * 60 + startMin;
+  const endMinutes = endHour * 60 + endMin;
+  
+  return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
+}
+
 export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
@@ -357,19 +390,14 @@ export default function Dashboard() {
         <div className="grid gap-2 sm:gap-4 lg:grid-cols-3">
           {/* Left Column: Mission Selection + Results */}
           <div className="lg:col-span-2 space-y-2 sm:space-y-4">
-            {/* Mission Control */}
-            <div className="p-4 bg-black rounded-lg border border-border">
-              <div className="mb-2 text-xs text-gray-400 uppercase tracking-widest flex justify-between">
-                <span>Choose a Mission Profile</span>
-                {currentMission && (
-                  <span className="text-blue-400 animate-pulse">
-                    Current Target: {currentMission.label}
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-3">
+            {/* Mission Control - Tab Style */}
+            <div className="bg-black rounded-lg border border-border overflow-hidden">
+              {/* Tab Headers */}
+              <div className="flex overflow-x-auto scrollbar-hide border-b border-gray-800">
                 {MISSIONS.map((mission) => {
                   const isActive = selectedPack === mission.id;
+                  const isOptimalTime = isMissionOptimalTime(mission.bestTime);
+                  const glowColor = mission.borderColor.replace('border-', '');
                   
                   return (
                     <button
@@ -378,35 +406,56 @@ export default function Dashboard() {
                         setScanMode("mission");
                         setSelectedPack(mission.id);
                       }}
-                      className={`flex flex-col items-start gap-1 px-4 py-3 border rounded transition-all duration-300 min-w-[180px] ${
+                      className={`relative flex-shrink-0 px-4 py-3 transition-all duration-300 border-b-2 ${
                         isActive 
-                          ? `${mission.borderColor} bg-gray-900 bg-opacity-80` 
-                          : 'border-gray-800 hover:border-gray-700 bg-gray-900 bg-opacity-30'
-                      }`}
-                      data-testid={`mission-card-${mission.id}`}
+                          ? `${mission.borderColor} bg-gray-900/80` 
+                          : 'border-transparent hover:bg-gray-900/40'
+                      } ${isOptimalTime && !isActive ? 'animate-pulse' : ''}`}
+                      style={isOptimalTime ? {
+                        boxShadow: isActive 
+                          ? `0 0 20px var(--${glowColor}-glow, rgba(234, 179, 8, 0.4))` 
+                          : `0 0 12px var(--${glowColor}-glow, rgba(234, 179, 8, 0.2))`
+                      } : undefined}
+                      data-testid={`mission-tab-${mission.id}`}
                     >
-                      <div className="flex justify-between w-full items-center">
-                        <span className={`font-bold tracking-wider ${isActive ? 'text-white' : 'text-gray-300'}`}>
+                      <div className="flex items-center gap-2">
+                        <span className={`font-bold text-sm tracking-wide ${isActive ? 'text-white' : 'text-gray-400'}`}>
                           {mission.label}
                         </span>
-                        <span className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-opacity-10 bg-gray-500 ${mission.colorClass}`}>
+                        <span className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded ${mission.colorClass} ${isActive ? 'bg-white/10' : 'bg-gray-800'}`}>
                           {mission.riskLabel}
                         </span>
-                      </div>
-                      <div className="flex items-center gap-1 mt-1">
-                        <span className="text-gray-500 text-[10px]">⏱</span>
-                        <span className={`text-[10px] font-medium ${isActive ? 'text-blue-300' : 'text-gray-500'}`}>
-                          {mission.bestTime}
-                        </span>
+                        {isOptimalTime && (
+                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Optimal trading hours" />
+                        )}
                       </div>
                     </button>
                   );
                 })}
               </div>
-              <div className="mt-4 h-6 text-sm text-gray-400 pl-1 border-l-2 border-gray-700">
-                {currentMission 
-                  ? currentMission.description 
-                  : "Select a mission to view flight parameters..."}
+              
+              {/* Selected Mission Details */}
+              <div className="p-4">
+                {currentMission ? (
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <p className="text-sm text-gray-300">{currentMission.description}</p>
+                      <div className="flex items-center gap-4 mt-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-gray-500 text-xs">Best Time:</span>
+                          <span className={`text-xs font-medium ${isMissionOptimalTime(currentMission.bestTime) ? 'text-emerald-400' : 'text-gray-400'}`}>
+                            {currentMission.bestTime}
+                          </span>
+                          {isMissionOptimalTime(currentMission.bestTime) && (
+                            <span className="text-[10px] text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">ACTIVE NOW</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-gray-500">Select a mission profile above to view details...</p>
+                )}
               </div>
             </div>
               <FlightCommander 

@@ -481,7 +481,7 @@ export default function Dashboard() {
                         setScanMode("mission");
                         setSelectedPack(mission.id);
                       }}
-                      className={`relative flex-shrink-0 px-4 py-3 transition-all duration-300 border-b-2 ${
+                      className={`relative flex-shrink-0 px-3 py-2 transition-all duration-300 border-b-2 ${
                         isActive 
                           ? `${mission.borderColor} bg-gray-900/80` 
                           : 'border-transparent hover:bg-gray-900/40'
@@ -493,16 +493,18 @@ export default function Dashboard() {
                       } : undefined}
                       data-testid={`mission-tab-${mission.id}`}
                     >
-                      <div className="flex items-center gap-2">
-                        <span className={`font-bold text-sm tracking-wide ${isActive ? 'text-white' : 'text-gray-400'}`}>
-                          {mission.label}
-                        </span>
-                        <span className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded ${mission.colorClass} ${isActive ? 'bg-white/10' : 'bg-gray-800'}`}>
+                      <div className="flex flex-col items-center gap-0.5">
+                        <div className="flex items-center gap-1">
+                          <span className={`font-bold text-xs tracking-wide ${isActive ? 'text-white' : 'text-gray-400'}`}>
+                            {mission.label}
+                          </span>
+                          {isOptimalTime && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" title="Optimal trading hours" />
+                          )}
+                        </div>
+                        <span className={`text-[8px] font-mono uppercase px-1 py-0.5 rounded ${mission.colorClass} ${isActive ? 'bg-white/10' : 'bg-gray-800'}`}>
                           {mission.riskLabel}
                         </span>
-                        {isOptimalTime && (
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Optimal trading hours" />
-                        )}
                       </div>
                     </button>
                   );

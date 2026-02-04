@@ -468,7 +468,7 @@ export default function Dashboard() {
             {/* Mission Control - Tab Style */}
             <div className="bg-black rounded-lg border border-border overflow-hidden">
               {/* Tab Headers */}
-              <div className="flex overflow-x-auto scrollbar-hide border-b border-gray-800">
+              <div className="flex overflow-x-auto scrollbar-hide border-b border-gray-800 justify-evenly">
                 {MISSIONS.map((mission) => {
                   const isActive = selectedPack === mission.id;
                   const isOptimalTime = isMissionOptimalTime(mission.bestTime);

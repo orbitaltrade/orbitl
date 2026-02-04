@@ -106,15 +106,36 @@ export function WatchlistPanel({ items, onRemove, onSelect, onClearAll, pinnedSy
           </div>
 
           <div className="flex items-center justify-between text-[10px] text-muted-foreground uppercase tracking-wide px-2 mb-1">
-            <span>Symbol</span>
+            <span 
+              className="cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
+              onClick={() => handleSort("symbol")}
+              data-testid="watchlist-sort-symbol"
+            >
+              Symbol
+              {sortField === "symbol" && <ArrowUpDown className="h-2.5 w-2.5 text-primary" />}
+            </span>
             <div className="flex items-center gap-3">
-              <span>Price</span>
-              <span>Change</span>
+              <span 
+                className="cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
+                onClick={() => handleSort("price")}
+                data-testid="watchlist-sort-price"
+              >
+                Price
+                {sortField === "price" && <ArrowUpDown className="h-2.5 w-2.5 text-primary" />}
+              </span>
+              <span 
+                className="cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
+                onClick={() => handleSort("change")}
+                data-testid="watchlist-sort-change"
+              >
+                Change
+                {sortField === "change" && <ArrowUpDown className="h-2.5 w-2.5 text-primary" />}
+              </span>
               <span className="w-8"></span>
             </div>
           </div>
           <div className="space-y-1">
-          {items.slice(0, 8).map((item) => {
+          {sortedItems.slice(0, 8).map((item) => {
             const isPositive = item.stock.changePercent >= 0;
 
             return (

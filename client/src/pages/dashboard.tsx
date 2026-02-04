@@ -363,7 +363,7 @@ export default function Dashboard() {
           <div className="flex items-center gap-2">
             {/* Phase Icon + Status Text - Left */}
             {status.phase === "closed" ? (
-              <svg viewBox="0 0 32 32" className="h-5 w-5 animate-pulse">
+              <svg viewBox="0 0 32 32" className="h-5 w-5">
                 <path
                   d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
                   fill="#F7B500"
@@ -448,7 +448,7 @@ export default function Dashboard() {
               <span className="text-xs text-muted-foreground uppercase tracking-wide">
                 {status.phase === "closed" ? "Countdown to Open" : "Countdown to Close"}
               </span>
-              <span className="font-mono text-base font-bold text-primary animate-pulse">{localCountdown || status.timeRemaining}</span>
+              <span className="font-mono text-base font-bold text-primary">{localCountdown || status.timeRemaining}</span>
             </div>
             <button
               onClick={() => cyclePhaseMutation.mutate()}
@@ -456,7 +456,7 @@ export default function Dashboard() {
               title="Cycle market phase (demo)"
               data-testid="button-cycle-phase"
             >
-              <div className={`h-2 w-2 rounded-full ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500 animate-pulse" : status.phase === "orbit" ? "bg-blue-500" : status.phase === "reentry" ? "bg-rose-500" : "bg-primary"}`} />
+              <div className={`h-2 w-2 rounded-full ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500" : status.phase === "orbit" ? "bg-blue-500" : status.phase === "reentry" ? "bg-rose-500" : "bg-primary"}`} />
             </button>
           </div>
         </div>

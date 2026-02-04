@@ -5,7 +5,6 @@ import { FlightCommander } from "@/components/flight-commander";
 import { StockTable } from "@/components/stock-table";
 import { StockSearch } from "@/components/stock-search";
 import { WatchlistPanel } from "@/components/watchlist-panel";
-import { TopMoonshots } from "@/components/top-moonshots";
 import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
@@ -25,21 +24,6 @@ import type {
   AiInsight
 } from "@shared/schema";
 
-interface GeneratedMoonshot {
-  symbol: string;
-  reasoning: string;
-  confidence: "HIGH" | "MEDIUM" | "LOW";
-  potentialUpside: string;
-  technicalSetup?: string;
-  stock: Stock;
-}
-
-interface GenerateMoonshotsResponse {
-  moonshots: GeneratedMoonshot[];
-  generatedAt: string;
-  totalAnalyzed: number;
-}
-
 export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
@@ -51,8 +35,6 @@ export default function Dashboard() {
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [scanResults, setScanResults] = useState<GeneratedMoonshot[] | null>(null);
-  const [scanTimestamp, setScanTimestamp] = useState<string | null>(null);
   const [searchedStocks, setSearchedStocks] = useState<Stock[]>([]);
   const [localCountdown, setLocalCountdown] = useState<string | null>(null);
 
@@ -154,29 +136,6 @@ export default function Dashboard() {
     },
   });
 
-  // AI Scanner mutation
-  const scanMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/generate-moonshots");
-      return res.json() as Promise<GenerateMoonshotsResponse>;
-    },
-    onSuccess: (data) => {
-      setScanResults(data.moonshots);
-      setScanTimestamp(data.generatedAt);
-      toast({
-        title: "Scan Complete",
-        description: `Found ${data.moonshots.length} high-potential opportunities.`,
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Scan Failed",
-        description: "Unable to scan stocks. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
   // Flight Commander uses selected stock or pack's top stock
   // If a pack is selected but has no stocks, show "no missions available"
   const packHasNoStocks = selectedPack && stocks.length === 0;
@@ -275,10 +234,6 @@ export default function Dashboard() {
 
   const handleSelectStock = useCallback((stock: Stock) => {
     setSelectedStock(stock);
-  }, []);
-
-  const handleMoonshotSelect = useCallback((stock: Stock) => {
-    setTechnicalPlayStock(stock);
   }, []);
 
   const defaultStatus: MarketStatus = {
@@ -452,8 +407,8 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Right Column: Search + AI Picks + Watchlist */}
-            <div className="space-y-2 sm:space-y-4">
+            {/* Right Column: Search + Watchlist */}
+            <div className="space-y-2 sm:space-y-4 pb-16 sm:pb-14">
               {/* Search Bar */}
               <div>
                 <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-2">Search for any stock:</p>
@@ -462,90 +417,6 @@ export default function Dashboard() {
                     setSearchedStocks(prev => [stock, ...prev]);
                   }
                 }} />
-              </div>
-              
-              {/* AI Picks Panel */}
-              <div className="rounded-lg border border-border bg-black p-2 sm:p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-bold text-primary uppercase tracking-wide flex items-center gap-1">
-                    <svg viewBox="0 0 32 32" className="h-3 w-3">
-                      <path
-                        d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
-                        fill="currentColor"
-                      />
-                    </svg>
-                    MOONSHOTS
-                  </h3>
-                  <button
-                    onClick={() => scanMutation.mutate()}
-                    disabled={scanMutation.isPending}
-                    className="text-[10px] font-semibold px-2 py-1 rounded bg-primary/20 text-primary hover-elevate transition-all"
-                    data-testid="button-scan-stocks"
-                  >
-                    <span className="animate-pulse">{scanMutation.isPending ? "SCANNING..." : "SCAN"}</span>
-                  </button>
-                </div>
-                
-                {scanMutation.isPending ? (
-                  <div className="text-center py-4">
-                    <div className="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full mx-auto mb-2" />
-                    <p className="text-xs text-muted-foreground">Analyzing stocks...</p>
-                  </div>
-                ) : scanResults && scanResults.length > 0 ? (
-                  <div>
-                    <div className="flex items-center justify-between px-2 py-1 text-[10px] text-muted-foreground uppercase tracking-wide border-b border-border bg-black sticky top-0 z-10">
-                      <div className="flex items-center gap-2">
-                        <span className="w-4">#</span>
-                        <span>Symbol</span>
-                        <span className="ml-1">Signal</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span>Setup</span>
-                        <span>Target</span>
-                      </div>
-                    </div>
-                    <div className="space-y-2 max-h-[180px] overflow-y-auto">
-                    {scanResults.map((result, idx) => (
-                      <div 
-                        key={idx}
-                        className="flex items-center justify-between p-2 rounded bg-slate-800 hover-elevate cursor-pointer"
-                        onClick={() => {
-                          const stock = allStocks.find(s => s.symbol === result.symbol);
-                          if (stock) handleViewTechnicalPlay(stock);
-                        }}
-                      >
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                          <span className="w-4 text-xs text-muted-foreground">{idx + 1}</span>
-                          <span className="font-bold text-sm text-foreground">{result.symbol}</span>
-                          <span 
-                            className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                            style={{
-                              backgroundColor: result.confidence === "HIGH" ? "rgba(34, 197, 94, 0.2)" : 
-                                               result.confidence === "MEDIUM" ? "rgba(234, 179, 8, 0.2)" : "rgba(239, 68, 68, 0.2)",
-                              color: result.confidence === "HIGH" ? "#22c55e" : 
-                                     result.confidence === "MEDIUM" ? "#eab308" : "#ef4444"
-                            }}
-                          >
-                            {result.confidence}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="text-[10px] text-muted-foreground truncate max-w-[80px]" title={result.technicalSetup}>
-                            {result.technicalSetup || "—"}
-                          </span>
-                          <span className="text-xs font-semibold text-emerald-400 w-10 text-right">
-                            {result.potentialUpside}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted-foreground text-center py-4">
-                    Click SCAN to find AI opportunities
-                  </p>
-                )}
               </div>
 
               {/* Watchlist */}

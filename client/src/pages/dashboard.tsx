@@ -66,6 +66,7 @@ export default function Dashboard() {
   const [selectedPack, setSelectedPack] = useState<string | null>(null);
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
+  const [modalMode, setModalMode] = useState<"chart" | "summary">("summary");
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -285,6 +286,12 @@ export default function Dashboard() {
   }, []);
 
   const handleViewTechnicalPlay = useCallback((stock: Stock) => {
+    setModalMode("summary");
+    setTechnicalPlayStock(stock);
+  }, []);
+
+  const handleViewChart = useCallback((stock: Stock) => {
+    setModalMode("chart");
     setTechnicalPlayStock(stock);
   }, []);
 
@@ -486,6 +493,7 @@ export default function Dashboard() {
                     onToggleWatchlist={handleToggleWatchlist}
                     onSelect={handleViewTechnicalPlay}
                     onViewTechnicalPlay={handleViewTechnicalPlay}
+                    onViewChart={handleViewChart}
                     isLoading={isStocksLoading}
                     selectedPackName={currentMission?.label}
                     selectedPackColor={currentMission?.borderColor.replace('border-', '')}
@@ -537,6 +545,7 @@ export default function Dashboard() {
         stock={technicalPlayStock}
         isOpen={technicalPlayStock !== null}
         onClose={() => setTechnicalPlayStock(null)}
+        mode={modalMode}
       />
     </div>
   );

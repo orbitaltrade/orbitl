@@ -41,12 +41,13 @@ interface ChartModalProps {
   stock: Stock | null;
   isOpen: boolean;
   onClose: () => void;
+  mode?: "chart" | "summary";
 }
 
-export function ChartModal({ stock, isOpen, onClose }: ChartModalProps) {
+export function ChartModal({ stock, isOpen, onClose, mode = "summary" }: ChartModalProps) {
   const { data: summary, isLoading: isSummaryLoading } = useQuery<StockSummary>({
     queryKey: ["/api/stock-summary", stock?.symbol],
-    enabled: isOpen && !!stock,
+    enabled: isOpen && !!stock && mode === "summary",
   });
 
   useEffect(() => {
@@ -129,21 +130,22 @@ export function ChartModal({ stock, isOpen, onClose }: ChartModalProps) {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-0">
-          {/* Left: Chart */}
-          <div className="border-r border-border">
+        <div>
+          {/* Chart Mode */}
+          {mode === "chart" && (
             <iframe
               src={`https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${stock.symbol}&interval=D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=f1f3f6&studies=[]&theme=dark&style=1&timezone=America%2FNew_York&withdateranges=1&showpopupbutton=0&studies_overrides={}&overrides={}&enabled_features=[]&disabled_features=[]&locale=en&utm_source=&utm_medium=widget&utm_campaign=chart`}
-              className="w-full h-[400px]"
+              className="w-full h-[450px]"
               frameBorder="0"
               allowTransparency={true}
               scrolling="no"
               data-testid="tradingview-chart-iframe"
             />
-          </div>
+          )}
 
-          {/* Right: AI Summary */}
-          <div className="p-4 space-y-4 max-h-[400px] overflow-y-auto">
+          {/* Summary Mode */}
+          {mode === "summary" && (
+          <div className="p-4 space-y-4 max-h-[500px] overflow-y-auto">
             {isSummaryLoading ? (
               <div className="flex flex-col items-center justify-center h-full gap-3 py-8">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -273,6 +275,7 @@ export function ChartModal({ stock, isOpen, onClose }: ChartModalProps) {
               </div>
             )}
           </div>
+          )}
         </div>
       </Card>
     </div>

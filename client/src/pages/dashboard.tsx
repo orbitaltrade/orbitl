@@ -496,7 +496,7 @@ export default function Dashboard() {
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Optimal trading hours" />
                           )}
                         </div>
-                        <span className={`text-[8px] font-mono uppercase px-1 py-0.5 rounded ${mission.colorClass} ${isActive ? 'bg-white/10' : 'bg-gray-800'}`} style={{ textShadow: 'none', boxShadow: 'none' }}>
+                        <span className={`text-[8px] font-medium uppercase tracking-wide ${mission.colorClass}`}>
                           {mission.riskLabel}
                         </span>
                       </div>

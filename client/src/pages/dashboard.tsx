@@ -408,7 +408,7 @@ export default function Dashboard() {
             </div>
 
             {/* Right Column: Search + Watchlist */}
-            <div className="space-y-2 sm:space-y-4 pb-16 sm:pb-14">
+            <div className="space-y-2 sm:space-y-4 pb-20 sm:pb-16">
               {/* Search Bar */}
               <div>
                 <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-2">Search for any stock:</p>

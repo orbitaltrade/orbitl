@@ -485,7 +485,7 @@ export default function Dashboard() {
                         isActive 
                           ? `${mission.borderColor} bg-gray-900/80` 
                           : 'border-transparent hover:bg-gray-900/40'
-                      } ${isOptimalTime && !isActive ? 'animate-pulse' : ''}`}
+                      }`}
                       style={isOptimalTime ? {
                         boxShadow: isActive 
                           ? `0 0 20px var(--${glowColor}-glow, rgba(234, 179, 8, 0.4))` 
@@ -499,7 +499,7 @@ export default function Dashboard() {
                             {mission.label}
                           </span>
                           {isOptimalTime && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" title="Optimal trading hours" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Optimal trading hours" />
                           )}
                         </div>
                         <span className={`text-[8px] font-mono uppercase px-1 py-0.5 rounded ${mission.colorClass} ${isActive ? 'bg-white/10' : 'bg-gray-800'}`}>

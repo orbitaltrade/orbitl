@@ -484,7 +484,7 @@ export default function Dashboard() {
                     marketPhase={status.phase}
                     watchlist={watchlistSymbols}
                     onToggleWatchlist={handleToggleWatchlist}
-                    onSelect={handleSelectStock}
+                    onSelect={handleViewTechnicalPlay}
                     onViewTechnicalPlay={handleViewTechnicalPlay}
                     isLoading={isStocksLoading}
                     selectedPackName={currentMission?.label}

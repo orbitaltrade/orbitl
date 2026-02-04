@@ -527,11 +527,21 @@ class FinnhubService {
           };
         })
         .filter((item): item is NonNullable<typeof item> => item !== null)
-        .sort((a, b) => b.datetime - a.datetime)
-        .slice(0, 15);
+        .sort((a, b) => b.datetime - a.datetime);
 
-      console.log(`[Finnhub] Filtered to ${stockNews.length} stock movement news`);
-      return stockNews;
+      // Deduplicate by headline to avoid showing same news multiple times
+      const seenHeadlines = new Set<string>();
+      const uniqueNews = stockNews.filter(item => {
+        const normalizedHeadline = item.headline.toLowerCase().trim();
+        if (seenHeadlines.has(normalizedHeadline)) {
+          return false;
+        }
+        seenHeadlines.add(normalizedHeadline);
+        return true;
+      }).slice(0, 15);
+
+      console.log(`[Finnhub] Filtered to ${uniqueNews.length} unique stock movement news`);
+      return uniqueNews;
     } catch (error) {
       console.error("[Finnhub] News fetch error:", error);
       return [];
@@ -540,11 +550,14 @@ class FinnhubService {
 
   private extractSymbols(text: string): string[] {
     const knownSymbols = ["NVDA", "TSLA", "AAPL", "AMD", "META", "GOOGL", "MSFT", "AMZN", "NFLX", "DIS", 
-      "COIN", "GME", "AMC", "SPCE", "BB", "PLTR", "NIO", "LCID", "RIVN", "SOFI"];
+      "COIN", "GME", "AMC", "SPCE", "BB", "PLTR", "NIO", "LCID", "RIVN", "SOFI", "AST", "RIOT", "MARA"];
     
     const found: string[] = [];
+    const upperText = text.toUpperCase();
+    
     for (const sym of knownSymbols) {
-      if (text.toUpperCase().includes(sym)) {
+      const regex = new RegExp(`\\b${sym}\\b`);
+      if (regex.test(upperText)) {
         found.push(sym);
       }
     }

@@ -58,6 +58,41 @@ function isMissionOptimalTime(bestTime: string): boolean {
   return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
 }
 
+// Get current optimal missions based on time
+function getOptimalMissions(): Mission[] {
+  return MISSIONS.filter(mission => isMissionOptimalTime(mission.bestTime));
+}
+
+// Get recommended time frame label based on current ET time
+function getCurrentTimeFrame(): { label: string; missions: Mission[] } {
+  const now = new Date();
+  const etOffset = -5;
+  const utcHours = now.getUTCHours();
+  const etHours = (utcHours + etOffset + 24) % 24;
+  const currentMinutes = etHours * 60 + now.getUTCMinutes();
+  
+  // Time frames in minutes from midnight
+  const preMarketStart = 4 * 60; // 4:00 AM
+  const marketOpen = 9 * 60 + 30; // 9:30 AM
+  const midDay = 11 * 60; // 11:00 AM
+  const afternoon = 14 * 60; // 2:00 PM
+  const marketClose = 16 * 60; // 4:00 PM
+  
+  const optimalMissions = getOptimalMissions();
+  
+  if (currentMinutes >= preMarketStart && currentMinutes < marketOpen) {
+    return { label: "Pre-Market", missions: optimalMissions };
+  } else if (currentMinutes >= marketOpen && currentMinutes < midDay) {
+    return { label: "Market Open", missions: optimalMissions };
+  } else if (currentMinutes >= midDay && currentMinutes < afternoon) {
+    return { label: "Mid-Day", missions: optimalMissions };
+  } else if (currentMinutes >= afternoon && currentMinutes < marketClose) {
+    return { label: "Power Hour", missions: optimalMissions };
+  } else {
+    return { label: "After Hours", missions: optimalMissions };
+  }
+}
+
 export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
@@ -373,6 +408,39 @@ export default function Dashboard() {
               <span className="text-base font-bold text-primary">{status.statusText}</span>
             </div>
           </div>
+
+          {/* Recommended Missions - Center (hidden on mobile) */}
+          {(() => {
+            const timeFrame = getCurrentTimeFrame();
+            const topMissions = timeFrame.missions.slice(0, 3);
+            return (
+              <div className="hidden md:flex items-center gap-3 px-4 border-l border-r border-slate-700/50" data-testid="recommended-missions">
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Optimal Now</span>
+                  <span className="text-xs font-medium text-slate-400">{timeFrame.label}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {topMissions.length > 0 ? (
+                    topMissions.map((mission) => (
+                      <button
+                        key={mission.id}
+                        onClick={() => {
+                          setScanMode("mission");
+                          setSelectedPack(mission.id);
+                        }}
+                        className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide transition-all ${mission.colorClass} bg-slate-800/60 hover:bg-slate-700/80 border border-slate-700/50`}
+                        data-testid={`recommended-mission-${mission.id}`}
+                      >
+                        {mission.label}
+                      </button>
+                    ))
+                  ) : (
+                    <span className="text-[10px] text-slate-500 italic">Markets closed</span>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
           
           {/* Timer - Right */}
           <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">

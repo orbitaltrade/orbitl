@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { MISSIONS, type Mission, type MissionCriteria } from "@/constants/missions";
 import type { 
   MarketStatus, 
   Stock, 
@@ -136,10 +137,32 @@ export default function Dashboard() {
     },
   });
 
+  // Filter stocks by mission criteria
+  const filterStocksByCriteria = useCallback((stockList: Stock[], criteria: MissionCriteria): Stock[] => {
+    return stockList.filter(stock => {
+      if (criteria.minPrice !== undefined && stock.price < criteria.minPrice) return false;
+      if (criteria.maxPrice !== undefined && stock.price > criteria.maxPrice) return false;
+      if (criteria.minChange !== undefined && stock.changePercent < criteria.minChange) return false;
+      if (criteria.maxChange !== undefined && stock.changePercent > criteria.maxChange) return false;
+      if (criteria.minVolume !== undefined && stock.volume < criteria.minVolume) return false;
+      if (criteria.maxVolume !== undefined && stock.volume > criteria.maxVolume) return false;
+      if (criteria.minRelativeVolume !== undefined && stock.relativeVolume < criteria.minRelativeVolume) return false;
+      if (criteria.minMarketCap !== undefined && stock.marketCap < criteria.minMarketCap) return false;
+      if (criteria.maxMarketCap !== undefined && stock.marketCap > criteria.maxMarketCap) return false;
+      return true;
+    });
+  }, []);
+
+  // Get current mission and filtered stocks
+  const currentMission = MISSIONS.find(m => m.id === selectedPack);
+  const filteredStocks = currentMission 
+    ? filterStocksByCriteria(allStocks, currentMission.criteria)
+    : stocks;
+
   // Flight Commander uses selected stock or pack's top stock
   // If a pack is selected but has no stocks, show "no missions available"
-  const packHasNoStocks = selectedPack && stocks.length === 0;
-  const topStockForInsight = stocks.length > 0 ? stocks[0] : null;
+  const packHasNoStocks = selectedPack && filteredStocks.length === 0;
+  const topStockForInsight = filteredStocks.length > 0 ? filteredStocks[0] : null;
   // Use user-selected stock if available, otherwise use top stock from pack
   const insightStock = selectedStock || topStockForInsight;
   const insightStockSymbol = insightStock?.symbol || null;
@@ -334,49 +357,51 @@ export default function Dashboard() {
         <div className="grid gap-2 sm:gap-4 lg:grid-cols-3">
           {/* Left Column: Mission Selection + Results */}
           <div className="lg:col-span-2 space-y-2 sm:space-y-4">
-            {/* Mission Pack Cards */}
-            <div>
-              <span className="text-[10px] text-muted-foreground uppercase tracking-wide ml-1">Choose a Mission</span>
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 ml-0 sm:ml-4 mt-2">
-                {missionPacks.map((pack) => {
-                  const riskLevels: Record<string, number> = { preflight: 2, lotto: 4, bluechip: 3, squeeze: 2, safe: 1, landing: 3 };
-                  const riskLevel = riskLevels[pack.id] || 1;
-                  const riskColor = riskLevel === 1 ? '#22c55e' : riskLevel === 2 ? '#eab308' : riskLevel === 3 ? '#f97316' : '#dc2626';
-                  const riskText = riskLevel === 1 ? 'LOW RISK' : riskLevel === 2 ? 'MODERATE' : riskLevel === 3 ? 'HIGH RISK' : 'VOLATILE';
-                  const isSelected = selectedPack === pack.id;
+            {/* Mission Control */}
+            <div className="p-3 bg-black rounded-lg border border-border">
+              <div className="mb-2 text-[10px] text-muted-foreground uppercase tracking-widest">
+                Choose a Mission Profile
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {MISSIONS.map((mission) => {
+                  const isActive = selectedPack === mission.id;
                   
                   return (
                     <button
-                      key={pack.id}
+                      key={mission.id}
                       onClick={() => {
                         setScanMode("mission");
-                        setSelectedPack(pack.id);
+                        setSelectedPack(mission.id);
                       }}
-                      className={`px-2 py-1.5 rounded border text-xs font-medium transition-all ${
-                        isSelected 
-                          ? 'bg-primary/20 border-primary' 
-                          : 'bg-black border-border hover:border-primary/50'
+                      className={`flex items-center gap-2 px-3 py-2 border rounded transition-all duration-300 ${
+                        isActive 
+                          ? `${mission.borderColor} bg-gray-900` 
+                          : 'border-gray-800 hover:border-gray-600'
                       }`}
-                      data-testid={`mission-card-${pack.id}`}
+                      data-testid={`mission-card-${mission.id}`}
                     >
-                      <span className="mr-1 sm:mr-1.5 text-white text-[11px] sm:text-xs">{pack.name}</span>
-                      <span 
-                        className="text-[8px] sm:text-[9px] font-bold uppercase"
-                        style={{ color: riskColor }}
-                      >
-                        {riskText}
+                      <span className={`font-bold text-xs tracking-wider ${isActive ? 'text-white' : 'text-gray-300'}`}>
+                        {mission.label}
+                      </span>
+                      <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-opacity-10 bg-gray-500 ${mission.colorClass}`}>
+                        {mission.riskLabel}
                       </span>
                     </button>
                   );
                 })}
+              </div>
+              <div className="mt-3 h-5 text-xs text-muted-foreground">
+                {currentMission 
+                  ? currentMission.description 
+                  : "Select a mission to view flight parameters..."}
               </div>
             </div>
               <FlightCommander 
                 insight={insight || null}
                 isLoading={isInsightLoading}
                 noMissionsAvailable={!!packHasNoStocks}
-                selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
-                selectedPackDescription={missionPacks.find(p => p.id === selectedPack)?.description}
+                selectedPackName={currentMission?.label}
+                selectedPackDescription={currentMission?.description}
                 isAiScannerMode={false}
                 aiScannerReady={false}
               />
@@ -385,23 +410,23 @@ export default function Dashboard() {
               <div className="space-y-2 sm:space-y-4">
                 <div className="flex items-center justify-between mb-1">
                   <h2 className="text-sm font-bold text-white uppercase tracking-wide ml-4">
-                    {selectedPack === "preflight" ? "Pre-Market Movers" : `${missionPacks.find(p => p.id === selectedPack)?.name || "Mission"} Results`}
+                    {currentMission?.label || "Mission"} Results
                   </h2>
                   <span className="text-sm text-muted-foreground">
-                    {Math.min(5, stocks.length + searchedStocks.length)} of {stocks.length + searchedStocks.length} stocks
+                    {Math.min(5, filteredStocks.length + searchedStocks.length)} of {filteredStocks.length + searchedStocks.length} stocks
                   </span>
                 </div>
                 <div className="max-h-[280px] overflow-y-auto rounded-lg border border-border">
                   <StockTable
-                    stocks={[...searchedStocks, ...stocks].slice(0, 5)}
+                    stocks={[...searchedStocks, ...filteredStocks].slice(0, 5)}
                     marketPhase={status.phase}
                     watchlist={watchlistSymbols}
                     onToggleWatchlist={handleToggleWatchlist}
                     onSelect={handleSelectStock}
                     onViewTechnicalPlay={handleViewTechnicalPlay}
                     isLoading={isStocksLoading}
-                    selectedPackName={missionPacks.find(p => p.id === selectedPack)?.name}
-                    selectedPackColor={missionPacks.find(p => p.id === selectedPack)?.color}
+                    selectedPackName={currentMission?.label}
+                    selectedPackColor={currentMission?.borderColor.replace('border-', '')}
                   />
                 </div>
               </div>
@@ -413,7 +438,7 @@ export default function Dashboard() {
               <div>
                 <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-2">Search for any stock:</p>
                 <StockSearch onStockFound={(stock) => {
-                  if (!stocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
+                  if (!filteredStocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
                     setSearchedStocks(prev => [stock, ...prev]);
                   }
                 }} />

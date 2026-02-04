@@ -1,0 +1,59 @@
+import React, { useState } from 'react';
+import { MISSIONS } from './constants/missions'; // Import the data above
+
+const MissionControl = ({ onMissionSelect }) => {
+  const [activeMission, setActiveMission] = useState(null);
+
+  const handleSelect = (mission) => {
+    setActiveMission(mission.id);
+    // Send the filter criteria back to your main app to sort the table
+    onMissionSelect(mission.criteria); 
+  };
+
+  return (
+    <div className="w-full p-4 bg-black text-white">
+      
+      {/* Label */}
+      <div className="mb-2 text-xs text-gray-400 uppercase tracking-widest">
+        Choose a Mission Profile
+      </div>
+
+      {/* Button Row */}
+      <div className="flex flex-wrap gap-3">
+        {MISSIONS.map((mission) => {
+          const isActive = activeMission === mission.id;
+          
+          return (
+            <button
+              key={mission.id}
+              onClick={() => handleSelect(mission)}
+              className={`
+                flex items-center gap-3 px-4 py-2 border rounded transition-all duration-300
+                ${isActive ? `${mission.borderColor} bg-gray-900` : 'border-gray-800 hover:border-gray-600'}
+              `}
+            >
+              {/* Mission Name */}
+              <span className={`font-bold tracking-wider ${isActive ? 'text-white' : 'text-gray-300'}`}>
+                {mission.label}
+              </span>
+
+              {/* Risk Badge */}
+              <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-opacity-10 bg-gray-500 ${mission.colorClass}`}>
+                {mission.riskLabel}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Description Area (Updates based on selection) */}
+      <div className="mt-4 h-6 text-sm text-gray-400">
+        {activeMission 
+          ? MISSIONS.find(m => m.id === activeMission).description 
+          : "Select a mission to view flight parameters..."}
+      </div>
+    </div>
+  );
+};
+
+export default MissionControl;

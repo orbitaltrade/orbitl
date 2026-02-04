@@ -428,7 +428,7 @@ export default function Dashboard() {
                           setScanMode("mission");
                           setSelectedPack(mission.id);
                         }}
-                        className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide transition-all ${mission.colorClass} bg-slate-800/60 hover:bg-slate-700/80 border border-slate-700/50`}
+                        className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide transition-all ${mission.colorClass} bg-slate-800/60 hover:bg-slate-700/80 border border-slate-700/50 shadow-[0_0_8px_rgba(234,179,8,0.15)]`}
                         data-testid={`recommended-mission-${mission.id}`}
                       >
                         {mission.label}

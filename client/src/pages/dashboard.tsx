@@ -574,8 +574,13 @@ export default function Dashboard() {
               <div>
                 <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-2">Search for any stock:</p>
                 <StockSearch onStockFound={(stock) => {
-                  if (!filteredStocks.some(s => s.symbol === stock.symbol) && !searchedStocks.some(s => s.symbol === stock.symbol)) {
-                    setSearchedStocks(prev => [stock, ...prev]);
+                  if (!watchlistSymbols.includes(stock.symbol)) {
+                    addToWatchlistMutation.mutate(stock.id);
+                  } else {
+                    toast({
+                      title: "Already in Watchlist",
+                      description: `${stock.symbol} is already in your watchlist.`,
+                    });
                   }
                 }} />
               </div>

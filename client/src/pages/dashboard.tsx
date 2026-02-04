@@ -8,7 +8,7 @@ import { WatchlistPanel } from "@/components/watchlist-panel";
 import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
-import { TechnicalPlayModal } from "@/components/technical-play-modal";
+import { ChartModal } from "@/components/chart-modal";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Target, Sparkles, RotateCcw, ChevronDown, Moon, Sun } from "lucide-react";
@@ -484,13 +484,10 @@ export default function Dashboard() {
         onClose={() => setIsSettingsOpen(false)}
       />
 
-      <TechnicalPlayModal
+      <ChartModal
         stock={technicalPlayStock}
         isOpen={technicalPlayStock !== null}
         onClose={() => setTechnicalPlayStock(null)}
-        onAddToWatchlist={isAuthenticated ? handleToggleWatchlist : undefined}
-        isInWatchlist={technicalPlayStock ? watchlistSymbols.includes(technicalPlayStock.symbol) : false}
-        isPending={addToWatchlistMutation.isPending}
       />
     </div>
   );

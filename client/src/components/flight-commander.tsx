@@ -7,12 +7,11 @@ interface FlightCommanderProps {
   isLoading?: boolean;
   noMissionsAvailable?: boolean;
   selectedPackName?: string;
-  selectedPackDescription?: string;
   isAiScannerMode?: boolean;
   aiScannerReady?: boolean;
 }
 
-export function FlightCommander({ insight, isLoading, noMissionsAvailable, selectedPackName, selectedPackDescription, isAiScannerMode, aiScannerReady }: FlightCommanderProps) {
+export function FlightCommander({ insight, isLoading, noMissionsAvailable, selectedPackName, isAiScannerMode, aiScannerReady }: FlightCommanderProps) {
   const sentimentConfig = {
     bullish: {
       icon: TrendingUp,
@@ -54,26 +53,12 @@ export function FlightCommander({ insight, isLoading, noMissionsAvailable, selec
   return (
     <Card className="border-border bg-black overflow-hidden">
       <div className="px-2 sm:px-4 py-2 sm:py-3 space-y-2">
-        {/* Mission Brief - Top line with mission description */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-2 flex-1 min-w-0">
-            <span className="text-sm font-bold uppercase text-primary">Mission Brief</span>
-            <Terminal className="h-4 w-4 text-primary" />
-            {isLoading ? (
-              <div className="h-4 w-48 rounded shimmer" />
-            ) : selectedPackDescription ? (
-              <span className="text-sm text-white">{selectedPackDescription}</span>
-            ) : (
-              <span className="text-sm text-muted-foreground">Select a mission above</span>
-            )}
-          </div>
-        </div>
-
         {/* Mission Detail - Stock pick and explanation */}
         {(insight || isLoading || noMissionsAvailable || (!selectedPackName && !isAiScannerMode)) && (
-          <div className="flex items-start justify-between gap-4 border-t border-border/50 pt-2">
+          <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
-              <span className="text-xs font-bold uppercase text-primary">Mission Detail</span>
+              <Terminal className="h-4 w-4 text-primary" />
+              <span className="text-sm font-bold uppercase text-primary">Mission Detail</span>
               {isLoading ? (
                 <div className="h-4 w-64 rounded shimmer" />
               ) : noMissionsAvailable ? (

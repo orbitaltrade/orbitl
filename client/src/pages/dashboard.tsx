@@ -509,8 +509,11 @@ export default function Dashboard() {
                 })}
               </div>
               
-              {/* Selected Mission Details */}
+              {/* Mission Brief */}
               <div className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-sm font-bold uppercase text-primary">Mission Brief</span>
+                </div>
                 {currentMission ? (
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
@@ -538,7 +541,6 @@ export default function Dashboard() {
                 isLoading={isInsightLoading}
                 noMissionsAvailable={!!packHasNoStocks}
                 selectedPackName={currentMission?.label}
-                selectedPackDescription={currentMission?.description}
                 isAiScannerMode={false}
                 aiScannerReady={false}
               />

@@ -448,25 +448,25 @@ export default function Dashboard() {
           })()}
           
           {/* Timer + Watchlist - Right */}
-          <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">
-            <div className="flex flex-col items-end min-w-0">
-              <span className="text-xs text-muted-foreground uppercase tracking-wide">
-                {status.phase === "closed" ? "Countdown to Open" : "Countdown to Close"}
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 justify-end">
+            <div className="hidden sm:flex flex-col items-end">
+              <span className="text-xs text-muted-foreground uppercase tracking-wide whitespace-nowrap">
+                {status.phase === "closed" ? "Countdown" : "Time Left"}
               </span>
               <span className="font-mono text-base font-bold text-primary">{localCountdown || status.timeRemaining}</span>
             </div>
-            <div className="w-px h-8 bg-slate-700/50" />
+            <span className="sm:hidden font-mono text-sm font-bold text-primary">{localCountdown || status.timeRemaining}</span>
+            <div className="w-px h-6 bg-slate-700/50" />
             <Button
               variant="ghost"
-              size="sm"
+              size="icon"
               onClick={() => setIsWatchlistOpen(true)}
-              className="flex items-center gap-2 text-muted-foreground hover:text-primary"
+              className="relative text-muted-foreground hover:text-primary"
               data-testid="button-watchlist-main"
             >
               <Eye className="h-4 w-4" />
-              <span className="hidden sm:inline text-xs uppercase tracking-wide">Watchlist</span>
               {watchlist.length > 0 && (
-                <span className="h-5 w-5 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center">
                   {watchlist.length > 9 ? '9+' : watchlist.length}
                 </span>
               )}
@@ -489,7 +489,7 @@ export default function Dashboard() {
             {/* Mission Control - Tab Style */}
             <div className="bg-black rounded-lg border border-border overflow-hidden">
               {/* Tab Headers */}
-              <div className="flex overflow-x-auto scrollbar-hide border-b border-gray-800 justify-evenly">
+              <div className="flex overflow-x-auto scrollbar-hide border-b border-gray-800">
                 {MISSIONS.map((mission, index) => {
                   const isActive = selectedPack === mission.id;
                   const isOptimalTime = isMissionOptimalTime(mission.bestTime);

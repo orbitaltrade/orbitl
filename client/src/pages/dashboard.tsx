@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Header } from "@/components/header";
 import { FlightCommander } from "@/components/flight-commander";
@@ -108,6 +108,8 @@ export default function Dashboard() {
   const [isWatchlistOpen, setIsWatchlistOpen] = useState(false);
   const [searchedStocks, setSearchedStocks] = useState<Stock[]>([]);
   const [localCountdown, setLocalCountdown] = useState<string | null>(null);
+  const [watchlistPulse, setWatchlistPulse] = useState(false);
+  const prevWatchlistLength = useRef(0);
 
   useEffect(() => {
     const updateTime = () => {
@@ -195,6 +197,16 @@ export default function Dashboard() {
   const { data: watchlist = [] } = useQuery<WatchlistItem[]>({
     queryKey: ["/api/watchlist"],
   });
+
+  // Pulse animation when watchlist grows
+  useEffect(() => {
+    if (watchlist.length > prevWatchlistLength.current) {
+      setWatchlistPulse(true);
+      const timer = setTimeout(() => setWatchlistPulse(false), 1000);
+      return () => clearTimeout(timer);
+    }
+    prevWatchlistLength.current = watchlist.length;
+  }, [watchlist.length]);
 
   // Demo: Cycle through market phases
   const cyclePhaseMutation = useMutation({
@@ -441,7 +453,7 @@ export default function Dashboard() {
                   className="relative flex items-center gap-1.5 text-muted-foreground hover:text-primary px-2"
                   data-testid="button-watchlist-main"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye className={`h-4 w-4 ${watchlistPulse ? 'animate-pulse text-primary' : ''}`} />
                   <span className="text-xs font-semibold text-primary uppercase tracking-wide">Watchlist</span>
                   {watchlist.length > 0 && (
                     <span className="h-4 w-4 rounded-full bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center">

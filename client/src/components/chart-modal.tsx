@@ -1,9 +1,8 @@
-import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { X, ExternalLink, TrendingUp, TrendingDown, Target, Shield, AlertTriangle, Loader2, Newspaper, Plus, Check } from "lucide-react";
+import { ExternalLink, TrendingUp, TrendingDown, Target, Shield, AlertTriangle, Loader2, Newspaper, Plus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { Stock } from "@shared/schema";
 
 interface StockSummary {
@@ -53,20 +52,7 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
     enabled: isOpen && !!stock && mode === "summary",
   });
 
-  useEffect(() => {
-    if (!isOpen) return;
-    
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [isOpen, onClose]);
-  
-  if (!isOpen || !stock) return null;
+  if (!stock) return null;
   
   const isPositive = stock.changePercent >= 0;
 
@@ -88,22 +74,13 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-y-auto">
-      <div 
-        className="absolute inset-0 bg-black/90" 
-        onClick={(e) => {
-          e.stopPropagation();
-          onClose();
-        }}
-        data-testid="chart-modal-backdrop"
-      />
-      <Card className="relative z-[101] w-full max-w-xl border-border bg-black overflow-hidden my-4">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-border p-4">
-          <div className="flex items-center gap-3">
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-xl bg-black border-border p-0 gap-0">
+        <DialogHeader className="p-4 border-b border-border">
+          <div className="flex items-center justify-between">
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-foreground">{stock.symbol}</h2>
+              <DialogTitle className="flex items-center gap-2 text-xl font-bold text-foreground">
+                {stock.symbol}
                 <Badge 
                   variant="outline" 
                   className={isPositive ? "border-emerald-500/30 text-emerald-400" : "border-red-600/30 text-red-500"}
@@ -111,11 +88,11 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
                   {isPositive ? "+" : ""}{stock.changePercent.toFixed(2)}%
                 </Badge>
                 <span className="text-lg font-mono text-foreground">${stock.price.toFixed(2)}</span>
-              </div>
-              <p className="text-sm text-muted-foreground">{stock.name}</p>
+              </DialogTitle>
+              <DialogDescription className="text-sm text-muted-foreground">
+                {stock.name}
+              </DialogDescription>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
             <a 
               href={`https://www.tradingview.com/chart/?symbol=${stock.symbol}`}
               target="_blank"
@@ -126,22 +103,10 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
               <ExternalLink className="h-3 w-3" />
               Open in TradingView
             </a>
-            <Button 
-              size="icon" 
-              variant="ghost" 
-              onClick={(e) => {
-                e.stopPropagation();
-                onClose();
-              }}
-              data-testid="button-close-chart"
-            >
-              <X className="h-5 w-5" />
-            </Button>
           </div>
-        </div>
+        </DialogHeader>
 
         <div>
-          {/* Chart Mode */}
           {mode === "chart" && (
             <iframe
               src={`https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${stock.symbol}&interval=D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=f1f3f6&studies=[]&theme=dark&style=1&timezone=America%2FNew_York&withdateranges=1&showpopupbutton=0&studies_overrides={}&overrides={}&enabled_features=[]&disabled_features=[]&locale=en&utm_source=&utm_medium=widget&utm_campaign=chart`}
@@ -153,7 +118,6 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
             />
           )}
 
-          {/* Summary Mode */}
           {mode === "summary" && (
           <div className="p-4 space-y-4 max-h-[500px] overflow-y-auto">
             {isSummaryLoading ? (
@@ -163,7 +127,6 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
               </div>
             ) : summary ? (
               <>
-                {/* Movement Reason */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     {summary.sentiment === "bullish" ? (
@@ -185,7 +148,6 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
                   </p>
                 </div>
 
-                {/* Trading Insight */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Shield className="h-4 w-4 text-blue-400" />
@@ -201,7 +163,6 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
                   </p>
                 </div>
 
-                {/* Catalysts */}
                 {summary.catalysts && summary.catalysts.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
@@ -220,7 +181,6 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
                   </div>
                 )}
 
-                {/* Related News */}
                 {summary.news && summary.news.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
@@ -256,7 +216,6 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
           )}
         </div>
 
-        {/* Footer with Add to Watchlist */}
         {onToggleWatchlist && (
           <div className="border-t border-border p-4 flex justify-end gap-2">
             <Button variant="outline" onClick={onClose} data-testid="button-close-summary">
@@ -282,7 +241,7 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
             )}
           </div>
         )}
-      </Card>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

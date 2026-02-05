@@ -266,7 +266,7 @@ export function StockTable({
               <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Summary
               </TableHead>
-              <TableHead className="hidden sm:table-cell text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <TableHead className="hidden sm:table-cell text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground pr-4">
                 Chart
               </TableHead>
             </TableRow>

@@ -559,13 +559,13 @@ export default function Dashboard() {
                       </div>
                     )}
                     <span className="text-sm text-muted-foreground">
-                      {Math.min(5, filteredStocks.length + searchedStocks.length)} of {filteredStocks.length + searchedStocks.length} stocks
+                      {filteredStocks.length + searchedStocks.length} stocks
                     </span>
                   </div>
                 </div>
-                <div className="max-h-[280px] overflow-y-auto rounded-lg border border-border">
+                <div className="rounded-lg border border-border">
                   <StockTable
-                    stocks={[...searchedStocks, ...filteredStocks].slice(0, 5)}
+                    stocks={[...searchedStocks, ...filteredStocks]}
                     marketPhase={status.phase}
                     watchlist={watchlistSymbols}
                     onToggleWatchlist={handleToggleWatchlist}

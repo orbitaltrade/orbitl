@@ -1,4 +1,4 @@
-import { Rocket, Settings, User, LogIn } from "lucide-react";
+import { Rocket, Settings, User, LogIn, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
@@ -6,9 +6,11 @@ import { useAuth } from "@/hooks/use-auth";
 interface HeaderProps {
   currentTime: string;
   onOpenSettings: () => void;
+  onOpenWatchlist: () => void;
+  watchlistCount?: number;
 }
 
-export function Header({ currentTime, onOpenSettings }: HeaderProps) {
+export function Header({ currentTime, onOpenSettings, onOpenWatchlist, watchlistCount = 0 }: HeaderProps) {
   const { user, isAuthenticated, isLoading } = useAuth();
 
   return (
@@ -34,6 +36,21 @@ export function Header({ currentTime, onOpenSettings }: HeaderProps) {
           </Badge>
           
           <div className="flex items-center gap-1">
+            <Button 
+              size="icon" 
+              variant="ghost" 
+              onClick={onOpenWatchlist}
+              aria-label="Open watchlist"
+              data-testid="button-open-watchlist"
+              className="relative"
+            >
+              <Eye className="h-5 w-5" />
+              {watchlistCount > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center">
+                  {watchlistCount > 9 ? '9+' : watchlistCount}
+                </span>
+              )}
+            </Button>
             <Button 
               size="icon" 
               variant="ghost" 

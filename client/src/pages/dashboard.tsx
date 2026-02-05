@@ -4,14 +4,14 @@ import { Header } from "@/components/header";
 import { FlightCommander } from "@/components/flight-commander";
 import { StockTable } from "@/components/stock-table";
 import { StockSearch } from "@/components/stock-search";
-import { WatchlistPanel } from "@/components/watchlist-panel";
+import { WatchlistDrawer } from "@/components/watchlist-drawer";
 import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
 import { ChartModal } from "@/components/chart-modal";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Target, Sparkles, RotateCcw, ChevronDown, Moon, Sun } from "lucide-react";
+import { Target, Sparkles, RotateCcw, ChevronDown, Moon, Sun, Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -105,6 +105,7 @@ export default function Dashboard() {
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isWatchlistOpen, setIsWatchlistOpen] = useState(false);
   const [searchedStocks, setSearchedStocks] = useState<Stock[]>([]);
   const [localCountdown, setLocalCountdown] = useState<string | null>(null);
 
@@ -356,6 +357,8 @@ export default function Dashboard() {
       <Header 
         currentTime={currentTime} 
         onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenWatchlist={() => setIsWatchlistOpen(true)}
+        watchlistCount={watchlist.length}
       />
 
       <main className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 pb-16 space-y-2 sm:space-y-4 max-w-7xl relative z-10">
@@ -598,14 +601,7 @@ export default function Dashboard() {
                 }} />
               </div>
 
-              {/* Watchlist */}
-              <WatchlistPanel
-                items={watchlist}
-                onRemove={handleRemoveFromWatchlist}
-                onSelect={handleWatchlistSelect}
-                onClearAll={handleClearWatchlist}
-              />
-            </div>
+                          </div>
           </div>
       </main>
 
@@ -623,6 +619,15 @@ export default function Dashboard() {
       <SettingsModal 
         isOpen={isSettingsOpen} 
         onClose={() => setIsSettingsOpen(false)}
+      />
+
+      <WatchlistDrawer
+        items={watchlist}
+        onRemove={handleRemoveFromWatchlist}
+        onSelect={handleWatchlistSelect}
+        onClearAll={handleClearWatchlist}
+        open={isWatchlistOpen}
+        onOpenChange={setIsWatchlistOpen}
       />
 
       <ChartModal

@@ -163,8 +163,8 @@ export function StockPreviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg border-border bg-black max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-lg border-border bg-black max-h-[90vh] flex flex-col overflow-hidden">
+        <DialogHeader className="flex-shrink-0">
           <div className="flex items-center gap-3 mb-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 border border-primary/30">
               <BarChart3 className="h-5 w-5 text-primary" />
@@ -178,7 +178,7 @@ export function StockPreviewModal({
           </div>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
+        <div className="space-y-4 py-4 overflow-y-auto flex-1">
           <div className="flex items-center justify-between rounded-lg border border-border bg-black/20 p-4">
             <div>
               <h4 className="text-lg font-bold text-foreground" data-testid="preview-symbol">{stock.symbol}</h4>
@@ -464,7 +464,7 @@ export function StockPreviewModal({
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="flex-shrink-0 border-t border-border pt-4 mt-4">
           <Button variant="outline" onClick={onClose} data-testid="button-cancel-preview">
             Cancel
           </Button>

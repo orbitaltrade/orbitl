@@ -171,7 +171,7 @@ export default function Dashboard() {
     queryKey: ["/api/mission-packs"],
   });
 
-  const { data: stocks = [], isLoading: isStocksLoading } = useQuery<Stock[]>({
+  const { data: stocks = [], isLoading: isStocksLoading, dataUpdatedAt } = useQuery<Stock[]>({
     queryKey: ["/api/stocks", selectedPack],
     queryFn: async () => {
       const url = selectedPack ? `/api/stocks?pack=${selectedPack}` : "/api/stocks";
@@ -547,9 +547,16 @@ export default function Dashboard() {
                   <h2 className="text-sm font-bold text-white uppercase tracking-wide ml-4">
                     {currentMission?.label || "Mission"} Results
                   </h2>
-                  <span className="text-sm text-muted-foreground">
-                    {Math.min(5, filteredStocks.length + searchedStocks.length)} of {filteredStocks.length + searchedStocks.length} stocks
-                  </span>
+                  <div className="flex items-center gap-3">
+                    {dataUpdatedAt > 0 && (
+                      <span className="text-[10px] text-emerald-400 font-mono">
+                        Updated {new Date(dataUpdatedAt).toLocaleTimeString()}
+                      </span>
+                    )}
+                    <span className="text-sm text-muted-foreground">
+                      {Math.min(5, filteredStocks.length + searchedStocks.length)} of {filteredStocks.length + searchedStocks.length} stocks
+                    </span>
+                  </div>
                 </div>
                 <div className="max-h-[280px] overflow-y-auto rounded-lg border border-border">
                   <StockTable

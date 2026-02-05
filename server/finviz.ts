@@ -179,8 +179,8 @@ class FinvizService {
 
   private async fetchFromHtml(): Promise<Stock[]> {
     try {
-      // Use overview view (v=111) which has simpler HTML structure
-      const screenerUrl = "https://finviz.com/screener.ashx?v=111&s=ta_topgainers&o=-change";
+      // Use technical view (v=161) which includes relative volume data
+      const screenerUrl = "https://finviz.com/screener.ashx?v=161&s=ta_topgainers&o=-change";
       
       const headers: Record<string, string> = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
@@ -288,9 +288,18 @@ class FinvizService {
       let changePercent = 0;
       let volume = 0;
       let marketCap = 0;
+      let relativeVolume = 0;
       
       // Join cells and decode HTML entities
       const fullCellText = cells.join(' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+      
+      // Extract relative volume - look for pattern like "1.52" or "0.85" standalone numbers
+      // In v=161, relative volume appears as a decimal number like "2.45"
+      const relVolMatch = fullCellText.match(/\b(\d+\.\d{2})\b/g);
+      if (relVolMatch && relVolMatch.length >= 2) {
+        // First decimal is usually relative volume in v=161
+        relativeVolume = parseFloat(relVolMatch[0]) || 0;
+      }
       
       // Get the last part after the last ">" which contains: PRICE CHANGE% VOLUME
       const lastPart = fullCellText.substring(fullCellText.lastIndexOf('>') + 1).trim();
@@ -303,6 +312,29 @@ class FinvizService {
         volume = parseVolume(dataMatch[3]);
       }
       
+      // Alternative: try to find price and change percent anywhere in cells
+      if (price <= 0) {
+        // Look for price pattern (number with optional decimals)
+        for (const cell of cells) {
+          const priceMatch = cell.match(/^(\d+\.?\d*)$/);
+          if (priceMatch && parseFloat(priceMatch[1]) > 0.01 && parseFloat(priceMatch[1]) < 10000) {
+            price = parseFloat(priceMatch[1]);
+            break;
+          }
+        }
+      }
+      
+      if (changePercent === 0) {
+        // Look for change percent pattern
+        for (const cell of cells) {
+          const changeMatch = cell.match(/(-?\d+\.?\d*)%/);
+          if (changeMatch) {
+            changePercent = parseFloat(changeMatch[1]);
+            break;
+          }
+        }
+      }
+      
       // Extract market cap - look for pattern like "11.37M" or "523.48M" 
       const mcapMatch = fullCellText.match(/(\d+\.?\d*)[MB]\s/);
       if (mcapMatch) {
@@ -311,8 +343,6 @@ class FinvizService {
       
       // Must have at least ticker and price
       if (!ticker || price <= 0) {
-        // Debug: show first few cells
-        console.log(`[Finviz] Skipping ${ticker}: price=${price}, cells=[${cells.slice(0, 12).join(' | ')}]`);
         return null;
       }
       
@@ -326,7 +356,7 @@ class FinvizService {
         change,
         changePercent,
         volume: volume || 1000000,
-        relativeVolume: 0,  // FinViz doesn't provide relative volume
+        relativeVolume,
         marketCap: marketCap || 0
       };
     } catch (error) {

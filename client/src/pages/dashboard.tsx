@@ -447,16 +447,8 @@ export default function Dashboard() {
             );
           })()}
           
-          {/* Timer + Watchlist - Right */}
+          {/* Watchlist + Timer - Right */}
           <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 justify-end">
-            <div className="hidden sm:flex flex-col items-end">
-              <span className="text-xs text-muted-foreground uppercase tracking-wide whitespace-nowrap">
-                {status.phase === "closed" ? "Countdown" : "Time Left"}
-              </span>
-              <span className="font-mono text-base font-bold text-primary">{localCountdown || status.timeRemaining}</span>
-            </div>
-            <span className="sm:hidden font-mono text-sm font-bold text-primary">{localCountdown || status.timeRemaining}</span>
-            <div className="w-px h-6 bg-slate-700/50" />
             <Button
               variant="ghost"
               size="icon"
@@ -471,6 +463,14 @@ export default function Dashboard() {
                 </span>
               )}
             </Button>
+            <div className="w-px h-6 bg-slate-700/50" />
+            <div className="hidden sm:flex flex-col items-end">
+              <span className="text-xs text-muted-foreground uppercase tracking-wide whitespace-nowrap">
+                {status.phase === "closed" ? "Countdown" : "Time Left"}
+              </span>
+              <span className="font-mono text-base font-bold text-primary">{localCountdown || status.timeRemaining}</span>
+            </div>
+            <span className="sm:hidden font-mono text-sm font-bold text-primary">{localCountdown || status.timeRemaining}</span>
             <button
               onClick={() => cyclePhaseMutation.mutate()}
               className="h-5 w-5 rounded-full flex-shrink-0 flex items-center justify-center hover:bg-slate-700 transition-colors"

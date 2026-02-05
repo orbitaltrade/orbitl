@@ -357,8 +357,6 @@ export default function Dashboard() {
       <Header 
         currentTime={currentTime} 
         onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenWatchlist={() => setIsWatchlistOpen(true)}
-        watchlistCount={watchlist.length}
       />
 
       <main className="container mx-auto px-3 sm:px-6 py-2 sm:py-4 pb-16 space-y-2 sm:space-y-4 max-w-7xl relative z-10">

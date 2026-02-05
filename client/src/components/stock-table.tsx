@@ -230,7 +230,7 @@ export function StockTable({
       )}
       <div className="max-h-[420px] overflow-y-auto">
         <Table>
-          <TableHeader className="sticky top-0 z-10 bg-black">
+          <TableHeader className="sticky top-0 z-20 bg-black [&_th]:bg-black">
             <TableRow className="border-border hover:bg-transparent">
               <TableHead 
                 className="hidden sm:table-cell w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors pl-4"

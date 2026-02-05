@@ -175,41 +175,6 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary" }: ChartMo
                   </p>
                 </div>
 
-                {/* Key Levels */}
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Target className="h-4 w-4 text-primary" />
-                    <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                      Key Levels
-                    </h3>
-                    <Badge variant="outline" className={getRiskColor(summary.riskLevel)}>
-                      {summary.riskLevel} RISK
-                    </Badge>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    <div className="flex justify-between p-2 bg-red-500/10 rounded border border-red-500/20">
-                      <span className="text-muted-foreground">Stop Loss</span>
-                      <span className="font-mono text-red-400">${summary.keyLevels.stopLoss.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between p-2 bg-gray-500/10 rounded border border-gray-500/20">
-                      <span className="text-muted-foreground">Support</span>
-                      <span className="font-mono text-foreground">${summary.keyLevels.support.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between p-2 bg-gray-500/10 rounded border border-gray-500/20">
-                      <span className="text-muted-foreground">Resistance</span>
-                      <span className="font-mono text-foreground">${summary.keyLevels.resistance.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between p-2 bg-emerald-500/10 rounded border border-emerald-500/20">
-                      <span className="text-muted-foreground">Target 1</span>
-                      <span className="font-mono text-emerald-400">${summary.keyLevels.target1.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between p-2 bg-emerald-500/10 rounded border border-emerald-500/20 col-span-2">
-                      <span className="text-muted-foreground">Target 2</span>
-                      <span className="font-mono text-emerald-400">${summary.keyLevels.target2.toFixed(2)}</span>
-                    </div>
-                  </div>
-                </div>
-
                 {/* Trading Insight */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
@@ -217,6 +182,9 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary" }: ChartMo
                     <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                       Trading Insight
                     </h3>
+                    <Badge variant="outline" className={getRiskColor(summary.riskLevel)}>
+                      {summary.riskLevel} RISK
+                    </Badge>
                   </div>
                   <p className="text-sm text-foreground leading-relaxed bg-blue-500/10 p-3 rounded border border-blue-500/20">
                     {summary.tradingInsight}

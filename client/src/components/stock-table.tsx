@@ -274,12 +274,12 @@ export function StockTable({
               </TableHead>
               <TableHead 
                 className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-center"
-                onClick={() => handleSort("volume")}
-                data-testid="sort-volume"
+                onClick={() => handleSort("relVol")}
+                data-testid="sort-relvol"
               >
                 <div className="flex items-center justify-center gap-1">
-                  Volume
-                  <SortIcon column="volume" />
+                  Rel. Vol
+                  <SortIcon column="relVol" />
                 </div>
               </TableHead>
               <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -362,8 +362,8 @@ export function StockTable({
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell font-mono text-sm text-foreground text-center" data-testid={`text-volume-${stock.symbol}`}>
-                    {formatVolume(stock.volume)}
+                  <TableCell className="hidden sm:table-cell font-mono text-sm text-foreground text-center" data-testid={`text-relvol-${stock.symbol}`}>
+                    {stock.relativeVolume?.toFixed(2) || '-'}
                   </TableCell>
                   <TableCell className="text-center">
                     <Button

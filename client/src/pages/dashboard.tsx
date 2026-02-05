@@ -261,6 +261,7 @@ export default function Dashboard() {
       toast({
         title: "Added to Watchlist",
         description: "Stock has been added to your watchlist.",
+        duration: 1000,
       });
     },
   });
@@ -274,6 +275,7 @@ export default function Dashboard() {
       toast({
         title: "Removed from Watchlist",
         description: "Stock has been removed from your watchlist.",
+        duration: 1000,
       });
     },
   });
@@ -287,6 +289,7 @@ export default function Dashboard() {
       toast({
         title: "Watchlist Cleared",
         description: "All stocks have been removed from your watchlist.",
+        duration: 1000,
       });
     },
   });
@@ -346,6 +349,7 @@ export default function Dashboard() {
     toast({
       title: "Refreshing Data",
       description: "Fetching latest stock data...",
+      duration: 1000,
     });
   }, [refetchStocks, toast]);
 
@@ -610,6 +614,7 @@ export default function Dashboard() {
                     toast({
                       title: "Already in Watchlist",
                       description: `${stock.symbol} is already in your watchlist.`,
+                      duration: 1000,
                     });
                   }
                 }} />

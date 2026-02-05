@@ -244,24 +244,29 @@ export function ChronoTrigger({ status }: ChronoTriggerProps) {
                 </svg>
               </div>
             ) : status.phase === "fueling" ? (
-              /* Rising Sun - yellow for fueling */
+              /* Full Yellow Sun with rays - for fueling/premarket */
               <div className="relative h-8 w-8 flex items-center justify-center">
-                <svg viewBox="0 0 32 32" className="h-7 w-7">
-                  {/* Horizon line */}
-                  <line x1="4" y1="20" x2="28" y2="20" stroke={config.iconColor} strokeWidth="1.5" opacity="0.6" />
-                  {/* Half sun */}
-                  <path
-                    d="M16 20 A6 6 0 0 1 10 20 L22 20 A6 6 0 0 1 16 20"
-                    fill={config.iconColor}
-                    opacity="0.9"
+                <div 
+                  className="absolute w-5 h-5 rounded-full"
+                  style={{ 
+                    backgroundColor: "#FACC15",
+                    boxShadow: "0 0 12px 4px rgba(250, 204, 21, 0.5)"
+                  }}
+                />
+                {[...Array(8)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="absolute"
+                    style={{
+                      width: '2px',
+                      height: '6px',
+                      backgroundColor: "#FACC15",
+                      opacity: 0.9,
+                      transform: `rotate(${i * 45}deg) translateY(-14px)`,
+                      transformOrigin: 'center center'
+                    }}
                   />
-                  {/* Rays */}
-                  <line x1="16" y1="6" x2="16" y2="10" stroke={config.iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.8" />
-                  <line x1="8" y1="12" x2="10.5" y2="14.5" stroke={config.iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-                  <line x1="24" y1="12" x2="21.5" y2="14.5" stroke={config.iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-                  <line x1="5" y1="16" x2="8" y2="16" stroke={config.iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-                  <line x1="24" y1="16" x2="27" y2="16" stroke={config.iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-                </svg>
+                ))}
               </div>
             ) : (
               /* Full Sun with rays - for liftoff (red) and orbit (blue) */

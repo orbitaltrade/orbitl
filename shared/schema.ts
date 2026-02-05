@@ -30,6 +30,7 @@ export interface Stock {
   price: number;
   change: number;
   changePercent: number;
+  weeklyChangePercent?: number;
   volume: number;
   relativeVolume: number;
   marketCap: number;

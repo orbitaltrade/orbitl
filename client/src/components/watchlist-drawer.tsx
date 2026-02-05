@@ -15,7 +15,7 @@ interface WatchlistDrawerProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type SortField = "symbol" | "price" | "change" | "volume";
+type SortField = "symbol" | "price" | "change" | "weeklyChange" | "volume";
 
 function formatVolume(volume: number): string {
   if (volume >= 1000000) return `${(volume / 1000000).toFixed(1)}M`;
@@ -48,6 +48,9 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
         break;
       case "change":
         comparison = b.stock.changePercent - a.stock.changePercent;
+        break;
+      case "weeklyChange":
+        comparison = (b.stock.weeklyChangePercent || 0) - (a.stock.weeklyChangePercent || 0);
         break;
       case "volume":
         comparison = b.stock.volume - a.stock.volume;
@@ -161,8 +164,18 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                       data-testid="drawer-sort-change"
                     >
                       <div className="flex items-center justify-end gap-1">
-                        Change
+                        Day
                         <SortIcon field="change" />
+                      </div>
+                    </TableHead>
+                    <TableHead 
+                      className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right"
+                      onClick={() => handleSort("weeklyChange")}
+                      data-testid="drawer-sort-weekly"
+                    >
+                      <div className="flex items-center justify-end gap-1">
+                        Week
+                        <SortIcon field="weeklyChange" />
                       </div>
                     </TableHead>
                     <TableHead 
@@ -216,6 +229,22 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                               {isPositive ? '+' : ''}{item.stock.changePercent.toFixed(2)}%
                             </span>
                           </div>
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell text-right">
+                          {item.stock.weeklyChangePercent !== undefined ? (
+                            <div className="flex items-center justify-end gap-1">
+                              {item.stock.weeklyChangePercent >= 0 ? (
+                                <ArrowUp className="h-3 w-3 text-emerald-500" />
+                              ) : (
+                                <ArrowDown className="h-3 w-3 text-red-500" />
+                              )}
+                              <span className={`font-mono text-sm ${item.stock.weeklyChangePercent >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
+                                {item.stock.weeklyChangePercent >= 0 ? '+' : ''}{item.stock.weeklyChangePercent.toFixed(2)}%
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="font-mono text-sm text-muted-foreground">-</span>
+                          )}
                         </TableCell>
                         <TableCell className="hidden sm:table-cell text-right font-mono text-sm text-muted-foreground">
                           {formatVolume(item.stock.volume)}

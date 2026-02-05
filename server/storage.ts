@@ -428,7 +428,11 @@ export class MemStorage implements IStorage {
   }
 
   async getStocks(packId: string | null): Promise<Stock[]> {
-    const liveStocks = await finnhubService.getStocks();
+    // Use Finviz as primary data source - faster and more reliable
+    const finvizStocks = await finvizService.fetchTopGainers();
+    
+    // Fallback to Finnhub only if Finviz returns nothing
+    const liveStocks = finvizStocks.length > 0 ? finvizStocks : await finnhubService.getStocks();
     
     // For preflight (PRE-FLIGHT), show biggest pre-market movers by absolute % change
     if (packId === "preflight") {
@@ -640,17 +644,26 @@ export class MemStorage implements IStorage {
   }
 
   async getStock(id: string): Promise<Stock | undefined> {
+    // Try Finviz first
+    const finvizStocks = await finvizService.fetchTopGainers();
+    const finvizMatch = finvizStocks.find(s => s.id === id) || finvizStocks.find(s => s.symbol === id);
+    if (finvizMatch) return finvizMatch;
+    
+    // Fallback to Finnhub for individual stock lookup
     const liveStocks = await finnhubService.getStocks();
-    // Check live stocks first, then mock stocks (for squeeze/safe packs)
     const liveMatch = liveStocks.find(s => s.id === id) || liveStocks.find(s => s.symbol === id);
     if (liveMatch) return liveMatch;
-    // Also check mock stocks (used by squeeze and safe packs)
-    return undefined;
+    
+    // Try direct quote from Finnhub
+    const quote = await finnhubService.getQuote(id);
+    return quote || undefined;
   }
 
   private async getStockList(): Promise<Stock[]> {
-    const liveStocks = await finnhubService.getStocks();
-    return liveStocks;
+    // Use Finviz as primary source
+    const finvizStocks = await finvizService.fetchTopGainers();
+    if (finvizStocks.length > 0) return finvizStocks;
+    return await finnhubService.getStocks();
   }
 
   async getWatchlist(): Promise<WatchlistItem[]> {

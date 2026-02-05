@@ -465,6 +465,86 @@ class FinvizService {
     this.cachedStocks = [];
     this.lastFetch = 0;
   }
+
+  // Fetch weekly performance for specific symbols
+  async fetchWeeklyPerformance(symbols: string[]): Promise<Map<string, number>> {
+    const weeklyData = new Map<string, number>();
+    if (symbols.length === 0) return weeklyData;
+
+    try {
+      // Use performance view (v=141) with ticker filter
+      const tickerList = symbols.slice(0, 20).join(','); // Limit to 20 symbols
+      const url = `https://finviz.com/screener.ashx?v=141&t=${tickerList}`;
+      
+      const headers: Record<string, string> = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Accept": "text/html,application/xhtml+xml",
+        "Referer": "https://finviz.com/"
+      };
+
+      if (this.apiKey) {
+        headers["Cookie"] = `api_token=${this.apiKey}`;
+      }
+
+      console.log(`[Finviz] Fetching weekly performance for ${symbols.length} symbols`);
+      const response = await fetch(url, { headers });
+      
+      if (!response.ok) {
+        console.error("[Finviz] Weekly performance fetch failed:", response.status);
+        return weeklyData;
+      }
+
+      const html = await response.text();
+      
+      // Parse weekly performance from the HTML
+      // Performance view columns: Ticker, Perf Week, Perf Month, Perf Quart, Perf Half, Perf Year, Perf YTD, ...
+      const cleanHtml = html.replace(/\n/g, ' ').replace(/\s+/g, ' ');
+      
+      // Find rows with stock data
+      const rowRegex = /<tr[^>]*>(.*?)<\/tr>/gi;
+      let match;
+      
+      while ((match = rowRegex.exec(cleanHtml)) !== null) {
+        const rowHtml = match[1];
+        
+        // Check if this row contains a ticker with tab-link
+        const tickerMatch = rowHtml.match(/class="[^"]*tab-link[^"]*"[^>]*>([A-Z]{1,5})<\/a>/i);
+        if (!tickerMatch) continue;
+        
+        const ticker = tickerMatch[1];
+        if (!symbols.includes(ticker)) continue;
+        
+        // Extract all cell contents
+        const tdRegex = /<td[^>]*>(.*?)<\/td>/gi;
+        const cells: string[] = [];
+        let tdMatch;
+        
+        while ((tdMatch = tdRegex.exec(rowHtml)) !== null) {
+          let text = tdMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          cells.push(text);
+        }
+        
+        // In performance view, week performance is typically the 2nd or 3rd column after ticker
+        // Look for percentage values
+        for (const cell of cells) {
+          const weekMatch = cell.match(/^(-?\d+\.?\d*)%$/);
+          if (weekMatch) {
+            const weekPerf = parseFloat(weekMatch[1]);
+            if (!isNaN(weekPerf)) {
+              weeklyData.set(ticker, weekPerf);
+              break; // First percentage is usually weekly
+            }
+          }
+        }
+      }
+      
+      console.log(`[Finviz] Found weekly performance for ${weeklyData.size} symbols`);
+      return weeklyData;
+    } catch (error) {
+      console.error("[Finviz] Weekly performance error:", error);
+      return weeklyData;
+    }
+  }
 }
 
 export const finvizService = new FinvizService();

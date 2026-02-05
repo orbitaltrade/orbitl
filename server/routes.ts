@@ -4,6 +4,7 @@ import { storage, cycleDemoPhase, setDemoPhase } from "./storage";
 import { insertWatchlistSchema, insertPriceAlertSchema, insertMissionControlSlotSchema } from "@shared/schema";
 import { isAuthenticated } from "./replit_integrations/auth";
 import { finnhubService } from "./finnhub";
+import { finvizService } from "./finviz";
 import OpenAI from "openai";
 
 const openai = new OpenAI({
@@ -388,6 +389,24 @@ Generate a trading summary with key levels and insights.`
   app.get("/api/watchlist", async (_req, res) => {
     try {
       const watchlist = await storage.getWatchlist();
+      
+      // Fetch weekly performance for watchlist stocks
+      if (watchlist.length > 0) {
+        const symbols = watchlist.map(item => item.stock.symbol);
+        const weeklyData = await finvizService.fetchWeeklyPerformance(symbols);
+        
+        // Merge weekly data into watchlist items
+        const enrichedWatchlist = watchlist.map(item => ({
+          ...item,
+          stock: {
+            ...item.stock,
+            weeklyChangePercent: weeklyData.get(item.stock.symbol)
+          }
+        }));
+        
+        return res.json(enrichedWatchlist);
+      }
+      
       res.json(watchlist);
     } catch (error) {
       res.status(500).json({ error: "Failed to get watchlist" });

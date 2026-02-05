@@ -270,6 +270,16 @@ export function StockTable({
                 </div>
               </TableHead>
               <TableHead 
+                className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right"
+                onClick={() => handleSort("volume")}
+                data-testid="sort-volume"
+              >
+                <div className="flex items-center justify-end gap-1">
+                  Volume
+                  <SortIcon column="volume" />
+                </div>
+              </TableHead>
+              <TableHead 
                 className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-center"
                 onClick={() => handleSort("relVol")}
                 data-testid="sort-relvol"
@@ -280,7 +290,7 @@ export function StockTable({
                 </div>
               </TableHead>
               <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <span className="hidden sm:inline">Add to Watchlist</span>
+                <span className="hidden sm:inline">Watchlist</span>
                 <span className="sm:hidden">+</span>
               </TableHead>
               <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -294,7 +304,7 @@ export function StockTable({
           <tbody className="[&_tr:last-child]:border-0">
             {sortedStocks.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-8">
+                <TableCell colSpan={9} className="text-center py-8">
                   {isError ? (
                     <div className="space-y-1">
                       <p className="text-sm text-red-400 font-medium">Failed to load stocks</p>
@@ -359,10 +369,13 @@ export function StockTable({
                       </span>
                     </div>
                   </TableCell>
+                  <TableCell className="hidden sm:table-cell text-right font-mono text-sm text-muted-foreground" data-testid={`text-volume-${stock.symbol}`}>
+                    {formatVolume(stock.volume)}
+                  </TableCell>
                   <TableCell className="hidden sm:table-cell text-center" data-testid={`text-relvol-${stock.symbol}`}>
                     {stock.relativeVolume ? (
                       <span className={`inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-semibold ${
-                        stock.relativeVolume >= 3 
+                        stock.relativeVolume >= 10 
                           ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
                           : stock.relativeVolume >= 2 
                             ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'

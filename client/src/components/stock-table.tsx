@@ -339,7 +339,7 @@ export function StockTable({
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell font-mono text-sm text-foreground pl-2" data-testid={`text-volume-${stock.symbol}`}>
+                  <TableCell className="hidden sm:table-cell font-mono text-sm text-foreground text-right pr-4" data-testid={`text-volume-${stock.symbol}`}>
                     {formatVolume(stock.volume)}
                   </TableCell>
                   <TableCell className="text-center">

@@ -396,15 +396,17 @@ class FinvizService {
     }
   }
 
-  // LANDING pack: Pullback stocks - down significantly with volume (dip buying opportunities)
+  // LANDING pack: Pullback stocks - down with volume (dip buying opportunities)
   async fetchPullbackStocks(): Promise<Stock[]> {
     try {
-      // Stocks down significantly with high relative volume - potential bounce plays
-      const url = "https://finviz.com/screener.ashx?v=111&f=sh_avgvol_o500,ta_change_d5o&o=change";
+      // Stocks down with high volume - potential bounce plays
+      const url = "https://finviz.com/screener.ashx?v=111&f=sh_avgvol_o500,ta_change_d&o=change";
       const stocks = await this.fetchFromUrl(url);
       console.log(`[Finviz] Fetched ${stocks.length} pullback stocks`);
-      // Filter for stocks down 3-20% (pullback range, not crashes)
-      return stocks.filter(s => s.changePercent <= -3 && s.changePercent >= -20);
+      // Return stocks that are down (any negative change) - sorted by most down first
+      const pullbacks = stocks.filter(s => s.changePercent < 0);
+      console.log(`[Finviz] Filtered to ${pullbacks.length} stocks with negative change`);
+      return pullbacks;
     } catch (error) {
       console.error("[Finviz] Pullback fetch failed:", error);
       return [];

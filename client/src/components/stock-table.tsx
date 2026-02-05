@@ -210,7 +210,7 @@ export function StockTable({
           <TableHeader className="sticky top-0 z-10 bg-black">
             <TableRow className="border-border hover:bg-transparent">
               <TableHead 
-                className="hidden sm:table-cell w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                className="hidden sm:table-cell w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors pl-4"
                 onClick={() => handleSort("rank")}
                 data-testid="sort-rank"
               >
@@ -307,7 +307,7 @@ export function StockTable({
                   data-testid={`row-stock-${stock.symbol}`}
                   onClick={() => onSelect(stock)}
                 >
-                  <TableCell className="hidden sm:table-cell font-mono text-sm">
+                  <TableCell className="hidden sm:table-cell font-mono text-sm pl-4">
                     <Badge 
                       variant="outline" 
                       className={`border-0 ${originalRank === 1 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}

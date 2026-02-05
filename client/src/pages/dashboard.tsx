@@ -451,14 +451,14 @@ export default function Dashboard() {
           <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 justify-end">
             <Button
               variant="ghost"
-              size="icon"
               onClick={() => setIsWatchlistOpen(true)}
-              className="relative text-muted-foreground hover:text-primary"
+              className="relative flex items-center gap-1.5 text-muted-foreground hover:text-primary px-2"
               data-testid="button-watchlist-main"
             >
               <Eye className="h-4 w-4" />
+              <span className="text-xs font-semibold text-primary uppercase tracking-wide">Watchlist</span>
               {watchlist.length > 0 && (
-                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center">
+                <span className="h-4 w-4 rounded-full bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center">
                   {watchlist.length > 9 ? '9+' : watchlist.length}
                 </span>
               )}

@@ -256,13 +256,19 @@ export default function Dashboard() {
     mutationFn: async (stockId: string) => {
       return apiRequest("POST", "/api/watchlist", { stockId });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/watchlist"] });
+    onMutate: async (stockId: string) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ["/api/watchlist"] });
+      // Show toast immediately
       toast({
         title: "Added to Watchlist",
         description: "Stock has been added to your watchlist.",
         duration: 1000,
       });
+    },
+    onSettled: () => {
+      // Sync with server in background
+      queryClient.invalidateQueries({ queryKey: ["/api/watchlist"] });
     },
   });
 
@@ -270,13 +276,16 @@ export default function Dashboard() {
     mutationFn: async (id: string) => {
       return apiRequest("DELETE", `/api/watchlist/${id}`);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/watchlist"] });
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ["/api/watchlist"] });
       toast({
         title: "Removed from Watchlist",
         description: "Stock has been removed from your watchlist.",
         duration: 1000,
       });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/watchlist"] });
     },
   });
 
@@ -284,13 +293,16 @@ export default function Dashboard() {
     mutationFn: async () => {
       return apiRequest("DELETE", "/api/watchlist");
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/watchlist"] });
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ["/api/watchlist"] });
       toast({
         title: "Watchlist Cleared",
         description: "All stocks have been removed from your watchlist.",
         duration: 1000,
       });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/watchlist"] });
     },
   });
 

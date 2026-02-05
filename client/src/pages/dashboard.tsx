@@ -276,12 +276,19 @@ export default function Dashboard() {
     mutationFn: async (id: string) => {
       return apiRequest("DELETE", `/api/watchlist/${id}`);
     },
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ["/api/watchlist"] });
+    onSuccess: () => {
       toast({
         title: "Removed from Watchlist",
         description: "Stock has been removed from your watchlist.",
         duration: 1000,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Please sign in to modify your watchlist.",
+        variant: "destructive",
+        duration: 2000,
       });
     },
     onSettled: () => {
@@ -656,7 +663,7 @@ export default function Dashboard() {
         items={watchlist}
         onRemove={handleRemoveFromWatchlist}
         onSelect={handleWatchlistSelect}
-        onViewSummary={(stock) => setTechnicalPlayStock(stock)}
+        onViewSummary={(stock) => setPreviewStock(stock)}
         onClearAll={handleClearWatchlist}
         open={isWatchlistOpen}
         onOpenChange={setIsWatchlistOpen}

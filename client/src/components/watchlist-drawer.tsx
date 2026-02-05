@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, X, ArrowUp, ArrowDown, Trash2, ArrowUpDown, BarChart3, ExternalLink } from "lucide-react";
+import { Eye, X, ArrowUp, ArrowDown, Trash2, ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -26,7 +26,6 @@ function formatVolume(volume: number): string {
 export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onClearAll, open, onOpenChange }: WatchlistDrawerProps) {
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortAsc, setSortAsc] = useState(false);
-  const [selectedChartSymbol, setSelectedChartSymbol] = useState<string | null>(null);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -94,52 +93,12 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
           </div>
         ) : (
           <>
-            {selectedChartSymbol && (
-              <div className="flex-shrink-0 border-b border-primary/20 bg-black">
-                <div className="p-2 border-b border-primary/20 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <BarChart3 className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-semibold text-primary">LIVE CHART: {selectedChartSymbol}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <a 
-                      href={`https://www.tradingview.com/chart/?symbol=${selectedChartSymbol}`} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      data-testid="drawer-tradingview-link"
-                    >
-                      <Button size="sm" variant="ghost" className="h-7 text-xs">
-                        <ExternalLink className="h-3 w-3 mr-1" />
-                        Open TradingView
-                      </Button>
-                    </a>
-                    <Button 
-                      size="icon" 
-                      variant="ghost" 
-                      className="h-6 w-6" 
-                      onClick={() => setSelectedChartSymbol(null)}
-                      data-testid="button-close-drawer-chart"
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </div>
-                </div>
-                <iframe
-                  src={`https://s.tradingview.com/widgetembed/?symbol=${selectedChartSymbol}&interval=D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=000000&studies=[]&theme=dark&style=1&timezone=America/New_York&withdateranges=0&hidevolume=0&width=100%25&height=250&colorTheme=dark`}
-                  title={`${selectedChartSymbol} TradingView Chart`}
-                  className="w-full"
-                  style={{ height: "250px", border: "none" }}
-                  data-testid="drawer-tradingview-iframe"
-                />
-              </div>
-            )}
-
             <div className="flex-1 overflow-auto">
               <Table>
                 <TableHeader className="sticky top-0 z-20 bg-black [&_th]:bg-black">
                   <TableRow className="border-border hover:bg-transparent">
                     <TableHead 
-                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors pl-4"
+                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors w-[180px] pl-4"
                       onClick={() => handleSort("symbol")}
                       data-testid="drawer-sort-symbol"
                     >
@@ -149,7 +108,7 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                       </div>
                     </TableHead>
                     <TableHead 
-                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right"
+                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right w-[90px]"
                       onClick={() => handleSort("price")}
                       data-testid="drawer-sort-price"
                     >
@@ -159,7 +118,7 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                       </div>
                     </TableHead>
                     <TableHead 
-                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right"
+                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right w-[90px]"
                       onClick={() => handleSort("change")}
                       data-testid="drawer-sort-change"
                     >
@@ -169,7 +128,7 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                       </div>
                     </TableHead>
                     <TableHead 
-                      className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right"
+                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right w-[90px]"
                       onClick={() => handleSort("weeklyChange")}
                       data-testid="drawer-sort-weekly"
                     >
@@ -179,40 +138,43 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                       </div>
                     </TableHead>
                     <TableHead 
-                      className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right"
+                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right w-[80px]"
                       onClick={() => handleSort("volume")}
                       data-testid="drawer-sort-volume"
                     >
                       <div className="flex items-center justify-end gap-1">
-                        Volume
+                        Vol
                         <SortIcon field="volume" />
                       </div>
                     </TableHead>
-                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">
-                      Chart
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center w-[60px]">
                       View
                     </TableHead>
-                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center pr-4">
-                      Remove
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center w-[60px] pr-4">
+                      
                     </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {sortedItems.map((item) => {
                     const isPositive = item.stock.changePercent >= 0;
+                    const handleRowClick = () => {
+                      if (onViewSummary) {
+                        onViewSummary(item.stock);
+                      }
+                    };
 
                     return (
                       <TableRow
                         key={item.id}
                         className="border-border hover:bg-muted/30 cursor-pointer"
+                        onClick={handleRowClick}
                         data-testid={`drawer-item-${item.stock.symbol}`}
                       >
                         <TableCell className="pl-4">
                           <div className="flex flex-col">
                             <span className="font-semibold text-sm text-foreground">{item.stock.symbol}</span>
-                            <span className="text-xs text-muted-foreground truncate max-w-[200px]">{item.stock.name}</span>
+                            <span className="text-xs text-muted-foreground truncate max-w-[150px]">{item.stock.name}</span>
                           </div>
                         </TableCell>
                         <TableCell className="text-right font-mono text-sm text-foreground">
@@ -230,7 +192,7 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell className="hidden sm:table-cell text-right">
+                        <TableCell className="text-right">
                           {item.stock.weeklyChangePercent !== undefined ? (
                             <div className="flex items-center justify-end gap-1">
                               {item.stock.weeklyChangePercent >= 0 ? (
@@ -246,22 +208,8 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                             <span className="font-mono text-sm text-muted-foreground">-</span>
                           )}
                         </TableCell>
-                        <TableCell className="hidden sm:table-cell text-right font-mono text-sm text-muted-foreground">
+                        <TableCell className="text-right font-mono text-sm text-muted-foreground">
                           {formatVolume(item.stock.volume)}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedChartSymbol(item.stock.symbol);
-                            }}
-                            className="h-8 w-8"
-                            data-testid={`drawer-chart-${item.stock.symbol}`}
-                          >
-                            <BarChart3 className="h-4 w-4 text-primary" />
-                          </Button>
                         </TableCell>
                         <TableCell className="text-center">
                           <Button
@@ -271,16 +219,13 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                               e.stopPropagation();
                               if (onViewSummary) {
                                 onViewSummary(item.stock);
-                              } else {
-                                onSelect(item);
-                                onOpenChange(false);
                               }
                             }}
                             className="h-8 w-8"
                             data-testid={`drawer-view-${item.stock.symbol}`}
                             title="View Summary"
                           >
-                            <Eye className="h-4 w-4" />
+                            <Eye className="h-4 w-4 text-primary" />
                           </Button>
                         </TableCell>
                         <TableCell className="text-center pr-4">

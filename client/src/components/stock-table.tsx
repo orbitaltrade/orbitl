@@ -250,7 +250,7 @@ export function StockTable({
                 </div>
               </TableHead>
               <TableHead 
-                className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors pl-2"
                 onClick={() => handleSort("volume")}
                 data-testid="sort-volume"
               >
@@ -339,7 +339,7 @@ export function StockTable({
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell font-mono text-sm text-foreground" data-testid={`text-volume-${stock.symbol}`}>
+                  <TableCell className="hidden sm:table-cell font-mono text-sm text-foreground pl-2" data-testid={`text-volume-${stock.symbol}`}>
                     {formatVolume(stock.volume)}
                   </TableCell>
                   <TableCell className="text-center">

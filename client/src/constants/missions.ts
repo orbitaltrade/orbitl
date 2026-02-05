@@ -32,7 +32,6 @@ export const MISSIONS: Mission[] = [
     bestTime: "4:00 AM - 9:30 AM ET",
     criteria: {
       minChange: 2,
-      minRelativeVolume: 1.5,
     },
   },
   {
@@ -46,7 +45,6 @@ export const MISSIONS: Mission[] = [
     criteria: {
       maxPrice: 5,
       minChange: 5,
-      minRelativeVolume: 2,
     },
   },
   {
@@ -60,7 +58,6 @@ export const MISSIONS: Mission[] = [
     criteria: {
       maxPrice: 3,
       minChange: 10,
-      minRelativeVolume: 3,
     },
   },
   {

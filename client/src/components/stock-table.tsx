@@ -205,7 +205,7 @@ export function StockTable({
   
   return (
     <div className="rounded-lg border border-border bg-black overflow-hidden">
-      <div className="max-h-[420px] overflow-y-auto mr-3">
+      <div className="max-h-[420px] overflow-y-auto pr-4">
         <Table>
           <TableHeader className="sticky top-0 z-10 bg-black">
             <TableRow className="border-border hover:bg-transparent">

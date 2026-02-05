@@ -431,6 +431,12 @@ export class MemStorage implements IStorage {
     // Use Finviz as primary data source - faster and more reliable
     const finvizStocks = await finvizService.fetchTopGainers();
     
+    // Subscribe Finviz stocks to Finnhub WebSocket for live price updates
+    if (finvizStocks.length > 0) {
+      const symbols = finvizStocks.slice(0, 20).map((s: Stock) => s.symbol);
+      finnhubService.subscribeToSymbols(symbols);
+    }
+    
     // Fallback to Finnhub only if Finviz returns nothing
     const liveStocks = finvizStocks.length > 0 ? finvizStocks : await finnhubService.getStocks();
     

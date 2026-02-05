@@ -362,12 +362,13 @@ export default function Dashboard() {
       />
 
       <main className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 pb-16 space-y-2 sm:space-y-4 max-w-7xl relative z-10">
-        {/* Compact Header: Market Status Bar */}
-        <div className="flex items-center justify-between p-3 sm:p-4 rounded-lg bg-black border border-slate-700">
-          {/* Market Status - Left */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-1">
+        {/* Compact Header: Mode Toggle + Market Status */}
+        <div className="flex flex-row items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-black border border-slate-700">
+          {/* Mode Toggle - Left */}
+          <div className="flex items-center gap-2">
+            {/* Phase Icon + Status Text - Left */}
             {status.phase === "closed" ? (
-              <svg viewBox="0 0 32 32" className="h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0">
+              <svg viewBox="0 0 32 32" className="h-5 w-5">
                 <path
                   d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
                   fill="#F7B500"
@@ -375,7 +376,7 @@ export default function Dashboard() {
                 />
               </svg>
             ) : status.phase === "fueling" ? (
-              <svg viewBox="0 0 32 32" className="h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0">
+              <svg viewBox="0 0 32 32" className="h-5 w-5">
                 <line x1="4" y1="20" x2="28" y2="20" stroke="#f59e0b" strokeWidth="1.5" opacity="0.6" />
                 <path d="M16 20 A6 6 0 0 1 10 20 L22 20 A6 6 0 0 1 16 20" fill="#f59e0b" opacity="0.9" />
                 <line x1="16" y1="6" x2="16" y2="10" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
@@ -383,7 +384,7 @@ export default function Dashboard() {
                 <line x1="24" y1="12" x2="21.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
               </svg>
             ) : (
-              <div className="relative h-5 w-5 sm:h-6 sm:w-6 flex items-center justify-center flex-shrink-0">
+              <div className="relative h-5 w-5 flex items-center justify-center">
                 <div 
                   className="absolute w-2.5 h-2.5 rounded-full"
                   style={{ 
@@ -407,20 +408,20 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-            <div className="flex flex-col min-w-0">
-              <span className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wide">Status</span>
-              <span className="text-sm sm:text-base font-bold text-primary truncate">{status.statusText}</span>
+            <div className="flex flex-col">
+              <span className="text-xs text-muted-foreground uppercase tracking-wide">Market Status</span>
+              <span className="text-base font-bold text-primary">{status.statusText}</span>
             </div>
           </div>
 
-          {/* Optimal Missions - Center (tablet+) */}
+          {/* Recommended Missions - Center (hidden on mobile) */}
           {(() => {
             const timeFrame = getCurrentTimeFrame();
-            const topMissions = timeFrame.missions.slice(0, 2);
+            const topMissions = timeFrame.missions.slice(0, 3);
             return (
-              <div className="hidden lg:flex items-center gap-3 px-6 border-l border-r border-slate-700/50" data-testid="recommended-missions">
+              <div className="hidden md:flex items-center gap-3 px-4 border-l border-r border-slate-700/50" data-testid="recommended-missions">
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Optimal</span>
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Optimal Now</span>
                   <span className="text-xs font-medium text-slate-400">{timeFrame.label}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -432,43 +433,52 @@ export default function Dashboard() {
                           setScanMode("mission");
                           setSelectedPack(mission.id);
                         }}
-                        className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide transition-all ${mission.colorClass} bg-slate-800/60 hover:bg-slate-700/80 border border-slate-700/50`}
+                        className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide transition-all ${mission.colorClass} bg-slate-800/60 hover:bg-slate-700/80 border border-slate-700/50 shadow-[0_0_8px_rgba(234,179,8,0.15)]`}
                         data-testid={`recommended-mission-${mission.id}`}
                       >
                         {mission.label}
                       </button>
                     ))
                   ) : (
-                    <span className="text-[10px] text-slate-500 italic">Closed</span>
+                    <span className="text-[10px] text-slate-500 italic">Markets closed</span>
                   )}
                 </div>
               </div>
             );
           })()}
           
-          {/* Watchlist + Countdown - Right */}
-          <div className="flex items-center gap-2 sm:gap-4 flex-1 justify-end">
+          {/* Watchlist + Timer - Right */}
+          <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 justify-end">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsWatchlistOpen(true)}
-              className="relative text-muted-foreground hover:text-primary h-8 w-8 sm:h-9 sm:w-9"
+              className="relative text-muted-foreground hover:text-primary"
               data-testid="button-watchlist-main"
             >
-              <Eye className="h-4 w-4 sm:h-5 sm:w-5" />
+              <Eye className="h-4 w-4" />
               {watchlist.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center">
                   {watchlist.length > 9 ? '9+' : watchlist.length}
                 </span>
               )}
             </Button>
-            <div className="w-px h-8 bg-slate-700/50 hidden sm:block" />
-            <div className="flex flex-col items-end">
-              <span className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wide hidden sm:block">
-                {status.phase === "closed" ? "Opens In" : "Closes In"}
+            <div className="w-px h-6 bg-slate-700/50" />
+            <div className="hidden sm:flex flex-col items-end">
+              <span className="text-xs text-muted-foreground uppercase tracking-wide whitespace-nowrap">
+                {status.phase === "closed" ? "Countdown" : "Time Left"}
               </span>
-              <span className="font-mono text-sm sm:text-lg font-bold text-primary">{localCountdown || status.timeRemaining}</span>
+              <span className="font-mono text-base font-bold text-primary">{localCountdown || status.timeRemaining}</span>
             </div>
+            <span className="sm:hidden font-mono text-sm font-bold text-primary">{localCountdown || status.timeRemaining}</span>
+            <button
+              onClick={() => cyclePhaseMutation.mutate()}
+              className="h-5 w-5 rounded-full flex-shrink-0 flex items-center justify-center hover:bg-slate-700 transition-colors"
+              title="Cycle market phase (demo)"
+              data-testid="button-cycle-phase"
+            >
+              <div className={`h-2 w-2 rounded-full ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500" : status.phase === "orbit" ? "bg-blue-500" : status.phase === "reentry" ? "bg-rose-500" : "bg-primary"}`} />
+            </button>
           </div>
         </div>
 
@@ -479,7 +489,7 @@ export default function Dashboard() {
             {/* Mission Control - Tab Style */}
             <div className="bg-black rounded-lg border border-border overflow-hidden">
               {/* Tab Headers */}
-              <div className="flex overflow-x-auto scrollbar-hide border-b border-gray-800">
+              <div className="flex overflow-x-auto scrollbar-hide border-b border-gray-800 sm:justify-evenly">
                 {MISSIONS.map((mission, index) => {
                   const isActive = selectedPack === mission.id;
                   const isOptimalTime = isMissionOptimalTime(mission.bestTime);

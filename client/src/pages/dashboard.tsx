@@ -362,114 +362,113 @@ export default function Dashboard() {
       />
 
       <main className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 pb-16 space-y-2 sm:space-y-4 max-w-7xl relative z-10">
-        {/* Compact Header: Mode Toggle + Market Status */}
-        <div className="flex flex-row items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-black border border-slate-700">
-          {/* Mode Toggle - Left */}
-          <div className="flex items-center gap-2">
-            {/* Phase Icon + Status Text - Left */}
-            {status.phase === "closed" ? (
-              <svg viewBox="0 0 32 32" className="h-5 w-5">
-                <path
-                  d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
-                  fill="#F7B500"
-                  opacity="0.9"
-                />
-              </svg>
-            ) : status.phase === "fueling" ? (
-              <svg viewBox="0 0 32 32" className="h-5 w-5">
-                <line x1="4" y1="20" x2="28" y2="20" stroke="#f59e0b" strokeWidth="1.5" opacity="0.6" />
-                <path d="M16 20 A6 6 0 0 1 10 20 L22 20 A6 6 0 0 1 16 20" fill="#f59e0b" opacity="0.9" />
-                <line x1="16" y1="6" x2="16" y2="10" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
-                <line x1="8" y1="12" x2="10.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-                <line x1="24" y1="12" x2="21.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-              </svg>
-            ) : (
-              <div className="relative h-5 w-5 flex items-center justify-center">
-                <div 
-                  className="absolute w-2.5 h-2.5 rounded-full"
-                  style={{ 
-                    backgroundColor: status.phase === "liftoff" ? "#22c55e" : status.phase === "orbit" ? "#60a5fa" : "#fb7185",
-                    opacity: 0.9
-                  }}
-                />
-                {[...Array(8)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="absolute"
-                    style={{
-                      width: '1.5px',
-                      height: '3px',
-                      backgroundColor: status.phase === "liftoff" ? "#22c55e" : status.phase === "orbit" ? "#60a5fa" : "#fb7185",
-                      opacity: 0.6,
-                      transform: `rotate(${i * 45}deg) translateY(-8px)`,
-                      transformOrigin: 'center center'
-                    }}
-                  />
-                ))}
-              </div>
-            )}
-            <div className="flex flex-col">
-              <span className="text-xs text-muted-foreground uppercase tracking-wide">Market Status</span>
-              <span className="text-base font-bold text-primary">{status.statusText}</span>
-            </div>
-          </div>
-
-          {/* Optimal Now Indicator - Center (hidden on mobile) */}
-          {(() => {
-            const timeFrame = getCurrentTimeFrame();
-            const hasOptimal = timeFrame.missions.length > 0;
-            return (
-              <div className="hidden md:flex items-center gap-3 px-4 border-l border-r border-slate-700/50" data-testid="recommended-missions">
-                <div className="flex flex-col">
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Optimal Now</span>
-                  <span className="text-xs font-medium text-slate-400">{timeFrame.label}</span>
-                </div>
-                {hasOptimal && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" title="Optimal missions available" />
-                )}
-              </div>
-            );
-          })()}
-          
-          {/* Watchlist + Timer - Right */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 justify-end">
-            <Button
-              variant="ghost"
-              onClick={() => setIsWatchlistOpen(true)}
-              className="relative flex items-center gap-1.5 text-muted-foreground hover:text-primary px-2"
-              data-testid="button-watchlist-main"
-            >
-              <Eye className="h-4 w-4" />
-              <span className="text-xs font-semibold text-primary uppercase tracking-wide">Watchlist</span>
-              {watchlist.length > 0 && (
-                <span className="h-4 w-4 rounded-full bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center">
-                  {watchlist.length > 9 ? '9+' : watchlist.length}
-                </span>
-              )}
-            </Button>
-            <div className="w-px h-6 bg-slate-700/50" />
-            <div className="hidden sm:flex flex-col items-end">
-              <span className="text-xs text-muted-foreground uppercase tracking-wide whitespace-nowrap">
-                {status.phase === "closed" ? "Countdown" : "Time Left"}
-              </span>
-              <span className="font-mono text-base font-bold text-primary">{localCountdown || status.timeRemaining}</span>
-            </div>
-            <span className="sm:hidden font-mono text-sm font-bold text-primary">{localCountdown || status.timeRemaining}</span>
-            <button
-              onClick={() => cyclePhaseMutation.mutate()}
-              className="h-5 w-5 rounded-full flex-shrink-0 flex items-center justify-center hover:bg-slate-700 transition-colors"
-              title="Cycle market phase (demo)"
-              data-testid="button-cycle-phase"
-            >
-              <div className={`h-2 w-2 rounded-full ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500" : status.phase === "orbit" ? "bg-blue-500" : status.phase === "reentry" ? "bg-rose-500" : "bg-primary"}`} />
-            </button>
-          </div>
-        </div>
-
         {/* Main Content Grid */}
         <div className="grid gap-2 sm:gap-4 lg:grid-cols-3">
-          {/* Left Column: Mission Selection + Results */}
+          {/* Left Column: Status Bar + Mission Selection + Results */}
           <div className="lg:col-span-2 space-y-2 sm:space-y-4">
+            {/* Compact Header: Mode Toggle + Market Status */}
+            <div className="flex flex-row items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-black border border-slate-700">
+              {/* Mode Toggle - Left */}
+              <div className="flex items-center gap-2">
+                {/* Phase Icon + Status Text - Left */}
+                {status.phase === "closed" ? (
+                  <svg viewBox="0 0 32 32" className="h-5 w-5">
+                    <path
+                      d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
+                      fill="#F7B500"
+                      opacity="0.9"
+                    />
+                  </svg>
+                ) : status.phase === "fueling" ? (
+                  <svg viewBox="0 0 32 32" className="h-5 w-5">
+                    <line x1="4" y1="20" x2="28" y2="20" stroke="#f59e0b" strokeWidth="1.5" opacity="0.6" />
+                    <path d="M16 20 A6 6 0 0 1 10 20 L22 20 A6 6 0 0 1 16 20" fill="#f59e0b" opacity="0.9" />
+                    <line x1="16" y1="6" x2="16" y2="10" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+                    <line x1="8" y1="12" x2="10.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+                    <line x1="24" y1="12" x2="21.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+                  </svg>
+                ) : (
+                  <div className="relative h-5 w-5 flex items-center justify-center">
+                    <div 
+                      className="absolute w-2.5 h-2.5 rounded-full"
+                      style={{ 
+                        backgroundColor: status.phase === "liftoff" ? "#22c55e" : status.phase === "orbit" ? "#60a5fa" : "#fb7185",
+                        opacity: 0.9
+                      }}
+                    />
+                    {[...Array(8)].map((_, i) => (
+                      <div
+                        key={i}
+                        className="absolute"
+                        style={{
+                          width: '1.5px',
+                          height: '3px',
+                          backgroundColor: status.phase === "liftoff" ? "#22c55e" : status.phase === "orbit" ? "#60a5fa" : "#fb7185",
+                          opacity: 0.6,
+                          transform: `rotate(${i * 45}deg) translateY(-8px)`,
+                          transformOrigin: 'center center'
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+                <div className="flex flex-col">
+                  <span className="text-xs text-muted-foreground uppercase tracking-wide">Market Status</span>
+                  <span className="text-base font-bold text-primary">{status.statusText}</span>
+                </div>
+              </div>
+
+              {/* Optimal Now Indicator - Center (hidden on mobile) */}
+              {(() => {
+                const timeFrame = getCurrentTimeFrame();
+                const hasOptimal = timeFrame.missions.length > 0;
+                return (
+                  <div className="hidden md:flex items-center gap-3 px-4 border-l border-r border-slate-700/50" data-testid="recommended-missions">
+                    <div className="flex flex-col">
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Optimal Now</span>
+                      <span className="text-xs font-medium text-slate-400">{timeFrame.label}</span>
+                    </div>
+                    {hasOptimal && (
+                      <span className="w-2 h-2 rounded-full bg-emerald-400" title="Optimal missions available" />
+                    )}
+                  </div>
+                );
+              })()}
+              
+              {/* Watchlist + Timer - Right */}
+              <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 justify-end">
+                <Button
+                  variant="ghost"
+                  onClick={() => setIsWatchlistOpen(true)}
+                  className="relative flex items-center gap-1.5 text-muted-foreground hover:text-primary px-2"
+                  data-testid="button-watchlist-main"
+                >
+                  <Eye className="h-4 w-4" />
+                  <span className="text-xs font-semibold text-primary uppercase tracking-wide">Watchlist</span>
+                  {watchlist.length > 0 && (
+                    <span className="h-4 w-4 rounded-full bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center">
+                      {watchlist.length > 9 ? '9+' : watchlist.length}
+                    </span>
+                  )}
+                </Button>
+                <div className="w-px h-6 bg-slate-700/50" />
+                <div className="hidden sm:flex flex-col items-end">
+                  <span className="text-xs text-muted-foreground uppercase tracking-wide whitespace-nowrap">
+                    {status.phase === "closed" ? "Countdown" : "Time Left"}
+                  </span>
+                  <span className="font-mono text-base font-bold text-primary">{localCountdown || status.timeRemaining}</span>
+                </div>
+                <span className="sm:hidden font-mono text-sm font-bold text-primary">{localCountdown || status.timeRemaining}</span>
+                <button
+                  onClick={() => cyclePhaseMutation.mutate()}
+                  className="h-5 w-5 rounded-full flex-shrink-0 flex items-center justify-center hover:bg-slate-700 transition-colors"
+                  title="Cycle market phase (demo)"
+                  data-testid="button-cycle-phase"
+                >
+                  <div className={`h-2 w-2 rounded-full ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500" : status.phase === "orbit" ? "bg-blue-500" : status.phase === "reentry" ? "bg-rose-500" : "bg-primary"}`} />
+                </button>
+              </div>
+            </div>
             {/* Mission Control - Tab Style */}
             <div className="bg-black rounded-lg border border-border overflow-hidden">
               {/* Tab Headers */}

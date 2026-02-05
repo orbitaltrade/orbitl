@@ -474,38 +474,43 @@ export default function Dashboard() {
             <div className="bg-black rounded-lg border border-border overflow-hidden">
               {/* Tab Headers */}
               <div className="flex overflow-x-auto scrollbar-hide border-b border-gray-800 justify-evenly">
-                {MISSIONS.map((mission) => {
+                {MISSIONS.map((mission, index) => {
                   const isActive = selectedPack === mission.id;
                   const isOptimalTime = isMissionOptimalTime(mission.bestTime);
+                  const isLast = index === MISSIONS.length - 1;
                   
                   return (
-                    <button
-                      key={mission.id}
-                      onClick={() => {
-                        setScanMode("mission");
-                        setSelectedPack(mission.id);
-                      }}
-                      className={`relative flex-shrink-0 px-3 py-2 transition-all duration-300 border-b-2 ${
-                        isActive 
-                          ? `${mission.borderColor} bg-gray-900/80` 
-                          : 'border-transparent hover:bg-gray-900/40'
-                      }`}
-                      data-testid={`mission-tab-${mission.id}`}
-                    >
-                      <div className="flex flex-col items-center gap-0.5">
-                        <div className="flex items-center gap-1">
-                          <span className={`font-bold text-xs tracking-wide ${isActive ? 'text-white' : 'text-gray-400'}`}>
-                            {mission.label}
+                    <div key={mission.id} className="flex items-center">
+                      <button
+                        onClick={() => {
+                          setScanMode("mission");
+                          setSelectedPack(mission.id);
+                        }}
+                        className={`relative flex-shrink-0 px-3 py-2 transition-all duration-300 border-b-2 ${
+                          isActive 
+                            ? `${mission.borderColor} bg-gray-900/80` 
+                            : 'border-transparent hover:bg-gray-900/40'
+                        }`}
+                        data-testid={`mission-tab-${mission.id}`}
+                      >
+                        <div className="flex flex-col items-center gap-0.5">
+                          <div className="flex items-center gap-1">
+                            <span className={`font-bold text-xs tracking-wide ${isActive ? 'text-white' : 'text-gray-400'}`}>
+                              {mission.label}
+                            </span>
+                            {isOptimalTime && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Optimal trading hours" />
+                            )}
+                          </div>
+                          <span className={`text-[8px] font-medium uppercase tracking-wide ${mission.colorClass}`}>
+                            {mission.riskLabel}
                           </span>
-                          {isOptimalTime && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Optimal trading hours" />
-                          )}
                         </div>
-                        <span className={`text-[8px] font-medium uppercase tracking-wide ${mission.colorClass}`}>
-                          {mission.riskLabel}
-                        </span>
-                      </div>
-                    </button>
+                      </button>
+                      {!isLast && (
+                        <div className="w-px h-8 bg-gray-700" />
+                      )}
+                    </div>
                   );
                 })}
               </div>

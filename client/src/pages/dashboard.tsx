@@ -109,6 +109,13 @@ export default function Dashboard() {
   const [searchedStocks, setSearchedStocks] = useState<Stock[]>([]);
   const [localCountdown, setLocalCountdown] = useState<string | null>(null);
 
+  // Auto-select first mission on initial load for immediate data
+  useEffect(() => {
+    if (!selectedPack && MISSIONS.length > 0) {
+      setSelectedPack(MISSIONS[0].id);
+    }
+  }, []);
+
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
@@ -172,7 +179,7 @@ export default function Dashboard() {
     queryKey: ["/api/mission-packs"],
   });
 
-  const { data: stocks = [], isLoading: isStocksLoading, dataUpdatedAt, isError: isStocksError, error: stocksError } = useQuery<Stock[]>({
+  const { data: stocks = [], isLoading: isStocksLoading, isFetching: isStocksFetching, refetch: refetchStocks, dataUpdatedAt, isError: isStocksError, error: stocksError } = useQuery<Stock[]>({
     queryKey: ["/api/stocks", selectedPack],
     queryFn: async () => {
       const url = selectedPack ? `/api/stocks?pack=${selectedPack}` : "/api/stocks";
@@ -181,6 +188,7 @@ export default function Dashboard() {
       return res.json();
     },
     enabled: !!selectedPack,
+    staleTime: 30000, // Consider data stale after 30 seconds
   });
 
   const { data: allStocks = [] } = useQuery<Stock[]>({
@@ -336,6 +344,16 @@ export default function Dashboard() {
   const handleSelectStock = useCallback((stock: Stock) => {
     setSelectedStock(stock);
   }, []);
+
+  const handleRefreshStocks = useCallback(() => {
+    // Force refetch from the server (clears cache)
+    queryClient.invalidateQueries({ queryKey: ["/api/stocks"] });
+    refetchStocks();
+    toast({
+      title: "Refreshing Data",
+      description: "Fetching latest stock data...",
+    });
+  }, [refetchStocks, toast]);
 
   const defaultStatus: MarketStatus = {
     phase: "fueling",
@@ -575,7 +593,9 @@ export default function Dashboard() {
                     onSelect={handleViewTechnicalPlay}
                     onViewTechnicalPlay={handleViewTechnicalPlay}
                     onViewChart={handleViewChart}
+                    onRefresh={handleRefreshStocks}
                     isLoading={isStocksLoading}
+                    isRefreshing={isStocksFetching && !isStocksLoading}
                     isError={isStocksError}
                     selectedPackName={currentMission?.label}
                     selectedPackColor={currentMission?.borderColor.replace('border-', '')}

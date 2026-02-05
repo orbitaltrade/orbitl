@@ -24,7 +24,9 @@ interface StockTableProps {
   onSelect: (stock: Stock) => void;
   onViewTechnicalPlay: (stock: Stock) => void;
   onViewChart: (stock: Stock) => void;
+  onRefresh?: () => void;
   isLoading?: boolean;
+  isRefreshing?: boolean;
   isError?: boolean;
   selectedPackName?: string;
   selectedPackColor?: string;
@@ -104,7 +106,9 @@ export function StockTable({
   onSelect,
   onViewTechnicalPlay,
   onViewChart,
+  onRefresh,
   isLoading,
+  isRefreshing,
   isError,
   selectedPackName,
   selectedPackColor,
@@ -205,6 +209,25 @@ export function StockTable({
   
   return (
     <div className="rounded-lg border border-border bg-black overflow-hidden">
+      {/* Refresh Bar */}
+      {onRefresh && (
+        <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-black/50">
+          <span className="text-xs text-muted-foreground">
+            {stocks.length} stocks found
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            className="h-7 px-2 gap-1.5 text-xs"
+            data-testid="button-refresh-data"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            {isRefreshing ? 'Refreshing...' : 'Refresh Data'}
+          </Button>
+        </div>
+      )}
       <div className="max-h-[420px] overflow-y-auto">
         <Table>
           <TableHeader className="sticky top-0 z-10 bg-black">

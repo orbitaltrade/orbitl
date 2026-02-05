@@ -414,35 +414,19 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Recommended Missions - Center (hidden on mobile) */}
+          {/* Optimal Now Indicator - Center (hidden on mobile) */}
           {(() => {
             const timeFrame = getCurrentTimeFrame();
-            const topMissions = timeFrame.missions.slice(0, 3);
+            const hasOptimal = timeFrame.missions.length > 0;
             return (
               <div className="hidden md:flex items-center gap-3 px-4 border-l border-r border-slate-700/50" data-testid="recommended-missions">
                 <div className="flex flex-col">
                   <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Optimal Now</span>
                   <span className="text-xs font-medium text-slate-400">{timeFrame.label}</span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  {topMissions.length > 0 ? (
-                    topMissions.map((mission) => (
-                      <button
-                        key={mission.id}
-                        onClick={() => {
-                          setScanMode("mission");
-                          setSelectedPack(mission.id);
-                        }}
-                        className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide transition-all ${mission.colorClass} bg-slate-800/60 hover:bg-slate-700/80 border border-slate-700/50 shadow-[0_0_8px_rgba(234,179,8,0.15)]`}
-                        data-testid={`recommended-mission-${mission.id}`}
-                      >
-                        {mission.label}
-                      </button>
-                    ))
-                  ) : (
-                    <span className="text-[10px] text-slate-500 italic">Markets closed</span>
-                  )}
-                </div>
+                {hasOptimal && (
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" title="Optimal missions available" />
+                )}
               </div>
             );
           })()}

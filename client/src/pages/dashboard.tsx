@@ -171,7 +171,7 @@ export default function Dashboard() {
     queryKey: ["/api/mission-packs"],
   });
 
-  const { data: stocks = [], isLoading: isStocksLoading, dataUpdatedAt } = useQuery<Stock[]>({
+  const { data: stocks = [], isLoading: isStocksLoading, dataUpdatedAt, isError: isStocksError, error: stocksError } = useQuery<Stock[]>({
     queryKey: ["/api/stocks", selectedPack],
     queryFn: async () => {
       const url = selectedPack ? `/api/stocks?pack=${selectedPack}` : "/api/stocks";
@@ -573,6 +573,7 @@ export default function Dashboard() {
                     onViewTechnicalPlay={handleViewTechnicalPlay}
                     onViewChart={handleViewChart}
                     isLoading={isStocksLoading}
+                    isError={isStocksError}
                     selectedPackName={currentMission?.label}
                     selectedPackColor={currentMission?.borderColor.replace('border-', '')}
                   />

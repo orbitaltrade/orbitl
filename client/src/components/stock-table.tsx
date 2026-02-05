@@ -25,6 +25,7 @@ interface StockTableProps {
   onViewTechnicalPlay: (stock: Stock) => void;
   onViewChart: (stock: Stock) => void;
   isLoading?: boolean;
+  isError?: boolean;
   selectedPackName?: string;
   selectedPackColor?: string;
 }
@@ -104,6 +105,7 @@ export function StockTable({
   onViewTechnicalPlay,
   onViewChart,
   isLoading,
+  isError,
   selectedPackName,
   selectedPackColor,
 }: StockTableProps) {
@@ -273,12 +275,24 @@ export function StockTable({
             {sortedStocks.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-8">
-                  <p className="text-sm text-muted-foreground">
-                    {selectedPackName 
-                      ? `No stocks currently match the ${selectedPackName} criteria.`
-                      : "Select a mission to view stocks"
-                    }
-                  </p>
+                  {isError ? (
+                    <div className="space-y-1">
+                      <p className="text-sm text-red-400 font-medium">Failed to load stocks</p>
+                      <p className="text-xs text-muted-foreground">Check your connection and try again</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <p className="text-sm text-muted-foreground">
+                        {selectedPackName 
+                          ? `No stocks match ${selectedPackName} criteria right now`
+                          : "Select a mission to view stocks"
+                        }
+                      </p>
+                      {selectedPackName && (
+                        <p className="text-xs text-emerald-400">Data loaded successfully - 0 results</p>
+                      )}
+                    </div>
+                  )}
                 </TableCell>
               </TableRow>
             ) : sortedStocks.map((stock) => {

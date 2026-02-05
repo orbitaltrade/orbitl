@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Eye, X, ArrowUp, ArrowDown, Trash2, ArrowUpDown, BarChart3, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import type { WatchlistItem } from "@shared/schema";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { WatchlistItem, Stock } from "@shared/schema";
 
 interface WatchlistDrawerProps {
   items: WatchlistItem[];
   onRemove: (id: string) => void;
   onSelect: (item: WatchlistItem) => void;
+  onViewSummary?: (stock: Stock) => void;
   onClearAll?: () => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -22,7 +23,7 @@ function formatVolume(volume: number): string {
   return volume.toString();
 }
 
-export function WatchlistDrawer({ items, onRemove, onSelect, onClearAll, open, onOpenChange }: WatchlistDrawerProps) {
+export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onClearAll, open, onOpenChange }: WatchlistDrawerProps) {
   const [sortField, setSortField] = useState<SortField>("change");
   const [sortAsc, setSortAsc] = useState(false);
   const [selectedChartSymbol, setSelectedChartSymbol] = useState<string | null>(null);
@@ -55,15 +56,30 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onClearAll, open, o
     return sortAsc ? -comparison : comparison;
   });
 
+  const SortIcon = ({ field }: { field: SortField }) => (
+    sortField === field ? <ArrowUpDown className="h-3 w-3 text-primary" /> : null
+  );
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-lg bg-black border-l border-primary/30 p-0 flex flex-col">
+      <SheetContent side="right" className="w-full sm:max-w-full bg-black border-l border-primary/30 p-0 flex flex-col">
         <SheetHeader className="p-4 border-b border-primary/20 flex-shrink-0">
-          <SheetTitle className="flex items-center gap-2 text-primary">
-            <Eye className="h-5 w-5" />
-            <span className="text-sm font-bold tracking-wide uppercase">Watchlist</span>
-            <span className="text-sm text-muted-foreground ml-2">({items.length} stocks)</span>
-          </SheetTitle>
+          <div className="flex items-center justify-between">
+            <SheetTitle className="flex items-center gap-2 text-primary">
+              <Eye className="h-5 w-5" />
+              <span className="text-sm font-bold tracking-wide uppercase">Watchlist</span>
+              <span className="text-sm text-muted-foreground ml-2">({items.length} stocks)</span>
+            </SheetTitle>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => onOpenChange(false)}
+              className="h-8 w-8"
+              data-testid="button-close-watchlist"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
         </SheetHeader>
 
         {items.length === 0 ? (
@@ -106,107 +122,158 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onClearAll, open, o
                   </div>
                 </div>
                 <iframe
-                  src={`https://s.tradingview.com/widgetembed/?symbol=${selectedChartSymbol}&interval=D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=000000&studies=[]&theme=dark&style=1&timezone=America/New_York&withdateranges=0&hidevolume=0&width=100%25&height=200&colorTheme=dark`}
+                  src={`https://s.tradingview.com/widgetembed/?symbol=${selectedChartSymbol}&interval=D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=000000&studies=[]&theme=dark&style=1&timezone=America/New_York&withdateranges=0&hidevolume=0&width=100%25&height=250&colorTheme=dark`}
                   title={`${selectedChartSymbol} TradingView Chart`}
                   className="w-full"
-                  style={{ height: "200px", border: "none" }}
+                  style={{ height: "250px", border: "none" }}
                   data-testid="drawer-tradingview-iframe"
                 />
               </div>
             )}
 
-            <div className="flex items-center justify-between text-[10px] text-muted-foreground uppercase tracking-wide px-4 py-2 border-b border-border flex-shrink-0">
-              <span 
-                className="cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
-                onClick={() => handleSort("symbol")}
-                data-testid="drawer-sort-symbol"
-              >
-                Symbol
-                {sortField === "symbol" && <ArrowUpDown className="h-2.5 w-2.5 text-primary" />}
-              </span>
-              <div className="flex items-center gap-4">
-                <span 
-                  className="cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
-                  onClick={() => handleSort("price")}
-                  data-testid="drawer-sort-price"
-                >
-                  Price
-                  {sortField === "price" && <ArrowUpDown className="h-2.5 w-2.5 text-primary" />}
-                </span>
-                <span 
-                  className="cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
-                  onClick={() => handleSort("change")}
-                  data-testid="drawer-sort-change"
-                >
-                  Change
-                  {sortField === "change" && <ArrowUpDown className="h-2.5 w-2.5 text-primary" />}
-                </span>
-                <span className="w-16 text-center">Chart</span>
-                <span className="w-8"></span>
-              </div>
-            </div>
-
-            <ScrollArea className="flex-1">
-              <div className="p-2 space-y-1">
-                {sortedItems.map((item) => {
-                  const isPositive = item.stock.changePercent >= 0;
-
-                  return (
-                    <div
-                      key={item.id}
-                      onClick={() => { onSelect(item); onOpenChange(false); }}
-                      className="flex items-center justify-between rounded-md p-3 hover-elevate cursor-pointer border border-border"
-                      data-testid={`drawer-item-${item.stock.symbol}`}
+            <div className="flex-1 overflow-auto">
+              <Table>
+                <TableHeader className="sticky top-0 z-20 bg-black [&_th]:bg-black">
+                  <TableRow className="border-border hover:bg-transparent">
+                    <TableHead 
+                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors pl-4"
+                      onClick={() => handleSort("symbol")}
+                      data-testid="drawer-sort-symbol"
                     >
-                      <div className="flex flex-col min-w-0">
-                        <span className="font-semibold text-sm text-foreground">{item.stock.symbol}</span>
-                        <span className="text-xs text-muted-foreground truncate max-w-[120px]">{item.stock.name}</span>
+                      <div className="flex items-center gap-1">
+                        Symbol
+                        <SortIcon field="symbol" />
                       </div>
+                    </TableHead>
+                    <TableHead 
+                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right"
+                      onClick={() => handleSort("price")}
+                      data-testid="drawer-sort-price"
+                    >
+                      <div className="flex items-center justify-end gap-1">
+                        Price
+                        <SortIcon field="price" />
+                      </div>
+                    </TableHead>
+                    <TableHead 
+                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right"
+                      onClick={() => handleSort("change")}
+                      data-testid="drawer-sort-change"
+                    >
+                      <div className="flex items-center justify-end gap-1">
+                        Change
+                        <SortIcon field="change" />
+                      </div>
+                    </TableHead>
+                    <TableHead 
+                      className="hidden sm:table-cell text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors text-right"
+                      onClick={() => handleSort("volume")}
+                      data-testid="drawer-sort-volume"
+                    >
+                      <div className="flex items-center justify-end gap-1">
+                        Volume
+                        <SortIcon field="volume" />
+                      </div>
+                    </TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">
+                      Chart
+                    </TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">
+                      View
+                    </TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center pr-4">
+                      Remove
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sortedItems.map((item) => {
+                    const isPositive = item.stock.changePercent >= 0;
 
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-sm text-foreground">
+                    return (
+                      <TableRow
+                        key={item.id}
+                        className="border-border hover:bg-muted/30 cursor-pointer"
+                        data-testid={`drawer-item-${item.stock.symbol}`}
+                      >
+                        <TableCell className="pl-4">
+                          <div className="flex flex-col">
+                            <span className="font-semibold text-sm text-foreground">{item.stock.symbol}</span>
+                            <span className="text-xs text-muted-foreground truncate max-w-[200px]">{item.stock.name}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right font-mono text-sm text-foreground">
                           ${item.stock.price.toFixed(2)}
-                        </span>
-                        <div className="flex items-center gap-1 min-w-[70px] justify-end">
-                          {isPositive ? (
-                            <ArrowUp className="h-3 w-3 text-emerald-500" />
-                          ) : (
-                            <ArrowDown className="h-3 w-3 text-red-500" />
-                          )}
-                          <span className={`font-mono text-xs ${isPositive ? 'text-emerald-500' : 'text-red-500'}`}>
-                            {isPositive ? '+' : ''}{item.stock.changePercent.toFixed(1)}%
-                          </span>
-                        </div>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedChartSymbol(item.stock.symbol);
-                          }}
-                          className="h-7 w-7"
-                          data-testid={`drawer-chart-${item.stock.symbol}`}
-                        >
-                          <BarChart3 className="h-3.5 w-3.5 text-primary" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRemove(item.id);
-                          }}
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                          data-testid={`drawer-remove-${item.stock.symbol}`}
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </ScrollArea>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            {isPositive ? (
+                              <ArrowUp className="h-3 w-3 text-emerald-500" />
+                            ) : (
+                              <ArrowDown className="h-3 w-3 text-red-500" />
+                            )}
+                            <span className={`font-mono text-sm ${isPositive ? 'text-emerald-500' : 'text-red-500'}`}>
+                              {isPositive ? '+' : ''}{item.stock.changePercent.toFixed(2)}%
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell text-right font-mono text-sm text-muted-foreground">
+                          {formatVolume(item.stock.volume)}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedChartSymbol(item.stock.symbol);
+                            }}
+                            className="h-8 w-8"
+                            data-testid={`drawer-chart-${item.stock.symbol}`}
+                          >
+                            <BarChart3 className="h-4 w-4 text-primary" />
+                          </Button>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (onViewSummary) {
+                                onViewSummary(item.stock);
+                              } else {
+                                onSelect(item);
+                                onOpenChange(false);
+                              }
+                            }}
+                            className="h-8 w-8"
+                            data-testid={`drawer-view-${item.stock.symbol}`}
+                            title="View Summary"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                        <TableCell className="text-center pr-4">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRemove(item.id);
+                            }}
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                            data-testid={`drawer-remove-${item.stock.symbol}`}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
 
             {onClearAll && items.length > 0 && (
               <div className="p-4 border-t border-border flex-shrink-0">

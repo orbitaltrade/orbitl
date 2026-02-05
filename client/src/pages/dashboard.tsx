@@ -656,6 +656,7 @@ export default function Dashboard() {
         items={watchlist}
         onRemove={handleRemoveFromWatchlist}
         onSelect={handleWatchlistSelect}
+        onViewSummary={(stock) => setTechnicalPlayStock(stock)}
         onClearAll={handleClearWatchlist}
         open={isWatchlistOpen}
         onOpenChange={setIsWatchlistOpen}

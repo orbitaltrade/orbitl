@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { X, ExternalLink, TrendingUp, TrendingDown, Target, Shield, AlertTriangle, Loader2, Newspaper } from "lucide-react";
+import { X, ExternalLink, TrendingUp, TrendingDown, Target, Shield, AlertTriangle, Loader2, Newspaper, Plus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -42,9 +42,12 @@ interface ChartModalProps {
   isOpen: boolean;
   onClose: () => void;
   mode?: "chart" | "summary";
+  onToggleWatchlist?: (stockId: string) => void;
+  isInWatchlist?: boolean;
+  isPending?: boolean;
 }
 
-export function ChartModal({ stock, isOpen, onClose, mode = "summary" }: ChartModalProps) {
+export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleWatchlist, isInWatchlist, isPending }: ChartModalProps) {
   const { data: summary, isLoading: isSummaryLoading } = useQuery<StockSummary>({
     queryKey: ["/api/stock-summary", stock?.symbol],
     enabled: isOpen && !!stock && mode === "summary",
@@ -245,6 +248,33 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary" }: ChartMo
           </div>
           )}
         </div>
+
+        {/* Footer with Add to Watchlist */}
+        {onToggleWatchlist && (
+          <div className="border-t border-border p-4 flex justify-end gap-2">
+            <Button variant="outline" onClick={onClose} data-testid="button-close-summary">
+              Close
+            </Button>
+            {isInWatchlist ? (
+              <Button disabled data-testid="button-already-in-watchlist-summary">
+                <Check className="h-4 w-4 mr-2" />
+                In Watchlist
+              </Button>
+            ) : (
+              <Button 
+                onClick={() => {
+                  onToggleWatchlist(stock.symbol);
+                  onClose();
+                }}
+                disabled={isPending}
+                data-testid="button-add-to-watchlist-summary"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                {isPending ? "Adding..." : "Add to Watchlist"}
+              </Button>
+            )}
+          </div>
+        )}
       </Card>
     </div>
   );

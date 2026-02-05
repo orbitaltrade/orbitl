@@ -256,14 +256,19 @@ export default function Dashboard() {
     mutationFn: async (stockId: string) => {
       return apiRequest("POST", "/api/watchlist", { stockId });
     },
-    onMutate: async (stockId: string) => {
-      // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: ["/api/watchlist"] });
-      // Show toast immediately
+    onSuccess: () => {
       toast({
         title: "Added to Watchlist",
         description: "Stock has been added to your watchlist.",
         duration: 1000,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Please sign in to manage your watchlist.",
+        variant: "destructive",
+        duration: 2000,
       });
     },
     onSettled: () => {
@@ -674,6 +679,9 @@ export default function Dashboard() {
         isOpen={technicalPlayStock !== null}
         onClose={() => setTechnicalPlayStock(null)}
         mode={modalMode}
+        onToggleWatchlist={handleToggleWatchlist}
+        isInWatchlist={technicalPlayStock ? watchlistSymbols.includes(technicalPlayStock.symbol) : false}
+        isPending={addToWatchlistMutation.isPending}
       />
     </div>
   );

@@ -90,7 +90,7 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary" }: ChartMo
         className="absolute inset-0 bg-black/90" 
         onClick={onClose}
       />
-      <Card className="relative z-10 w-full max-w-5xl border-border bg-black overflow-hidden my-4">
+      <Card className="relative z-10 w-full max-w-xl border-border bg-black overflow-hidden my-4">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border p-4">
           <div className="flex items-center gap-3">

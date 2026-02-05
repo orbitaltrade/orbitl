@@ -88,7 +88,7 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 overflow-y-auto">
       <div 
         className="absolute inset-0 bg-black/90" 
         onClick={onClose}

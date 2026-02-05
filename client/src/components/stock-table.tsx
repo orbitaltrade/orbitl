@@ -362,8 +362,18 @@ export function StockTable({
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell font-mono text-sm text-foreground text-center" data-testid={`text-relvol-${stock.symbol}`}>
-                    {stock.relativeVolume?.toFixed(2) || '-'}
+                  <TableCell className="hidden sm:table-cell text-center" data-testid={`text-relvol-${stock.symbol}`}>
+                    {stock.relativeVolume ? (
+                      <span className={`inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-semibold ${
+                        stock.relativeVolume >= 3 
+                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
+                          : stock.relativeVolume >= 2 
+                            ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                            : 'bg-zinc-700/50 text-zinc-400 border border-zinc-600/30'
+                      }`}>
+                        {stock.relativeVolume.toFixed(1)}x
+                      </span>
+                    ) : '-'}
                   </TableCell>
                   <TableCell className="text-center">
                     <Button

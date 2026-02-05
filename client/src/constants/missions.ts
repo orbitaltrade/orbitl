@@ -98,12 +98,10 @@ export const MISSIONS: Mission[] = [
     riskLabel: "HIGH RISK",
     colorClass: "text-purple-400",
     borderColor: "border-purple-500",
-    description: "Short squeeze candidates with high short interest. Contrarian plays.",
+    description: "Stocks pulling back - potential dip buying opportunities.",
     bestTime: "All day",
     criteria: {
-      minChange: 3,
-      minRelativeVolume: 2,
-      maxMarketCap: 2000000000,
+      maxChange: 0,
     },
   },
 ];

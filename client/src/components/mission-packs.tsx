@@ -13,6 +13,7 @@ const riskByPackId: Record<string, { label: string; bars: number }> = {
   "bluechip": { label: "MED-HIGH", bars: 3 },
   "squeeze": { label: "LOW", bars: 2 },
   "safe": { label: "LOW", bars: 1 },
+  "landing": { label: "MED", bars: 2 },
 };
 
 

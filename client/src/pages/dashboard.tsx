@@ -223,9 +223,11 @@ export default function Dashboard() {
   }, []);
 
   // Get current mission and filtered stocks
+  // When a pack is selected, the API already returns pack-specific stocks, so use those directly
+  // The frontend criteria is only used as a secondary filter for additional refinement
   const currentMission = MISSIONS.find(m => m.id === selectedPack);
-  const filteredStocks = currentMission 
-    ? filterStocksByCriteria(allStocks, currentMission.criteria)
+  const filteredStocks = selectedPack 
+    ? filterStocksByCriteria(stocks, currentMission?.criteria || {})
     : stocks;
 
   // Flight Commander uses selected stock or pack's top stock

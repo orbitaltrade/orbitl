@@ -4,11 +4,8 @@ import { TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, BarChart3, E
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Table,
-  TableBody,
   TableCell,
   TableHead,
-  TableHeader,
   TableRow,
 } from "@/components/ui/table";
 import type { Stock, MarketPhase } from "@shared/schema";
@@ -228,9 +225,9 @@ export function StockTable({
           </Button>
         </div>
       )}
-      <div className="max-h-[420px] overflow-y-auto">
-        <Table>
-          <TableHeader className="sticky top-0 z-20 bg-black [&_th]:bg-black">
+      <div className="max-h-[420px] overflow-y-auto [&_table]:table-fixed">
+        <table className="w-full caption-bottom text-sm">
+          <thead className="sticky top-0 z-20 bg-black [&_tr]:border-b">
             <TableRow className="border-border hover:bg-transparent">
               <TableHead 
                 className="hidden sm:table-cell w-20 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors pl-4"
@@ -293,8 +290,8 @@ export function StockTable({
                 Chart
               </TableHead>
             </TableRow>
-          </TableHeader>
-          <TableBody>
+          </thead>
+          <tbody className="[&_tr:last-child]:border-0">
             {sortedStocks.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-8">
@@ -423,8 +420,8 @@ export function StockTable({
                 </TableRow>
               );
             })}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
     </div>
   );

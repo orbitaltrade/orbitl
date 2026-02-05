@@ -447,7 +447,7 @@ export default function Dashboard() {
             );
           })()}
           
-          {/* Timer - Right */}
+          {/* Timer + Watchlist - Right */}
           <div className="flex items-center gap-3 flex-1 min-w-0 justify-end">
             <div className="flex flex-col items-end min-w-0">
               <span className="text-xs text-muted-foreground uppercase tracking-wide">
@@ -455,6 +455,22 @@ export default function Dashboard() {
               </span>
               <span className="font-mono text-base font-bold text-primary">{localCountdown || status.timeRemaining}</span>
             </div>
+            <div className="w-px h-8 bg-slate-700/50" />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsWatchlistOpen(true)}
+              className="flex items-center gap-2 text-muted-foreground hover:text-primary"
+              data-testid="button-watchlist-main"
+            >
+              <Eye className="h-4 w-4" />
+              <span className="hidden sm:inline text-xs uppercase tracking-wide">Watchlist</span>
+              {watchlist.length > 0 && (
+                <span className="h-5 w-5 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center">
+                  {watchlist.length > 9 ? '9+' : watchlist.length}
+                </span>
+              )}
+            </Button>
             <button
               onClick={() => cyclePhaseMutation.mutate()}
               className="h-5 w-5 rounded-full flex-shrink-0 flex items-center justify-center hover:bg-slate-700 transition-colors"

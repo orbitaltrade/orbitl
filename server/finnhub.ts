@@ -54,7 +54,7 @@ class FinnhubService {
   private apiKey: string | null = null;
   private cachedStocks: Stock[] = [];
   private lastFetch: number = 0;
-  private cacheTimeout = 60000; // 1 minute cache for fresher data
+  private cacheTimeout = 300000; // 5 minute cache to reduce API load
   private isFetching: boolean = false;
   private lastRefreshHour: number = -1;
   private initialFetchPromise: Promise<void> | null = null;
@@ -80,24 +80,28 @@ class FinnhubService {
     console.log("[Finnhub] Pre-fetching stocks on startup...");
     this.isFetching = true;
     try {
-      const allStocks: Stock[] = [];
       const totalBatches = Math.ceil(TOP_STOCKS.length / 10);
       // Fetch 10 stocks at a time to avoid rate limiting
       for (let i = 0; i < TOP_STOCKS.length; i += 10) {
         const batch = TOP_STOCKS.slice(i, i + 10);
         console.log(`[Finnhub] Fetching batch ${Math.floor(i/10) + 1}/${totalBatches}...`);
         const stocks = await this.fetchMultipleQuotes(batch);
-        allStocks.push(...stocks);
+        // Merge new stocks into cache immediately so users see them as they load
+        stocks.forEach(newStock => {
+          const existingIndex = this.cachedStocks.findIndex(s => s.symbol === newStock.symbol);
+          if (existingIndex >= 0) {
+            this.cachedStocks[existingIndex] = newStock;
+          } else {
+            this.cachedStocks.push(newStock);
+          }
+        });
+        this.lastFetch = Date.now();
         // Small delay between batches to avoid rate limits
         if (i + 10 < TOP_STOCKS.length) {
           await new Promise(resolve => setTimeout(resolve, 1000));
         }
       }
-      if (allStocks.length > 0) {
-        this.cachedStocks = allStocks;
-        this.lastFetch = Date.now();
-        console.log(`[Finnhub] Pre-fetched ${allStocks.length} stocks successfully`);
-      }
+      console.log(`[Finnhub] Pre-fetched ${this.cachedStocks.length} stocks successfully`);
     } catch (error) {
       console.error("[Finnhub] Pre-fetch failed:", error);
     } finally {
@@ -256,10 +260,14 @@ class FinnhubService {
       return [];
     }
 
-    // Wait for initial fetch to complete if it's still running
+    // If initial fetch is running, wait max 5 seconds then return whatever we have
     if (this.initialFetchPromise) {
-      await this.initialFetchPromise;
-      this.initialFetchPromise = null;
+      const timeout = new Promise<void>(resolve => setTimeout(resolve, 5000));
+      await Promise.race([this.initialFetchPromise, timeout]);
+      // Don't clear the promise - let it complete in background
+      if (this.cachedStocks.length > 0) {
+        return this.cachedStocks;
+      }
     }
 
     const now = Date.now();

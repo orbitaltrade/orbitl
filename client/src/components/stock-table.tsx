@@ -170,22 +170,21 @@ export function StockTable({
   if (isLoading) {
     return (
       <div className="rounded-lg border border-border bg-black overflow-hidden">
-        {/* Table header skeleton */}
-        <div className="border-b border-border bg-black p-3">
-          <div className="flex items-center gap-4">
-            <div className="h-4 w-8 rounded shimmer" />
-            <div className="h-4 w-20 rounded shimmer" />
-            <div className="h-4 w-16 rounded shimmer" />
-            <div className="h-4 w-14 rounded shimmer" />
-            <div className="h-4 w-12 rounded shimmer" />
-            <div className="flex-1" />
-            <div className="h-4 w-16 rounded shimmer" />
+        {/* Loading message */}
+        <div className="flex flex-col items-center justify-center py-12 gap-4">
+          <div className="relative">
+            <div className="w-12 h-12 border-4 border-primary/20 rounded-full"></div>
+            <div className="absolute top-0 left-0 w-12 h-12 border-4 border-transparent border-t-primary rounded-full animate-spin"></div>
+          </div>
+          <div className="text-center">
+            <p className="text-primary font-semibold text-lg">Scanning Markets...</p>
+            <p className="text-muted-foreground text-sm mt-1">Fetching live stock data from Finnhub</p>
           </div>
         </div>
         {/* Table rows skeleton */}
         <div className="divide-y divide-border/50">
-          {[...Array(8)].map((_, i) => (
-            <div key={i} className="flex items-center gap-4 p-3" style={{ opacity: 1 - i * 0.08 }}>
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="flex items-center gap-4 p-3" style={{ opacity: 0.6 - i * 0.1 }}>
               <div className="h-5 w-8 rounded shimmer" />
               <div className="flex flex-col gap-1.5">
                 <div className="h-4 w-16 rounded shimmer" />
@@ -193,12 +192,7 @@ export function StockTable({
               </div>
               <div className="h-5 w-20 rounded shimmer" />
               <div className="h-5 w-16 rounded shimmer" />
-              <div className="h-5 w-14 rounded shimmer" />
               <div className="flex-1" />
-              <div className="flex gap-2">
-                <div className="h-8 w-8 rounded shimmer" />
-                <div className="h-8 w-8 rounded shimmer" />
-              </div>
             </div>
           ))}
         </div>

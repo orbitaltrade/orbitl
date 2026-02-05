@@ -96,8 +96,8 @@ export const MISSIONS: Mission[] = [
     id: "landing",
     label: "LANDING",
     riskLabel: "HIGH RISK",
-    colorClass: "text-purple-400",
-    borderColor: "border-purple-500",
+    colorClass: "text-red-400",
+    borderColor: "border-red-500",
     description: "Stocks pulling back - potential dip buying opportunities.",
     bestTime: "All day",
     criteria: {

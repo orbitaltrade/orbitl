@@ -549,9 +549,12 @@ export default function Dashboard() {
                   </h2>
                   <div className="flex items-center gap-3">
                     {dataUpdatedAt > 0 && (
-                      <span className="text-[10px] text-emerald-400 font-mono">
-                        Updated {new Date(dataUpdatedAt).toLocaleTimeString()}
-                      </span>
+                      <div className="flex items-center gap-1.5 px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/30 rounded">
+                        <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
+                        <span className="text-[10px] text-emerald-400 font-mono uppercase">
+                          Live • {new Date(dataUpdatedAt).toLocaleTimeString()}
+                        </span>
+                      </div>
                     )}
                     <span className="text-sm text-muted-foreground">
                       {Math.min(5, filteredStocks.length + searchedStocks.length)} of {filteredStocks.length + searchedStocks.length} stocks

@@ -88,12 +88,16 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-y-auto">
       <div 
         className="absolute inset-0 bg-black/90" 
-        onClick={onClose}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClose();
+        }}
+        data-testid="chart-modal-backdrop"
       />
-      <Card className="relative z-10 w-full max-w-xl border-border bg-black overflow-hidden my-4">
+      <Card className="relative z-[101] w-full max-w-xl border-border bg-black overflow-hidden my-4">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border p-4">
           <div className="flex items-center gap-3">
@@ -125,7 +129,10 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
             <Button 
               size="icon" 
               variant="ghost" 
-              onClick={onClose}
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
               data-testid="button-close-chart"
             >
               <X className="h-5 w-5" />

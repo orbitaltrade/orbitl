@@ -374,7 +374,7 @@ export function StockTable({
                       <Eye className="h-4 w-4" />
                     </Button>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell text-center">
+                  <TableCell className="hidden sm:table-cell pl-2">
                     <Button
                       size="icon"
                       variant="ghost"

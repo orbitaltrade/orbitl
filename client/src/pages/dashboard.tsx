@@ -109,13 +109,7 @@ export default function Dashboard() {
   const [searchedStocks, setSearchedStocks] = useState<Stock[]>([]);
   const [localCountdown, setLocalCountdown] = useState<string | null>(null);
 
-  // Auto-select first mission on initial load for immediate data
-  useEffect(() => {
-    if (!selectedPack && MISSIONS.length > 0) {
-      setSelectedPack(MISSIONS[0].id);
-    }
-  }, []);
-
+  
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();

@@ -570,6 +570,29 @@ export default function Dashboard() {
                           )}
                         </div>
                       </div>
+                      {(() => {
+                        const c = currentMission.criteria;
+                        const filters: string[] = [];
+                        if (c.minPrice !== undefined && c.maxPrice !== undefined) filters.push(`Price $${c.minPrice} - $${c.maxPrice}`);
+                        else if (c.minPrice !== undefined) filters.push(`Price above $${c.minPrice}`);
+                        else if (c.maxPrice !== undefined) filters.push(`Price under $${c.maxPrice}`);
+                        if (c.minChange !== undefined && c.minChange > 0) filters.push(`Up ${c.minChange}%+`);
+                        if (c.maxChange !== undefined && c.maxChange < 0) filters.push(`Down ${Math.abs(c.maxChange)}%+`);
+                        else if (c.maxChange !== undefined && c.maxChange === 0) filters.push(`Red / Pullback`);
+                        if (c.minVolume !== undefined) filters.push(`Vol ${(c.minVolume / 1000).toFixed(0)}K+`);
+                        if (c.minRelativeVolume !== undefined) filters.push(`Rel Vol ${c.minRelativeVolume}x+`);
+                        if (c.minMarketCap !== undefined) filters.push(`Mkt Cap $${c.minMarketCap >= 1000000000 ? (c.minMarketCap / 1000000000).toFixed(0) + 'B' : (c.minMarketCap / 1000000).toFixed(0) + 'M'}+`);
+                        if (c.maxMarketCap !== undefined) filters.push(`Mkt Cap under $${c.maxMarketCap >= 1000000000 ? (c.maxMarketCap / 1000000000).toFixed(0) + 'B' : (c.maxMarketCap / 1000000).toFixed(0) + 'M'}`);
+                        return filters.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5 mt-2" data-testid="mission-filter-details">
+                            {filters.map((f, i) => (
+                              <span key={i} className="text-[11px] text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded">
+                                {f}
+                              </span>
+                            ))}
+                          </div>
+                        ) : null;
+                      })()}
                     </div>
                   </div>
                 ) : (

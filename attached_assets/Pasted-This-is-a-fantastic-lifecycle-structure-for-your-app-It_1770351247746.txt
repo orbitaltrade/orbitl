@@ -1,0 +1,82 @@
+This is a fantastic "lifecycle" structure for your app. It follows the natural progression of a trade: detecting the fuel, the explosion, the stabilization, and the return trip.
+
+Here is the complete **4-Mission Protocol** with the exact **Risk Levels** and **API Filters** you need to code.
+
+### **The 4th Mission Name: "RE-ENTRY"**
+
+To complete the set (Launch  Accelerate  Orbit), the logical final step is **RE-ENTRY**.
+
+* **The Vibe:** Bringing the ship home.
+* **The Trade:** Buying the dip or catching the reversal after the initial explosion cools off.
+
+---
+
+### **Mission 1: LAUNCH**
+
+* **Purpose:** **Pre-Market Recon.** Finding the stocks that are fueling up before the bell rings.
+* **Risk Level:** 🔴 **HIGH** (Pre-market liquidity is thin; prices can fake out).
+* **Best Time:** 7:00 AM – 9:25 AM EST
+
+**The "Top Notch" Filters:**
+
+* **Price:** Under $10.00 (Penny stock focus).
+* **Gap Up:** `> 5%` (Must be waking up).
+* **Volume:** `> 10,000` (Filters out "dead" stocks; if it's 8:00 AM and has 0 volume, ignore it).
+* **Catalyst (Optional but Smart):** `Has News = True` (Filters out random pump & dumps).
+
+---
+
+### **Mission 2: ACCELERATE**
+
+* **Purpose:** **Momentum Breakout.** This is your "Main Event." Catching the rapid price expansion right at the open.
+* **Risk Level:** ⚡ **EXTREME** (This is where the volatility is highest).
+* **Best Time:** 9:30 AM – 10:30 AM EST
+
+**The "Top Notch" Filters:**
+
+* **Relative Volume (RVOL):** `> 3.0` (Trading 3x its normal speed. **Critical**).
+* **Float:** `< 20 Million` (Low supply is required for explosive acceleration).
+* **Price Action:** `Price >= High of Day` (It must be breaking out, not fading).
+* **Velocity:** `Change from Open > 2%` (It’s moving *now*).
+
+---
+
+### **Mission 3: ORBIT**
+
+* **Purpose:** **Trend Following.** Identifying stocks that survived the morning chaos and are now holding a steady line.
+* **Risk Level:** 🟡 **MODERATE** (The chaos has settled; these are safer holds).
+* **Best Time:** 11:00 AM – 2:00 PM EST
+
+**The "Top Notch" Filters:**
+
+* **Trend Support:** `Price > VWAP` (Volume Weighted Average Price). **This is non-negotiable.** If it's below VWAP, it's crashing, not orbiting.
+* **Stability:** `Daily Change > 10%` (It made a move) AND `Volume > 500k` (Liquid enough to exit easily).
+* **Consolidation:** `Price is within 5% of High of Day` (It hasn't given back its gains).
+
+---
+
+### **Mission 4: RE-ENTRY**
+
+* **Purpose:** **Dip Buying / Reversals.** Catching a stock that is "cooling off" for a second run or a bounce.
+* **Risk Level:** 🟠 **HIGH** (You are catching a falling knife).
+* **Best Time:** 10:30 AM – 3:00 PM EST
+
+**The "Top Notch" Filters:**
+
+* **The Pullback:** `Price is down 10-15% from High of Day`.
+* **The Floor:** `Price is touching VWAP` (The institutional support line).
+* **The Trigger:** `RSI (5-min) < 30` (Oversold status).
+* **Logic:** You are betting that the "Orbit" support will hold and send it back up.
+
+---
+
+### **Summary for Your App Dashboard**
+
+| Mission | Name | Risk | The Goal |
+| --- | --- | --- | --- |
+| **1** | **🚀 LAUNCH** | **High** | Find the pre-market gappers. |
+| **2** | **🔥 ACCELERATE** | **Extreme** | Catch the low-float explosion. |
+| **3** | **🛰️ ORBIT** | **Moderate** | Ride the steady trend above VWAP. |
+| **4** | **☄️ RE-ENTRY** | **High** | Buy the VWAP dip (Oversold). |
+
+Does this 4-mission setup feel complete for your needs?

@@ -13,94 +13,100 @@ export interface MissionCriteria {
 export interface Mission {
   id: string;
   label: string;
+  subtitle: string;
   riskLabel: string;
   colorClass: string;
   borderColor: string;
   description: string;
+  goal: string;
   bestTime: string;
   criteria: MissionCriteria;
+  filterDetails: string[];
 }
 
 export const MISSIONS: Mission[] = [
   {
-    id: "preflight",
-    label: "PRE-FLIGHT",
-    riskLabel: "MODERATE",
-    colorClass: "text-amber-400",
-    borderColor: "border-amber-500",
-    description: "Pre-market movers with high volume. Scanning for gap-ups and momentum plays.",
-    bestTime: "4:00 AM - 9:30 AM ET",
+    id: "launch",
+    label: "LAUNCH",
+    subtitle: "Pre-Market Recon",
+    riskLabel: "HIGH",
+    colorClass: "text-red-400",
+    borderColor: "border-red-500",
+    description: "Finding the stocks that are fueling up before the bell rings. Pre-market liquidity is thin - prices can fake out.",
+    goal: "Find the pre-market gappers",
+    bestTime: "7:00 AM - 9:25 AM ET",
     criteria: {
-      minRelativeVolume: 1.5,
-    },
-  },
-  {
-    id: "liftoff",
-    label: "LIFT-OFF",
-    riskLabel: "VOLATILE",
-    colorClass: "text-orange-400",
-    borderColor: "border-orange-500",
-    description: "Low-priced stocks with explosive momentum. High risk, high reward.",
-    bestTime: "9:30 AM - 10:30 AM ET",
-    criteria: {
-      maxPrice: 5,
+      maxPrice: 10,
       minChange: 5,
-      minRelativeVolume: 2,
+      minVolume: 10000,
     },
+    filterDetails: [
+      "Price: Under $10",
+      "Gap Up: Above 5%",
+      "Volume: Above 10K",
+      "Catalyst: Has News (Opt.)",
+    ],
   },
   {
     id: "accelerate",
     label: "ACCELERATE",
-    riskLabel: "HIGH RISK",
-    colorClass: "text-red-400",
-    borderColor: "border-red-500",
-    description: "Penny stocks breaking out with extreme volume. Maximum volatility.",
-    bestTime: "9:30 AM - 11:00 AM ET",
+    subtitle: "Momentum Breakout",
+    riskLabel: "EXTREME",
+    colorClass: "text-red-500",
+    borderColor: "border-red-600",
+    description: "The main event. Catching the rapid price expansion right at the open. Maximum volatility, highest reward potential.",
+    goal: "Catch the low-float explosion",
+    bestTime: "9:30 AM - 10:30 AM ET",
     criteria: {
-      maxPrice: 3,
-      minChange: 10,
       minRelativeVolume: 3,
+      minChange: 2,
     },
+    filterDetails: [
+      "Rel Vol: Above 3x",
+      "Float: Under 20M",
+      "Price Action: At High of Day",
+      "Velocity: Up 2%+ from Open",
+    ],
   },
   {
     id: "orbit",
     label: "ORBIT",
+    subtitle: "Trend Following",
     riskLabel: "MODERATE",
-    colorClass: "text-blue-400",
-    borderColor: "border-blue-500",
-    description: "Mid-cap stocks with steady momentum and institutional interest.",
-    bestTime: "10:00 AM - 3:00 PM ET",
+    colorClass: "text-yellow-400",
+    borderColor: "border-yellow-500",
+    description: "Stocks that survived the morning chaos and are holding a steady line. The volatility has settled - safer holds.",
+    goal: "Ride the steady trend above VWAP",
+    bestTime: "11:00 AM - 2:00 PM ET",
     criteria: {
-      minPrice: 10,
-      maxPrice: 100,
-      minChange: 2,
-      minMarketCap: 1000000000,
+      minChange: 10,
+      minVolume: 500000,
     },
+    filterDetails: [
+      "Trend: Price above VWAP",
+      "Change: Up 10%+ today",
+      "Volume: Above 500K",
+      "Holding: Within 5% of HOD",
+    ],
   },
   {
     id: "reentry",
     label: "RE-ENTRY",
-    riskLabel: "LOW RISK",
-    colorClass: "text-emerald-400",
-    borderColor: "border-emerald-500",
-    description: "Oversold blue chips bouncing back. Lower risk recovery plays.",
-    bestTime: "2:00 PM - 4:00 PM ET",
+    subtitle: "Dip Buy / Reversal",
+    riskLabel: "HIGH",
+    colorClass: "text-orange-400",
+    borderColor: "border-orange-500",
+    description: "Catching a stock that is cooling off for a second run or a bounce. You are catching a falling knife - trade carefully.",
+    goal: "Buy the VWAP dip (Oversold)",
+    bestTime: "10:30 AM - 3:00 PM ET",
     criteria: {
-      minPrice: 20,
-      minMarketCap: 10000000000,
-      maxChange: -2,
+      maxChange: -5,
     },
-  },
-  {
-    id: "landing",
-    label: "LANDING",
-    riskLabel: "HIGH RISK",
-    colorClass: "text-red-400",
-    borderColor: "border-red-500",
-    description: "Stocks pulling back - potential dip buying opportunities.",
-    bestTime: "All day",
-    criteria: {
-      maxChange: 0,
-    },
+    filterDetails: [
+      "Pullback: Down 10-15% from HOD",
+      "Floor: Price near VWAP",
+      "Trigger: RSI (5m) under 30",
+      "Logic: Betting on support hold",
+    ],
   },
 ];

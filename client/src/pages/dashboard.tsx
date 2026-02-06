@@ -614,23 +614,21 @@ export default function Dashboard() {
                     </span>
                   </div>
                 </div>
-                <div className="rounded-lg border border-border">
-                  <StockTable
-                    stocks={[...searchedStocks, ...filteredStocks]}
-                    marketPhase={status.phase}
-                    watchlist={watchlistSymbols}
-                    onToggleWatchlist={handleToggleWatchlist}
-                    onSelect={handleViewTechnicalPlay}
-                    onViewTechnicalPlay={handleViewTechnicalPlay}
-                    onViewChart={handleViewChart}
-                    onRefresh={handleRefreshStocks}
-                    isLoading={isStocksLoading}
-                    isRefreshing={isStocksFetching && !isStocksLoading}
-                    isError={isStocksError}
-                    selectedPackName={currentMission?.label}
-                    selectedPackColor={currentMission?.borderColor.replace('border-', '')}
-                  />
-                </div>
+                <StockTable
+                  stocks={[...searchedStocks, ...filteredStocks]}
+                  marketPhase={status.phase}
+                  watchlist={watchlistSymbols}
+                  onToggleWatchlist={handleToggleWatchlist}
+                  onSelect={handleViewTechnicalPlay}
+                  onViewTechnicalPlay={handleViewTechnicalPlay}
+                  onViewChart={handleViewChart}
+                  onRefresh={handleRefreshStocks}
+                  isLoading={isStocksLoading}
+                  isRefreshing={isStocksFetching && !isStocksLoading}
+                  isError={isStocksError}
+                  selectedPackName={currentMission?.label}
+                  selectedPackColor={currentMission?.borderColor.replace('border-', '')}
+                />
               </div>
             </div>
 

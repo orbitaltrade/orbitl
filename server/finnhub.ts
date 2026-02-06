@@ -460,6 +460,17 @@ class FinnhubService {
     }
   }
 
+  private newsCache: Array<{
+    symbol: string;
+    headline: string;
+    source: string;
+    url: string;
+    datetime: number;
+    sentiment: "positive" | "negative" | "neutral";
+  }> = [];
+  private newsCacheTime = 0;
+  private readonly NEWS_CACHE_TTL = 120000; // 2 minutes
+
   async fetchMarketNews(): Promise<Array<{
     symbol: string;
     headline: string;
@@ -473,86 +484,88 @@ class FinnhubService {
       return [];
     }
 
+    const now = Date.now();
+    if (this.newsCache.length > 0 && now - this.newsCacheTime < this.NEWS_CACHE_TTL) {
+      return this.newsCache;
+    }
+
     try {
-      const url = `https://finnhub.io/api/v1/news?category=general&token=${this.apiKey}`;
-      const response = await fetch(url);
-      
-      if (!response.ok) {
-        console.error("[Finnhub] News API error:", response.status);
-        return [];
+      const generalUrl = `https://finnhub.io/api/v1/news?category=general&token=${this.apiKey}`;
+      const generalResponse = await fetch(generalUrl);
+
+      if (!generalResponse.ok) {
+        console.error("[Finnhub] News API error:", generalResponse.status);
+        return this.newsCache;
       }
 
-      const data = await response.json();
-      
+      const data = await generalResponse.json();
+
       if (!Array.isArray(data)) {
         console.error("[Finnhub] News response not array");
-        return [];
+        return this.newsCache;
       }
 
-      console.log(`[Finnhub] Fetched ${data.length} news items`);
+      console.log(`[Finnhub] Fetched ${data.length} raw news items`);
 
-      // Common words that look like tickers but aren't
-      const fakeTickers = ["CEO", "IPO", "ETF", "GDP", "CPI", "FDA", "SEC", "FED", "IMF", "OPEC", "NATO", "ICE", "AI", "IP", "IT", "US", "UK", "EU", "CEO", "CFO", "COO", "CTO"];
-      
-      // Filter to only stock movement news with real ticker symbols
+      const fakeTickers = new Set(["CEO", "IPO", "ETF", "GDP", "CPI", "FDA", "SEC", "FED", "IMF", "OPEC", "NATO", "ICE", "AI", "IP", "IT", "US", "UK", "EU", "CFO", "COO", "CTO", "NYSE", "DOW", "PE", "EV", "TV", "PC", "CEO"]);
+
+      const skipKeywords = ["marriage", "divorce", "home listed", "mansion", "wedding", "estate", "spouse", "child care", "florida home", "real estate", "housing market", "celebrity", "entertainment"];
+
       const stockNews = data
         .map((item: any) => {
           const headline = item.headline || "";
-          const symbols = this.extractSymbols(headline);
-          const relatedSymbol = item.related ? item.related.split(",")[0].trim() : "";
-          let symbol = symbols.length > 0 ? symbols[0] : relatedSymbol;
-          
-          // Skip fake tickers
-          if (fakeTickers.includes(symbol.toUpperCase())) {
-            symbol = symbols.length > 1 ? symbols[1] : "";
-          }
-          
-          // Skip if no real stock symbol found
-          if (!symbol || symbol.length < 2 || symbol.length > 5) return null;
-          if (fakeTickers.includes(symbol.toUpperCase())) return null;
-          
-          // Skip general market/lifestyle news
+          if (!headline || headline.length < 15) return null;
+
           const lowerHeadline = headline.toLowerCase();
-          const skipKeywords = ["marriage", "divorce", "home listed", "mansion", "wedding", "estate", "spouse", "child care", "retirement", "florida home", "real estate", "housing market"];
           if (skipKeywords.some(kw => lowerHeadline.includes(kw))) return null;
-          
-          // Only include news with stock movement keywords
-          const movementKeywords = ["surge", "soar", "jump", "rally", "gain", "rise", "beat", "plunge", "fall", "drop", "decline", "loss", "miss", "stock", "share", "trading", "earnings", "revenue", "profit", "quarterly", "upgrade", "downgrade", "target", "analyst", "price"];
-          const isMovementNews = movementKeywords.some(kw => lowerHeadline.includes(kw));
-          
-          // Skip non-movement news
-          if (!isMovementNews) return null;
-          
+
+          const relatedSymbol = item.related ? item.related.split(",")[0].trim().toUpperCase() : "";
+          const extractedSymbols = this.extractSymbols(headline);
+          let symbol = "";
+
+          if (relatedSymbol && relatedSymbol.length >= 2 && relatedSymbol.length <= 5 && !fakeTickers.has(relatedSymbol)) {
+            symbol = relatedSymbol;
+          } else {
+            for (const s of extractedSymbols) {
+              if (!fakeTickers.has(s.toUpperCase())) {
+                symbol = s.toUpperCase();
+                break;
+              }
+            }
+          }
+
+          if (!symbol || symbol.length < 1 || symbol.length > 5) return null;
+
           const sentiment = this.analyzeSentiment(headline);
 
           return {
             symbol: symbol.toUpperCase(),
-            headline: headline,
-            source: item.source || "Unknown",
+            headline,
+            source: item.source || "Finnhub",
             url: item.url || "",
-            datetime: item.datetime || Date.now() / 1000,
+            datetime: item.datetime || Math.floor(now / 1000),
             sentiment
           };
         })
         .filter((item): item is NonNullable<typeof item> => item !== null)
         .sort((a, b) => b.datetime - a.datetime);
 
-      // Deduplicate by headline to avoid showing same news multiple times
       const seenHeadlines = new Set<string>();
       const uniqueNews = stockNews.filter(item => {
-        const normalizedHeadline = item.headline.toLowerCase().trim();
-        if (seenHeadlines.has(normalizedHeadline)) {
-          return false;
-        }
-        seenHeadlines.add(normalizedHeadline);
+        const key = item.headline.toLowerCase().substring(0, 60);
+        if (seenHeadlines.has(key)) return false;
+        seenHeadlines.add(key);
         return true;
-      }).slice(0, 15);
+      }).slice(0, 20);
 
-      console.log(`[Finnhub] Filtered to ${uniqueNews.length} unique stock movement news`);
+      console.log(`[Finnhub] Filtered to ${uniqueNews.length} unique news items`);
+
+      this.newsCache = uniqueNews;
+      this.newsCacheTime = now;
       return uniqueNews;
     } catch (error) {
       console.error("[Finnhub] News fetch error:", error);
-      return [];
+      return this.newsCache;
     }
   }
 

@@ -1,11 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, BarChart3, Eye, RefreshCw, Plus, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import type { Stock, MarketPhase } from "@shared/schema";
 
-type SortColumn = "rank" | "symbol" | "price" | "change" | "volume" | "relVol";
+type SortColumn = "rank" | "symbol" | "price" | "change" | "relVol";
 type SortDirection = "asc" | "desc";
 
 interface StockTableProps {
@@ -22,13 +20,6 @@ interface StockTableProps {
   isError?: boolean;
   selectedPackName?: string;
   selectedPackColor?: string;
-}
-
-function formatVolume(volume: number): string {
-  if (volume >= 1000000000) return `${(volume / 1000000000).toFixed(1)}B`;
-  if (volume >= 1000000) return `${(volume / 1000000).toFixed(1)}M`;
-  if (volume >= 1000) return `${(volume / 1000).toFixed(0)}K`;
-  return volume.toString();
 }
 
 export function StockTable({
@@ -79,9 +70,6 @@ export function StockTable({
           break;
         case "change":
           comparison = a.changePercent - b.changePercent;
-          break;
-        case "volume":
-          comparison = a.volume - b.volume;
           break;
         case "relVol":
           comparison = a.relativeVolume - b.relativeVolume;
@@ -168,8 +156,7 @@ export function StockTable({
               <SortHeader column="symbol" label="Stock" className="pl-3 sm:pl-0" />
               <SortHeader column="price" label="Price" className="text-right" />
               <SortHeader column="change" label="Change" className="text-right" />
-              <SortHeader column="volume" label="Vol" className="text-right hidden sm:table-cell" />
-              <SortHeader column="relVol" label="R.Vol" className="text-center hidden md:table-cell" />
+              <SortHeader column="relVol" label="R.Vol" className="text-center hidden sm:table-cell" />
               <th className="w-[100px] sm:w-[120px] px-2 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 text-center">
                 Actions
               </th>
@@ -240,12 +227,7 @@ export function StockTable({
                         </span>
                       </div>
                     </td>
-                    <td className="hidden sm:table-cell px-3 py-2.5 text-right" data-testid={`text-volume-${stock.symbol}`}>
-                      <span className="font-mono text-xs text-gray-400">
-                        {formatVolume(stock.volume)}
-                      </span>
-                    </td>
-                    <td className="hidden md:table-cell px-3 py-2.5 text-center" data-testid={`text-relvol-${stock.symbol}`}>
+                    <td className="hidden sm:table-cell px-3 py-2.5 text-center" data-testid={`text-relvol-${stock.symbol}`}>
                       {stock.relativeVolume ? (
                         <span className={`inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ${
                           stock.relativeVolume >= 10

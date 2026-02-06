@@ -313,64 +313,44 @@ const MOCK_STOCKS: Stock[] = [
 
 const MISSION_PACKS: MissionPack[] = [
   {
-    id: "preflight",
-    name: "PRE-FLIGHT",
-    subtitle: "Pre-Market Movers",
-    description: "Biggest pre-market gainers and losers before the opening bell.",
-    algorithm: "Top movers by percentage change in pre-market session",
-    icon: "sunrise",
-    color: "amber",
+    id: "launch",
+    name: "LAUNCH",
+    subtitle: "Pre-Market Recon",
+    description: "Finding the stocks that are fueling up before the bell rings.",
+    algorithm: "Penny stocks under $10 gapping up 5%+ with volume above 10K",
+    icon: "rocket",
+    color: "red",
     level: 0
   },
   {
-    id: "lotto",
-    name: "LIFT-OFF",
-    subtitle: "Under $5",
-    description: "High-risk plays for traders with small accounts looking for massive percentage gains.",
-    algorithm: "Stocks under $5 with volume over 500K and up more than 3%",
-    icon: "rocket",
-    color: "amber",
+    id: "accelerate",
+    name: "ACCELERATE",
+    subtitle: "Momentum Breakout",
+    description: "Catching the rapid price expansion right at the open. Maximum volatility.",
+    algorithm: "Relative volume 3x+ with low float and breakout price action",
+    icon: "zap",
+    color: "red",
     level: 1
   },
   {
-    id: "bluechip",
-    name: "ACCELERATE",
-    subtitle: "High Float Rotation",
-    description: "Potential squeeze candidates with high short interest and increasing price.",
-    algorithm: "Short interest over 20% with rising price action",
-    icon: "zap",
-    color: "emerald",
-    level: 2
-  },
-  {
-    id: "squeeze",
+    id: "orbit",
     name: "ORBIT",
-    subtitle: "Big Tech",
-    description: "Safer trades on NVDA, TSLA, or AAPL when they are moving fast.",
-    algorithm: "Large caps over $200B with 2x normal volume",
+    subtitle: "Trend Following",
+    description: "Stocks that survived the morning chaos and are holding a steady line.",
+    algorithm: "Up 10%+ today with volume above 500K, holding near high of day",
     icon: "orbit",
-    color: "blue",
-    level: 3
-  },
-  {
-    id: "safe",
-    name: "RE-ENTRY",
-    subtitle: "Slow & Steady",
-    description: "Low volatility stocks with steady uptrends for risk-averse beginners.",
-    algorithm: "Low volatility stocks in steady uptrends",
-    icon: "parachute",
-    color: "rose",
-    level: 4
-  },
-  {
-    id: "landing",
-    name: "LANDING",
-    subtitle: "Dip Buyers",
-    description: "Stocks pulling back after a recent run - potential bounce plays.",
-    algorithm: "Down 5-15% from recent highs with strong volume",
-    icon: "arrow-down-circle",
-    color: "cyan",
+    color: "yellow",
     level: 2
+  },
+  {
+    id: "reentry",
+    name: "RE-ENTRY",
+    subtitle: "Dip Buy / Reversal",
+    description: "Catching a stock that is cooling off for a second run or a bounce.",
+    algorithm: "Down 10-15% from high of day, near VWAP support, oversold RSI",
+    icon: "arrow-down-circle",
+    color: "orange",
+    level: 3
   }
 ];
 
@@ -440,104 +420,10 @@ export class MemStorage implements IStorage {
     // Fallback to Finnhub only if Finviz returns nothing
     const liveStocks = finvizStocks.length > 0 ? finvizStocks : await finnhubService.getStocks();
     
-    // For preflight (PRE-FLIGHT), show biggest pre-market movers by absolute % change
-    if (packId === "preflight") {
-      try {
-        console.log("[Storage] Fetching PRE-FLIGHT stocks from FinViz...");
-        const finvizStocks = await finvizService.fetchByFilters({
-          minVolume: 500000,
-          minChange: 0  // Get all movers, we'll sort by absolute change
-        });
-        
-        if (finvizStocks.length > 0) {
-          console.log(`[Storage] Found ${finvizStocks.length} pre-market movers from FinViz`);
-          
-          // Subscribe discovered stocks to Finnhub WebSocket for real-time updates
-          const symbols = finvizStocks.map((s: Stock) => s.symbol);
-          finnhubService.subscribeToSymbols(symbols);
-          
-          // Sort by absolute change percentage (biggest movers first)
-          const sortedStocks = finvizStocks.sort((a: Stock, b: Stock) => 
-            Math.abs(b.changePercent) - Math.abs(a.changePercent)
-          );
-          
-          return sortedStocks.slice(0, 15);
-        }
-      } catch (error) {
-        console.log("[Storage] FinViz pre-market movers fetch failed, using fallback");
-      }
-      
-      // Fallback: use live stocks sorted by absolute change
-      return liveStocks
-        .filter((s: Stock) => Math.abs(s.changePercent) >= 2)
-        .sort((a: Stock, b: Stock) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
-        .slice(0, 15);
-    }
-
-    // For lotto (LIFT-OFF), use FinViz to get REAL top penny stock movers
-    if (packId === "lotto") {
-      try {
-        // Use FinViz to fetch actual top gainers across ALL stocks
-        console.log("[Storage] Fetching LIFT-OFF stocks from FinViz...");
-        const finvizStocks = await finvizService.fetchByFilters({
-          maxPrice: 5,
-          minVolume: 100000,  // Lower volume requirement for penny stocks
-          minChange: 10       // Only show stocks with 10%+ gains
-        });
-        
-        if (finvizStocks.length > 0) {
-          console.log(`[Storage] Found ${finvizStocks.length} penny stock movers from FinViz`);
-          
-          // Subscribe discovered stocks to Finnhub WebSocket for real-time updates
-          const symbols = finvizStocks.map((s: Stock) => s.symbol);
-          finnhubService.subscribeToSymbols(symbols);
-          
-          // Enhance with real-time Finnhub prices if available
-          const enhancedStocks = finvizStocks.map((stock: Stock) => {
-            const livePrice = finnhubService.getLastPrice(stock.symbol);
-            if (livePrice && livePrice.price > 0) {
-              // Calculate change based on live price
-              const prevClose = stock.price / (1 + stock.changePercent / 100);
-              const newChange = livePrice.price - prevClose;
-              const newChangePercent = (newChange / prevClose) * 100;
-              return {
-                ...stock,
-                price: livePrice.price,
-                change: newChange,
-                changePercent: newChangePercent,
-                volume: livePrice.volume > 0 ? livePrice.volume : stock.volume
-              };
-            }
-            return stock;
-          });
-          
-          return enhancedStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
-        }
-        
-        // Fallback: if FinViz fails, try top gainers without price filter
-        const allGainers = await finvizService.fetchTopGainers();
-        const pennyGainers = allGainers.filter((s: Stock) => s.price < 5 && s.price > 0.5);
-        if (pennyGainers.length > 0) {
-          // Subscribe these too
-          finnhubService.subscribeToSymbols(pennyGainers.map((s: Stock) => s.symbol));
-          return pennyGainers.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
-        }
-      } catch (error) {
-        console.error("[Storage] FinViz fetch failed:", error);
-      }
-      
-      // Ultimate fallback: use Finnhub data
-      const lottoStocks = liveStocks.filter((s: Stock) => 
-        s.price < 5 && s.price > 0.5 && s.changePercent >= 3 && s.volume > 500000
-      );
-      return lottoStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 10);
-    }
-    
     if (!packId) return liveStocks;
 
     // Helper to enhance FinViz stocks with real-time Finnhub data
     const enhanceWithFinnhub = (stocks: Stock[]): Stock[] => {
-      // Subscribe discovered stocks to Finnhub WebSocket
       const symbols = stocks.map((s: Stock) => s.symbol);
       finnhubService.subscribeToSymbols(symbols);
       
@@ -560,89 +446,93 @@ export class MemStorage implements IStorage {
     };
 
     switch (packId) {
-      case "bluechip": {
-        // ACCELERATE: High volume movers - unusual activity
+      case "launch": {
+        // LAUNCH: Pre-market recon - penny stocks under $10 gapping up
         try {
-          console.log("[Storage] Fetching ACCELERATE stocks from FinViz...");
-          const finvizStocks = await finvizService.fetchHighVolumeMoves();
+          console.log("[Storage] Fetching LAUNCH stocks from FinViz...");
+          const finvizStocks = await finvizService.fetchByFilters({
+            maxPrice: 10,
+            minVolume: 10000,
+            minChange: 5
+          });
           if (finvizStocks.length > 0) {
-            console.log(`[Storage] Found ${finvizStocks.length} high volume movers from FinViz`);
+            console.log(`[Storage] Found ${finvizStocks.length} pre-market gappers from FinViz`);
             const enhanced = enhanceWithFinnhub(finvizStocks);
             return enhanced.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
           }
         } catch (error) {
+          console.error("[Storage] FinViz LAUNCH fetch failed:", error);
+        }
+        // Fallback
+        const launchStocks = liveStocks.filter((s: Stock) => 
+          s.price < 10 && s.changePercent >= 5 && s.volume > 10000
+        );
+        return launchStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
+      }
+      case "accelerate": {
+        // ACCELERATE: Momentum breakout - high rel vol, low float explosions
+        try {
+          console.log("[Storage] Fetching ACCELERATE stocks from FinViz...");
+          const finvizStocks = await finvizService.fetchHighVolumeMoves();
+          if (finvizStocks.length > 0) {
+            console.log(`[Storage] Found ${finvizStocks.length} momentum breakouts from FinViz`);
+            const enhanced = enhanceWithFinnhub(finvizStocks);
+            return enhanced
+              .filter((s: Stock) => s.relativeVolume >= 3)
+              .sort((a: Stock, b: Stock) => b.relativeVolume - a.relativeVolume)
+              .slice(0, 15);
+          }
+        } catch (error) {
           console.error("[Storage] FinViz ACCELERATE fetch failed:", error);
         }
-        // Fallback to Finnhub
+        // Fallback
         const accelerateStocks = liveStocks.filter((s: Stock) => 
-          s.relativeVolume > 2 && s.changePercent > 3
+          s.relativeVolume >= 3 && s.changePercent > 2
         );
         return accelerateStocks.sort((a: Stock, b: Stock) => 
-          (b.relativeVolume * b.changePercent) - (a.relativeVolume * a.changePercent)
-        ).slice(0, 10);
+          b.relativeVolume - a.relativeVolume
+        ).slice(0, 15);
       }
-      case "squeeze": {
-        // ORBIT: Big Tech - Large cap stocks with momentum
+      case "orbit": {
+        // ORBIT: Trend following - up 10%+ today, holding near highs, good volume
         try {
           console.log("[Storage] Fetching ORBIT stocks from FinViz...");
-          const finvizStocks = await finvizService.fetchLargeCapMovers();
+          const finvizStocks = await finvizService.fetchByFilters({
+            minChange: 10,
+            minVolume: 500000
+          });
           if (finvizStocks.length > 0) {
-            console.log(`[Storage] Found ${finvizStocks.length} large cap movers from FinViz`);
+            console.log(`[Storage] Found ${finvizStocks.length} trend followers from FinViz`);
             const enhanced = enhanceWithFinnhub(finvizStocks);
             return enhanced.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
           }
         } catch (error) {
           console.error("[Storage] FinViz ORBIT fetch failed:", error);
         }
-        // Fallback to Finnhub
-        let bigTech = liveStocks.filter((s: Stock) => s.marketCap > 200000000000 && s.relativeVolume > 1.5);
-        if (bigTech.length === 0) {
-          bigTech = liveStocks.filter((s: Stock) => s.marketCap > 100000000000);
-        }
-        return bigTech.sort((a: Stock, b: Stock) => b.relativeVolume - a.relativeVolume).slice(0, 10);
+        // Fallback
+        const orbitStocks = liveStocks.filter((s: Stock) => 
+          s.changePercent >= 10 && s.volume > 500000
+        );
+        return orbitStocks.sort((a: Stock, b: Stock) => b.changePercent - a.changePercent).slice(0, 15);
       }
-      case "safe": {
-        // RE-ENTRY: Low volatility, stable mega-cap stocks
+      case "reentry": {
+        // RE-ENTRY: Dip buying / reversals - stocks pulling back hard
         try {
           console.log("[Storage] Fetching RE-ENTRY stocks from FinViz...");
-          const finvizStocks = await finvizService.fetchLowVolatilityStocks();
-          if (finvizStocks.length > 0) {
-            console.log(`[Storage] Found ${finvizStocks.length} stable stocks from FinViz`);
-            const enhanced = enhanceWithFinnhub(finvizStocks);
-            return enhanced.sort((a: Stock, b: Stock) => 
-              Math.abs(a.changePercent) - Math.abs(b.changePercent)
-            ).slice(0, 15);
-          }
-        } catch (error) {
-          console.error("[Storage] FinViz RE-ENTRY fetch failed:", error);
-        }
-        // Fallback to Finnhub
-        const safeStocks = liveStocks.filter((s: Stock) => 
-          s.marketCap > 100000000000 && Math.abs(s.changePercent) < 2
-        );
-        return safeStocks.sort((a: Stock, b: Stock) => 
-          Math.abs(a.changePercent) - Math.abs(b.changePercent)
-        ).slice(0, 10);
-      }
-      case "landing": {
-        // LANDING: Dip buyers - stocks pulling back with volume (potential bounce plays)
-        try {
-          console.log("[Storage] Fetching LANDING stocks from FinViz...");
           const finvizStocks = await finvizService.fetchPullbackStocks();
           if (finvizStocks.length > 0) {
             console.log(`[Storage] Found ${finvizStocks.length} pullback stocks from FinViz`);
             const enhanced = enhanceWithFinnhub(finvizStocks);
-            // Sort by change (most negative first - biggest dips)
             return enhanced.sort((a: Stock, b: Stock) => a.changePercent - b.changePercent).slice(0, 15);
           }
         } catch (error) {
-          console.error("[Storage] FinViz LANDING fetch failed:", error);
+          console.error("[Storage] FinViz RE-ENTRY fetch failed:", error);
         }
-        // Fallback to Finnhub - stocks down 5-15% with high volume
-        const pullbackStocks = liveStocks.filter((s: Stock) => 
-          s.changePercent <= -5 && s.changePercent >= -15 && s.relativeVolume > 1.5
+        // Fallback
+        const reentryStocks = liveStocks.filter((s: Stock) => 
+          s.changePercent <= -5 && s.relativeVolume > 1.5
         );
-        return pullbackStocks.sort((a: Stock, b: Stock) => a.changePercent - b.changePercent).slice(0, 10);
+        return reentryStocks.sort((a: Stock, b: Stock) => a.changePercent - b.changePercent).slice(0, 15);
       }
       default:
         return liveStocks;

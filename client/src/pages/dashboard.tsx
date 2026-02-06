@@ -512,7 +512,7 @@ export default function Dashboard() {
             {/* Mission Control - Tab Style */}
             <div className="bg-black rounded-lg border border-border overflow-hidden">
               {/* Tab Headers */}
-              <div className="grid grid-cols-6 border-b border-gray-800">
+              <div className="grid grid-cols-4 border-b border-gray-800">
                 {MISSIONS.map((mission, index) => {
                   const isActive = selectedPack === mission.id;
                   const isOptimalTime = isMissionOptimalTime(mission.bestTime);
@@ -570,32 +570,14 @@ export default function Dashboard() {
                           )}
                         </div>
                       </div>
-                      {(() => {
-                        const c = currentMission.criteria;
-                        const filters: string[] = [];
-                        if (c.minPrice !== undefined && c.maxPrice !== undefined) filters.push(`Price: $${c.minPrice} - $${c.maxPrice}`);
-                        else if (c.minPrice !== undefined) filters.push(`Price: Above $${c.minPrice}`);
-                        else if (c.maxPrice !== undefined) filters.push(`Price: Under $${c.maxPrice}`);
-                        else filters.push(`Price: Any`);
-                        if (c.minChange !== undefined && c.minChange > 0) filters.push(`Change: Up ${c.minChange}%+`);
-                        else if (c.maxChange !== undefined && c.maxChange < 0) filters.push(`Change: Down ${Math.abs(c.maxChange)}%+`);
-                        else if (c.maxChange !== undefined && c.maxChange === 0) filters.push(`Change: Red / Pullback`);
-                        else filters.push(`Change: Any`);
-                        if (c.minRelativeVolume !== undefined) filters.push(`Rel Vol: ${c.minRelativeVolume}x+`);
-                        else filters.push(`Rel Vol: Any`);
-                        if (c.minVolume !== undefined) filters.push(`Vol: ${(c.minVolume / 1000).toFixed(0)}K+`);
-                        if (c.minMarketCap !== undefined) filters.push(`Mkt Cap: $${c.minMarketCap >= 1000000000 ? (c.minMarketCap / 1000000000).toFixed(0) + 'B' : (c.minMarketCap / 1000000).toFixed(0) + 'M'}+`);
-                        if (c.maxMarketCap !== undefined) filters.push(`Mkt Cap: Under $${c.maxMarketCap >= 1000000000 ? (c.maxMarketCap / 1000000000).toFixed(0) + 'B' : (c.maxMarketCap / 1000000).toFixed(0) + 'M'}`);
-                        return (
-                          <div className="flex flex-wrap gap-1.5 mt-2" data-testid="mission-filter-details">
-                            {filters.map((f, i) => (
-                              <span key={i} className="text-[11px] text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded">
-                                {f}
-                              </span>
-                            ))}
-                          </div>
-                        );
-                      })()}
+                      <div className="flex flex-wrap gap-1.5 mt-2" data-testid="mission-filter-details">
+                        {currentMission.filterDetails.map((f, i) => (
+                          <span key={i} className="text-[11px] text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded">
+                            {f}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-2 italic">{currentMission.goal}</p>
                     </div>
                   </div>
                 ) : (

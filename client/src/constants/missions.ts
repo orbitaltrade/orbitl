@@ -31,7 +31,6 @@ export const MISSIONS: Mission[] = [
     description: "Pre-market movers with high volume. Scanning for gap-ups and momentum plays.",
     bestTime: "4:00 AM - 9:30 AM ET",
     criteria: {
-      minChange: 2,
       minRelativeVolume: 1.5,
     },
   },

@@ -458,23 +458,6 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Optimal Now Indicator - Center (hidden on mobile) */}
-              {(() => {
-                const timeFrame = getCurrentTimeFrame();
-                const hasOptimal = timeFrame.missions.length > 0;
-                return (
-                  <div className="hidden md:flex items-center gap-3 px-4 border-l border-r border-slate-700/50" data-testid="recommended-missions">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Optimal Now</span>
-                      <span className="text-xs font-medium text-slate-400">{timeFrame.label}</span>
-                    </div>
-                    {hasOptimal && (
-                      <span className="w-2 h-2 rounded-full bg-emerald-400" title="Optimal missions available" />
-                    )}
-                  </div>
-                );
-              })()}
-              
               {/* Watchlist + Timer - Right */}
               <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 justify-end">
                 <Button
@@ -600,19 +583,9 @@ export default function Dashboard() {
                   <h2 className="text-sm font-bold text-white uppercase tracking-wide ml-4">
                     {currentMission?.label || "Mission"} Results
                   </h2>
-                  <div className="flex items-center gap-3">
-                    {dataUpdatedAt > 0 && (
-                      <div className="flex items-center gap-1.5 px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/30 rounded">
-                        <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
-                        <span className="text-[10px] text-emerald-400 font-mono uppercase">
-                          Live • {new Date(dataUpdatedAt).toLocaleTimeString()}
-                        </span>
-                      </div>
-                    )}
-                    <span className="text-sm text-muted-foreground">
-                      {filteredStocks.length + searchedStocks.length} stocks
-                    </span>
-                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {filteredStocks.length + searchedStocks.length} stocks
+                  </span>
                 </div>
                 <StockTable
                   stocks={[...searchedStocks, ...filteredStocks]}

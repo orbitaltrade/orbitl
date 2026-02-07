@@ -25,17 +25,18 @@ import type {
   AiInsight
 } from "@shared/schema";
 
-function isMissionOptimalTime(bestTime: string): boolean {
+function isMissionOptimalTime(bestTime: string, marketPhase?: string): boolean {
+  if (marketPhase === "closed") return false;
+
   if (bestTime === "All day") return true;
   
   const now = new Date();
-  const etOffset = -5; // EST offset from UTC (adjust for EDT if needed)
+  const etOffset = -5;
   const utcHours = now.getUTCHours();
   const utcMinutes = now.getUTCMinutes();
   const etHours = (utcHours + etOffset + 24) % 24;
   const currentMinutes = etHours * 60 + utcMinutes;
   
-  // Parse time range like "9:30 AM - 10:30 AM ET" or "4:00 AM - 9:30 AM ET"
   const timeMatch = bestTime.match(/(\d{1,2}):(\d{2})\s*(AM|PM)\s*-\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i);
   if (!timeMatch) return false;
   
@@ -46,7 +47,6 @@ function isMissionOptimalTime(bestTime: string): boolean {
   const endMin = parseInt(timeMatch[5]);
   const endPeriod = timeMatch[6].toUpperCase();
   
-  // Convert to 24-hour format
   if (startPeriod === "PM" && startHour !== 12) startHour += 12;
   if (startPeriod === "AM" && startHour === 12) startHour = 0;
   if (endPeriod === "PM" && endHour !== 12) endHour += 12;
@@ -498,7 +498,7 @@ export default function Dashboard() {
               <div className="grid grid-cols-4 border-b border-gray-800">
                 {MISSIONS.map((mission, index) => {
                   const isActive = selectedPack === mission.id;
-                  const isOptimalTime = isMissionOptimalTime(mission.bestTime);
+                  const isOptimalTime = isMissionOptimalTime(mission.bestTime, status.phase);
                   const isLast = index === MISSIONS.length - 1;
                   
                   return (
@@ -545,10 +545,10 @@ export default function Dashboard() {
                       <div className="flex items-center gap-4 mt-2">
                         <div className="flex items-center gap-1.5">
                           <span className="text-gray-500 text-xs">Best Time:</span>
-                          <span className={`text-xs font-medium ${isMissionOptimalTime(currentMission.bestTime) ? 'text-emerald-400' : 'text-gray-400'}`}>
+                          <span className={`text-xs font-medium ${isMissionOptimalTime(currentMission.bestTime, status.phase) ? 'text-emerald-400' : 'text-gray-400'}`}>
                             {currentMission.bestTime}
                           </span>
-                          {isMissionOptimalTime(currentMission.bestTime) && (
+                          {isMissionOptimalTime(currentMission.bestTime, status.phase) && (
                             <span className="text-[10px] text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">ACTIVE NOW</span>
                           )}
                         </div>

@@ -469,7 +469,39 @@ class FinnhubService {
     sentiment: "positive" | "negative" | "neutral";
   }> = [];
   private newsCacheTime = 0;
-  private readonly NEWS_CACHE_TTL = 120000; // 2 minutes
+  private readonly NEWS_CACHE_TTL = 300000; // 5 minutes
+
+  private async fetchCompanyNews(symbol: string): Promise<Array<{
+    symbol: string;
+    headline: string;
+    source: string;
+    url: string;
+    datetime: number;
+    sentiment: "positive" | "negative" | "neutral";
+  }>> {
+    try {
+      const today = new Date();
+      const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+      const from = weekAgo.toISOString().split("T")[0];
+      const to = today.toISOString().split("T")[0];
+      const url = `https://finnhub.io/api/v1/company-news?symbol=${symbol}&from=${from}&to=${to}&token=${this.apiKey}`;
+      const response = await fetch(url);
+      if (!response.ok) return [];
+      const data = await response.json();
+      if (!Array.isArray(data)) return [];
+
+      return data.slice(0, 3).map((item: any) => ({
+        symbol,
+        headline: item.headline || "",
+        source: item.source || "Finnhub",
+        url: item.url || "",
+        datetime: item.datetime || Math.floor(Date.now() / 1000),
+        sentiment: this.analyzeSentiment(item.headline || "")
+      })).filter((item: any) => item.headline.length > 10);
+    } catch {
+      return [];
+    }
+  }
 
   async fetchMarketNews(): Promise<Array<{
     symbol: string;
@@ -490,79 +522,34 @@ class FinnhubService {
     }
 
     try {
-      const generalUrl = `https://finnhub.io/api/v1/news?category=general&token=${this.apiKey}`;
-      const generalResponse = await fetch(generalUrl);
+      const trendingSymbols = ["NVDA", "TSLA", "AAPL", "AMD", "META", "MSFT", "AMZN", "MSTR", "COIN", "PLTR"];
+      const companyNewsPromises = trendingSymbols.slice(0, 6).map(sym =>
+        this.fetchCompanyNews(sym).catch(() => [])
+      );
 
-      if (!generalResponse.ok) {
-        console.error("[Finnhub] News API error:", generalResponse.status);
-        return this.newsCache;
-      }
-
-      const data = await generalResponse.json();
-
-      if (!Array.isArray(data)) {
-        console.error("[Finnhub] News response not array");
-        return this.newsCache;
-      }
-
-      console.log(`[Finnhub] Fetched ${data.length} raw news items`);
-
-      const fakeTickers = new Set(["CEO", "IPO", "ETF", "GDP", "CPI", "FDA", "SEC", "FED", "IMF", "OPEC", "NATO", "ICE", "AI", "IP", "IT", "US", "UK", "EU", "CFO", "COO", "CTO", "NYSE", "DOW", "PE", "EV", "TV", "PC", "CEO"]);
-
-      const skipKeywords = ["marriage", "divorce", "home listed", "mansion", "wedding", "estate", "spouse", "child care", "florida home", "real estate", "housing market", "celebrity", "entertainment"];
-
-      const stockNews = data
-        .map((item: any) => {
-          const headline = item.headline || "";
-          if (!headline || headline.length < 15) return null;
-
-          const lowerHeadline = headline.toLowerCase();
-          if (skipKeywords.some(kw => lowerHeadline.includes(kw))) return null;
-
-          const relatedSymbol = item.related ? item.related.split(",")[0].trim().toUpperCase() : "";
-          const extractedSymbols = this.extractSymbols(headline);
-          let symbol = "";
-
-          if (relatedSymbol && relatedSymbol.length >= 2 && relatedSymbol.length <= 5 && !fakeTickers.has(relatedSymbol)) {
-            symbol = relatedSymbol;
-          } else {
-            for (const s of extractedSymbols) {
-              if (!fakeTickers.has(s.toUpperCase())) {
-                symbol = s.toUpperCase();
-                break;
-              }
-            }
-          }
-
-          if (!symbol || symbol.length < 1 || symbol.length > 5) return null;
-
-          const sentiment = this.analyzeSentiment(headline);
-
-          return {
-            symbol: symbol.toUpperCase(),
-            headline,
-            source: item.source || "Finnhub",
-            url: item.url || "",
-            datetime: item.datetime || Math.floor(now / 1000),
-            sentiment
-          };
-        })
-        .filter((item): item is NonNullable<typeof item> => item !== null)
-        .sort((a, b) => b.datetime - a.datetime);
+      const results = await Promise.allSettled(companyNewsPromises);
+      const allCompanyNews = results
+        .filter((r): r is PromiseFulfilledResult<any[]> => r.status === "fulfilled")
+        .flatMap(r => r.value);
 
       const seenHeadlines = new Set<string>();
-      const uniqueNews = stockNews.filter(item => {
-        const key = item.headline.toLowerCase().substring(0, 60);
-        if (seenHeadlines.has(key)) return false;
-        seenHeadlines.add(key);
-        return true;
-      }).slice(0, 20);
+      const uniqueNews = allCompanyNews
+        .sort((a, b) => b.datetime - a.datetime)
+        .filter(item => {
+          const key = item.headline.toLowerCase().substring(0, 50);
+          if (seenHeadlines.has(key)) return false;
+          seenHeadlines.add(key);
+          return true;
+        })
+        .slice(0, 20);
 
-      console.log(`[Finnhub] Filtered to ${uniqueNews.length} unique news items`);
+      console.log(`[Finnhub] Fetched ${uniqueNews.length} company news items from ${trendingSymbols.slice(0, 6).join(", ")}`);
 
-      this.newsCache = uniqueNews;
-      this.newsCacheTime = now;
-      return uniqueNews;
+      if (uniqueNews.length > 0) {
+        this.newsCache = uniqueNews;
+        this.newsCacheTime = now;
+      }
+      return uniqueNews.length > 0 ? uniqueNews : this.newsCache;
     } catch (error) {
       console.error("[Finnhub] News fetch error:", error);
       return this.newsCache;

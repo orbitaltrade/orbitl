@@ -498,7 +498,6 @@ export default function Dashboard() {
               <div className="grid grid-cols-4 border-b border-gray-800">
                 {MISSIONS.map((mission, index) => {
                   const isActive = selectedPack === mission.id;
-                  const isOptimalTime = isMissionOptimalTime(mission.bestTime, status.phase);
                   const isLast = index === MISSIONS.length - 1;
                   
                   return (
@@ -520,9 +519,6 @@ export default function Dashboard() {
                           <span className={`font-bold text-[10px] sm:text-xs tracking-wide whitespace-nowrap ${isActive ? 'text-white' : 'text-gray-400'}`}>
                             {mission.label}
                           </span>
-                          {isOptimalTime && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Optimal trading hours" />
-                          )}
                         </div>
                         <span className={`text-[8px] font-medium uppercase tracking-wide ${mission.colorClass}`}>
                           {mission.riskLabel}

@@ -152,20 +152,26 @@ export function StockTable({
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-20 bg-black border-b border-gray-800/60">
             <tr>
-              <SortHeader column="rank" label="#" className="w-12 pl-4 hidden sm:table-cell" />
-              <SortHeader column="symbol" label="Stock" className="pl-3 sm:pl-0" />
+              <SortHeader column="rank" label="#" className="w-10 pl-3 hidden sm:table-cell" />
+              <SortHeader column="symbol" label="Stock" className="pl-3 sm:pl-2" />
               <SortHeader column="price" label="Price" className="text-right" />
-              <SortHeader column="change" label="Change" className="text-right" />
+              <SortHeader column="change" label="Chg %" className="text-right" />
               <SortHeader column="relVol" label="R.Vol" className="text-center hidden sm:table-cell" />
-              <th className="w-[100px] sm:w-[120px] px-2 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 text-center">
-                Actions
+              <th className="px-1 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 text-center w-10">
+                Watch
+              </th>
+              <th className="px-1 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 text-center w-10">
+                Info
+              </th>
+              <th className="px-1 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 text-center w-10 hidden sm:table-cell">
+                Chart
               </th>
             </tr>
           </thead>
           <tbody>
             {sortedStocks.length === 0 ? (
               <tr>
-                <td colSpan={7} className="text-center py-12 px-4">
+                <td colSpan={8} className="text-center py-12 px-4">
                   {isError ? (
                     <div className="space-y-1">
                       <p className="text-sm text-red-400 font-medium">Failed to load stocks</p>
@@ -193,14 +199,14 @@ export function StockTable({
                     data-testid={`row-stock-${stock.symbol}`}
                     onClick={() => onSelect(stock)}
                   >
-                    <td className="hidden sm:table-cell pl-4 pr-1 py-2.5">
+                    <td className="hidden sm:table-cell pl-3 pr-1 py-2.5">
                       <span className={`inline-flex items-center justify-center w-6 h-5 rounded text-[11px] font-bold ${
                         originalRank <= 3 ? "bg-primary/15 text-primary" : "text-gray-600"
                       }`} data-testid={`badge-rank-${stock.symbol}`}>
                         {originalRank}
                       </span>
                     </td>
-                    <td className="pl-3 sm:pl-3 pr-2 py-2.5">
+                    <td className="pl-3 sm:pl-2 pr-2 py-2.5">
                       <div className="flex flex-col min-w-0">
                         <span className="font-bold text-white text-sm tracking-wide" data-testid={`text-symbol-${stock.symbol}`}>
                           {stock.symbol}
@@ -227,7 +233,7 @@ export function StockTable({
                         </span>
                       </div>
                     </td>
-                    <td className="hidden sm:table-cell px-3 py-2.5 text-center" data-testid={`text-relvol-${stock.symbol}`}>
+                    <td className="hidden sm:table-cell px-2 py-2.5 text-center" data-testid={`text-relvol-${stock.symbol}`}>
                       {stock.relativeVolume ? (
                         <span className={`inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ${
                           stock.relativeVolume >= 10
@@ -242,50 +248,51 @@ export function StockTable({
                         <span className="text-gray-600">-</span>
                       )}
                     </td>
-                    <td className="px-2 py-2.5">
-                      <div className="flex items-center justify-center gap-0.5">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleWatchlist(stock.symbol);
-                          }}
-                          data-testid={`watchlist-btn-${stock.symbol}`}
-                          title={isInWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}
-                        >
-                          {isInWatchlist ? (
-                            <Star className="h-4 w-4 fill-primary text-primary" />
-                          ) : (
-                            <Plus className="h-4 w-4" />
-                          )}
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onViewTechnicalPlay(stock);
-                          }}
-                          data-testid={`summary-btn-${stock.symbol}`}
-                          title="AI Summary"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="hidden sm:inline-flex"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onViewChart(stock);
-                          }}
-                          data-testid={`chart-btn-${stock.symbol}`}
-                          title="View Chart"
-                        >
-                          <BarChart3 className="h-4 w-4" />
-                        </Button>
-                      </div>
+                    <td className="px-1 py-2.5 text-center">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleWatchlist(stock.symbol);
+                        }}
+                        data-testid={`watchlist-btn-${stock.symbol}`}
+                        title={isInWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}
+                      >
+                        {isInWatchlist ? (
+                          <Star className="h-4 w-4 fill-primary text-primary" />
+                        ) : (
+                          <Plus className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </td>
+                    <td className="px-1 py-2.5 text-center">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onViewTechnicalPlay(stock);
+                        }}
+                        data-testid={`summary-btn-${stock.symbol}`}
+                        title="AI Summary"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </td>
+                    <td className="hidden sm:table-cell px-1 py-2.5 text-center">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onViewChart(stock);
+                        }}
+                        data-testid={`chart-btn-${stock.symbol}`}
+                        title="View Chart"
+                      >
+                        <BarChart3 className="h-4 w-4" />
+                      </Button>
                     </td>
                   </tr>
                 );

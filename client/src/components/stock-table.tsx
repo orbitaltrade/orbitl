@@ -91,7 +91,7 @@ export function StockTable({
 
   if (isLoading) {
     return (
-      <div className="bg-black rounded-lg overflow-hidden">
+      <div className="bg-black rounded-lg overflow-hidden border border-gray-800/60">
         <div className="flex flex-col items-center justify-center py-16 gap-4">
           <div className="relative">
             <div className="w-10 h-10 border-2 border-primary/20 rounded-full" />
@@ -120,7 +120,7 @@ export function StockTable({
     );
   }
 
-  const thBase = "py-2 text-[10px] font-semibold uppercase tracking-wider text-gray-500 whitespace-nowrap";
+  const th = "py-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-gray-500 whitespace-nowrap";
 
   return (
     <div className="bg-black rounded-lg overflow-hidden border border-gray-800/60">
@@ -142,74 +142,48 @@ export function StockTable({
         </div>
       )}
 
-      <div className="max-h-[460px] overflow-y-auto">
-        <table className="w-full text-sm table-fixed">
-          <colgroup>
-            <col className="hidden sm:table-column" style={{ width: "42px" }} />
-            <col style={{ width: "auto" }} />
-            <col style={{ width: "80px" }} />
-            <col style={{ width: "90px" }} />
-            <col className="hidden sm:table-column" style={{ width: "65px" }} />
-            <col style={{ width: "100px" }} />
-            <col style={{ width: "70px" }} />
-            <col className="hidden sm:table-column" style={{ width: "55px" }} />
-          </colgroup>
+      <div className="max-h-[460px] overflow-y-auto overflow-x-auto">
+        <table className="w-full text-sm border-collapse">
           <thead className="sticky top-0 z-20 bg-black border-b border-gray-800/60">
             <tr>
               <th
-                className={`${thBase} pl-3 pr-1 text-left cursor-pointer select-none hover:text-gray-300 transition-colors hidden sm:table-cell`}
+                className={`${th} pl-3 text-left cursor-pointer select-none hover:text-gray-300 hidden sm:table-cell`}
                 onClick={() => handleSort("rank")}
                 data-testid="sort-rank"
               >
-                <div className="flex items-center gap-1">
-                  # <SortIcon column="rank" />
-                </div>
+                <div className="flex items-center gap-1"># <SortIcon column="rank" /></div>
               </th>
               <th
-                className={`${thBase} px-2 text-left cursor-pointer select-none hover:text-gray-300 transition-colors`}
+                className={`${th} pl-3 sm:pl-2 text-left cursor-pointer select-none hover:text-gray-300`}
                 onClick={() => handleSort("symbol")}
                 data-testid="sort-symbol"
               >
-                <div className="flex items-center gap-1">
-                  Stock <SortIcon column="symbol" />
-                </div>
+                <div className="flex items-center gap-1">Stock <SortIcon column="symbol" /></div>
               </th>
               <th
-                className={`${thBase} px-2 text-right cursor-pointer select-none hover:text-gray-300 transition-colors`}
+                className={`${th} text-right cursor-pointer select-none hover:text-gray-300`}
                 onClick={() => handleSort("price")}
                 data-testid="sort-price"
               >
-                <div className="flex items-center gap-1 justify-end">
-                  Price <SortIcon column="price" />
-                </div>
+                <div className="flex items-center gap-1 justify-end">Price <SortIcon column="price" /></div>
               </th>
               <th
-                className={`${thBase} px-2 text-right cursor-pointer select-none hover:text-gray-300 transition-colors`}
+                className={`${th} text-right cursor-pointer select-none hover:text-gray-300`}
                 onClick={() => handleSort("change")}
                 data-testid="sort-change"
               >
-                <div className="flex items-center gap-1 justify-end">
-                  Change <SortIcon column="change" />
-                </div>
+                <div className="flex items-center gap-1 justify-end">Change <SortIcon column="change" /></div>
               </th>
               <th
-                className={`${thBase} px-2 text-center cursor-pointer select-none hover:text-gray-300 transition-colors hidden sm:table-cell`}
+                className={`${th} text-center cursor-pointer select-none hover:text-gray-300 hidden sm:table-cell`}
                 onClick={() => handleSort("relVol")}
                 data-testid="sort-relVol"
               >
-                <div className="flex items-center gap-1 justify-center">
-                  R.Vol <SortIcon column="relVol" />
-                </div>
+                <div className="flex items-center gap-1 justify-center">R.Vol <SortIcon column="relVol" /></div>
               </th>
-              <th className={`${thBase} px-1 text-center`}>
-                Add To Watchlist
-              </th>
-              <th className={`${thBase} px-1 text-center`}>
-                AI Summary
-              </th>
-              <th className={`${thBase} px-1 text-center hidden sm:table-cell`}>
-                Chart
-              </th>
+              <th className={`${th} text-center`}>Add To Watchlist</th>
+              <th className={`${th} text-center`}>AI Summary</th>
+              <th className={`${th} text-center hidden sm:table-cell`}>Chart</th>
             </tr>
           </thead>
           <tbody>
@@ -253,20 +227,18 @@ export function StockTable({
                         {originalRank}
                       </span>
                     </td>
-                    <td className="px-2 py-2 overflow-hidden" data-testid={`text-symbol-${stock.symbol}`}>
-                      <div className="flex flex-col min-w-0">
-                        <span className="font-bold text-white text-sm tracking-wide truncate">
+                    <td className="pl-3 sm:pl-2 pr-1 py-2">
+                      <div className="flex flex-col">
+                        <span className="font-bold text-white text-sm tracking-wide" data-testid={`text-symbol-${stock.symbol}`}>
                           {stock.symbol}
                         </span>
-                        <span className="text-[10px] text-gray-500 truncate" data-testid={`text-name-${stock.symbol}`}>
+                        <span className="text-[10px] text-gray-500 truncate max-w-[90px] sm:max-w-[120px]" data-testid={`text-name-${stock.symbol}`}>
                           {stock.name}
                         </span>
                       </div>
                     </td>
                     <td className="px-2 py-2 text-right" data-testid={`text-price-${stock.symbol}`}>
-                      <span className="font-mono font-semibold text-white text-sm">
-                        ${stock.price.toFixed(2)}
-                      </span>
+                      <span className="font-mono font-semibold text-white text-sm">${stock.price.toFixed(2)}</span>
                     </td>
                     <td className="px-2 py-2 text-right" data-testid={`text-change-${stock.symbol}`}>
                       <div className="flex items-center justify-end gap-1">
@@ -299,10 +271,7 @@ export function StockTable({
                       <Button
                         size="icon"
                         variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleWatchlist(stock.symbol);
-                        }}
+                        onClick={(e) => { e.stopPropagation(); onToggleWatchlist(stock.symbol); }}
                         data-testid={`watchlist-btn-${stock.symbol}`}
                         title={isInWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}
                       >
@@ -317,10 +286,7 @@ export function StockTable({
                       <Button
                         size="icon"
                         variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onViewTechnicalPlay(stock);
-                        }}
+                        onClick={(e) => { e.stopPropagation(); onViewTechnicalPlay(stock); }}
                         data-testid={`summary-btn-${stock.symbol}`}
                         title="AI Summary"
                       >
@@ -331,10 +297,7 @@ export function StockTable({
                       <Button
                         size="icon"
                         variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onViewChart(stock);
-                        }}
+                        onClick={(e) => { e.stopPropagation(); onViewChart(stock); }}
                         data-testid={`chart-btn-${stock.symbol}`}
                         title="View Chart"
                       >

@@ -402,10 +402,9 @@ export default function Dashboard() {
       />
 
       <main className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 pb-16 space-y-2 sm:space-y-4 max-w-7xl relative z-10">
-        {/* Main Content Grid */}
-        <div className="grid gap-2 sm:gap-4 lg:grid-cols-3">
-          {/* Left Column: Status Bar + Mission Selection + Results */}
-          <div className="lg:col-span-2 space-y-2 sm:space-y-4">
+        {/* Main Content */}
+        <div className="space-y-2 sm:space-y-4 max-w-4xl mx-auto">
+          <div className="space-y-2 sm:space-y-4">
             {/* Compact Header: Mode Toggle + Market Status */}
             <div className="flex flex-row items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-black border border-slate-700">
               {/* Mode Toggle - Left */}
@@ -492,6 +491,23 @@ export default function Dashboard() {
                 </button>
               </div>
             </div>
+
+            {/* Stock Search */}
+            <StockSearch 
+              onStockFound={(stock) => {
+                if (!watchlistSymbols.includes(stock.symbol)) {
+                  addToWatchlistMutation.mutate(stock.id);
+                } else {
+                  toast({
+                    title: "Already in Watchlist",
+                    description: `${stock.symbol} is already in your watchlist.`,
+                    duration: 1000,
+                  });
+                }
+              }}
+              placeholder="Search for Any Stock or Choose a Mission Pack"
+            />
+
             {/* Mission Control - Tab Style */}
             <div className="bg-black rounded-lg border border-border overflow-hidden">
               {/* Tab Headers */}
@@ -601,25 +617,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Right Column: Search + Watchlist */}
-            <div className="space-y-2 sm:space-y-4 pb-20 sm:pb-16">
-              {/* Search Bar */}
-              <div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-2">Search for any stock:</p>
-                <StockSearch onStockFound={(stock) => {
-                  if (!watchlistSymbols.includes(stock.symbol)) {
-                    addToWatchlistMutation.mutate(stock.id);
-                  } else {
-                    toast({
-                      title: "Already in Watchlist",
-                      description: `${stock.symbol} is already in your watchlist.`,
-                      duration: 1000,
-                    });
-                  }
-                }} />
-              </div>
-
-                          </div>
           </div>
       </main>
 

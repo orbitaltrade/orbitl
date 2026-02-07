@@ -7,6 +7,7 @@ import type { Stock } from "@shared/schema";
 
 interface StockSearchProps {
   onStockFound: (stock: Stock) => void;
+  placeholder?: string;
 }
 
 interface SearchResult {
@@ -14,7 +15,7 @@ interface SearchResult {
   description: string;
 }
 
-export function StockSearch({ onStockFound }: StockSearchProps) {
+export function StockSearch({ onStockFound, placeholder = "Search any stock (e.g. AAPL, TSLA)" }: StockSearchProps) {
   const [query, setQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [suggestions, setSuggestions] = useState<SearchResult[]>([]);
@@ -130,7 +131,7 @@ export function StockSearch({ onStockFound }: StockSearchProps) {
       <div className="relative flex-1">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
         <Input
-          placeholder="Search any stock (e.g. AAPL, TSLA)"
+          placeholder={placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value.toUpperCase())}
           onKeyDown={handleKeyDown}

@@ -8,7 +8,7 @@ import { WatchlistDrawer } from "@/components/watchlist-drawer";
 import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
-import { InlineStockDetail } from "@/components/inline-stock-detail";
+import { StockChartPanel, StockSummaryPanel } from "@/components/inline-stock-detail";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -42,7 +42,6 @@ export default function Dashboard() {
   const [selectedPack, setSelectedPack] = useState<string | null>(null);
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
-  const [detailMode, setDetailMode] = useState<"chart" | "summary">("summary");
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isWatchlistOpen, setIsWatchlistOpen] = useState(false);

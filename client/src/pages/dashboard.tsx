@@ -204,8 +204,6 @@ export default function Dashboard() {
     }
   }, [watchlist, addToWatchlistMutation, removeFromWatchlistMutation]);
 
-  const handleStockPreview = useCallback((stock: Stock) => { setPreviewStock(stock); }, []);
-
   const handleWatchlistSelect = useCallback((item: WatchlistItem) => {
     setSelectedStock(item.stock);
     setDetailMode("summary");

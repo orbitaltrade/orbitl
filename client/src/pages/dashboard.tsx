@@ -4,6 +4,7 @@ import { Header } from "@/components/header";
 import { FlightCommander } from "@/components/flight-commander";
 import { StockTable } from "@/components/stock-table";
 import { StockSearch } from "@/components/stock-search";
+import { ApexPicks } from "@/components/apex-picks";
 import { WatchlistDrawer } from "@/components/watchlist-drawer";
 import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { BreakingNews } from "@/components/breaking-news";
@@ -507,6 +508,8 @@ export default function Dashboard() {
               }}
               placeholder="Search for Any Stock or Choose a Mission Pack"
             />
+
+            <ApexPicks stocks={allStocks} />
 
             <h2 className="text-sm font-bold text-white uppercase tracking-wide ml-4">Mission Packs</h2>
             {/* Mission Control - Tab Style */}

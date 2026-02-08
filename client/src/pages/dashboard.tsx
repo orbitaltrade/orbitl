@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Header } from "@/components/header";
-import { FlightCommander } from "@/components/flight-commander";
 import { StockTable } from "@/components/stock-table";
 import { StockSearch } from "@/components/stock-search";
 import { ApexPicks } from "@/components/apex-picks";
@@ -11,8 +10,7 @@ import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
 import { ChartModal } from "@/components/chart-modal";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Target, Sparkles, RotateCcw, ChevronDown, Moon, Sun, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -21,89 +19,18 @@ import { MISSIONS, type Mission, type MissionCriteria } from "@/constants/missio
 import type { 
   MarketStatus, 
   Stock, 
-  MissionPack, 
-  WatchlistItem, 
-  AiInsight
+  WatchlistItem
 } from "@shared/schema";
 
-function isMissionOptimalTime(bestTime: string, marketPhase?: string): boolean {
-  if (marketPhase === "closed") return false;
-
-  if (bestTime === "All day") return true;
-  
-  const now = new Date();
-  const etOffset = -5;
-  const utcHours = now.getUTCHours();
-  const utcMinutes = now.getUTCMinutes();
-  const etHours = (utcHours + etOffset + 24) % 24;
-  const currentMinutes = etHours * 60 + utcMinutes;
-  
-  const timeMatch = bestTime.match(/(\d{1,2}):(\d{2})\s*(AM|PM)\s*-\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i);
-  if (!timeMatch) return false;
-  
-  let startHour = parseInt(timeMatch[1]);
-  const startMin = parseInt(timeMatch[2]);
-  const startPeriod = timeMatch[3].toUpperCase();
-  let endHour = parseInt(timeMatch[4]);
-  const endMin = parseInt(timeMatch[5]);
-  const endPeriod = timeMatch[6].toUpperCase();
-  
-  if (startPeriod === "PM" && startHour !== 12) startHour += 12;
-  if (startPeriod === "AM" && startHour === 12) startHour = 0;
-  if (endPeriod === "PM" && endHour !== 12) endHour += 12;
-  if (endPeriod === "AM" && endHour === 12) endHour = 0;
-  
-  const startMinutes = startHour * 60 + startMin;
-  const endMinutes = endHour * 60 + endMin;
-  
-  return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
-}
-
-// Get current optimal missions based on time
-function getOptimalMissions(): Mission[] {
-  return MISSIONS.filter(mission => isMissionOptimalTime(mission.bestTime));
-}
-
-// Get recommended time frame label based on current ET time
-function getCurrentTimeFrame(): { label: string; missions: Mission[] } {
-  const now = new Date();
-  const etOffset = -5;
-  const utcHours = now.getUTCHours();
-  const etHours = (utcHours + etOffset + 24) % 24;
-  const currentMinutes = etHours * 60 + now.getUTCMinutes();
-  
-  // Time frames in minutes from midnight
-  const preMarketStart = 4 * 60; // 4:00 AM
-  const marketOpen = 9 * 60 + 30; // 9:30 AM
-  const midDay = 11 * 60; // 11:00 AM
-  const afternoon = 14 * 60; // 2:00 PM
-  const marketClose = 16 * 60; // 4:00 PM
-  
-  const optimalMissions = getOptimalMissions();
-  
-  if (currentMinutes >= preMarketStart && currentMinutes < marketOpen) {
-    return { label: "Pre-Market", missions: optimalMissions };
-  } else if (currentMinutes >= marketOpen && currentMinutes < midDay) {
-    return { label: "Market Open", missions: optimalMissions };
-  } else if (currentMinutes >= midDay && currentMinutes < afternoon) {
-    return { label: "Mid-Day", missions: optimalMissions };
-  } else if (currentMinutes >= afternoon && currentMinutes < marketClose) {
-    return { label: "Power Hour", missions: optimalMissions };
-  } else {
-    return { label: "After Hours", missions: optimalMissions };
-  }
-}
 
 export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
   const { isLive, lastUpdate } = useLiveData();
-  const [scanMode, setScanMode] = useState<"mission" | "scanner">("mission");
   const [selectedPack, setSelectedPack] = useState<string | null>(null);
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
   const [technicalPlayStock, setTechnicalPlayStock] = useState<Stock | null>(null);
   const [modalMode, setModalMode] = useState<"chart" | "summary">("summary");
-  const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isWatchlistOpen, setIsWatchlistOpen] = useState(false);
@@ -170,10 +97,6 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, []);
 
-  const { data: missionPacks = [] } = useQuery<MissionPack[]>({
-    queryKey: ["/api/mission-packs"],
-  });
-
   const { data: stocks = [], isLoading: isStocksLoading, isFetching: isStocksFetching, refetch: refetchStocks, dataUpdatedAt, isError: isStocksError, error: stocksError } = useQuery<Stock[]>({
     queryKey: ["/api/stocks", selectedPack],
     queryFn: async () => {
@@ -197,17 +120,6 @@ export default function Dashboard() {
 
   const { data: watchlist = [] } = useQuery<WatchlistItem[]>({
     queryKey: ["/api/watchlist"],
-  });
-
-  // Demo: Cycle through market phases
-  const cyclePhaseMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/demo/cycle-phase");
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/market/status"] });
-    },
   });
 
   // Filter stocks by mission criteria
@@ -234,24 +146,6 @@ export default function Dashboard() {
     ? filterStocksByCriteria(stocks, currentMission?.criteria || {})
     : stocks;
 
-  // Flight Commander uses selected stock or pack's top stock
-  // If a pack is selected but has no stocks, show "no missions available"
-  const packHasNoStocks = selectedPack && filteredStocks.length === 0;
-  const topStockForInsight = filteredStocks.length > 0 ? filteredStocks[0] : null;
-  // Use user-selected stock if available, otherwise use top stock from pack
-  const insightStock = selectedStock || topStockForInsight;
-  const insightStockSymbol = insightStock?.symbol || null;
-  
-  const { data: insight, isLoading: isInsightLoading } = useQuery<AiInsight | null>({
-    queryKey: ["/api/insight", insightStockSymbol],
-    queryFn: async () => {
-      if (!insightStockSymbol) return null;
-      const res = await fetch(`/api/insight?symbol=${insightStockSymbol}`, { credentials: "include" });
-      if (!res.ok) return null;
-      return res.json();
-    },
-    enabled: !!insightStockSymbol && !packHasNoStocks,
-  });
 
   const addToWatchlistMutation = useMutation({
     mutationFn: async (stockId: string) => {
@@ -323,10 +217,6 @@ export default function Dashboard() {
     clearWatchlistMutation.mutate();
   }, [clearWatchlistMutation]);
 
-  const handleSelectPack = useCallback((packId: string) => {
-    setSelectedPack(packId);
-    setSearchedStocks([]); // Clear searched stocks when changing mission
-  }, []);
 
   const handleAddToWatchlist = useCallback((stockId: string) => {
     addToWatchlistMutation.mutate(stockId);
@@ -361,10 +251,6 @@ export default function Dashboard() {
   const handleViewChart = useCallback((stock: Stock) => {
     setModalMode("chart");
     setTechnicalPlayStock(stock);
-  }, []);
-
-  const handleSelectStock = useCallback((stock: Stock) => {
-    setSelectedStock(stock);
   }, []);
 
   const handleRefreshStocks = useCallback(() => {
@@ -406,90 +292,27 @@ export default function Dashboard() {
         {/* Main Content */}
         <div className="space-y-2 sm:space-y-4 max-w-4xl mx-auto">
           <div className="space-y-2 sm:space-y-4">
-            {/* Compact Header: Mode Toggle + Market Status */}
-            <div className="flex flex-row items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-black border border-slate-700">
-              {/* Mode Toggle - Left */}
-              <div className="flex items-center gap-2">
-                {/* Phase Icon + Status Text - Left */}
-                {status.phase === "closed" ? (
-                  <svg viewBox="0 0 32 32" className="h-5 w-5">
-                    <path
-                      d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12c1.5 0 2.9-.3 4.2-.7-4.8-1.8-8.2-6.4-8.2-11.8s3.4-10 8.2-11.8C18.9 4.3 17.5 4 16 4z"
-                      fill="#F7B500"
-                      opacity="0.9"
-                    />
-                  </svg>
-                ) : status.phase === "fueling" ? (
-                  <svg viewBox="0 0 32 32" className="h-5 w-5">
-                    <line x1="4" y1="20" x2="28" y2="20" stroke="#f59e0b" strokeWidth="1.5" opacity="0.6" />
-                    <path d="M16 20 A6 6 0 0 1 10 20 L22 20 A6 6 0 0 1 16 20" fill="#f59e0b" opacity="0.9" />
-                    <line x1="16" y1="6" x2="16" y2="10" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
-                    <line x1="8" y1="12" x2="10.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-                    <line x1="24" y1="12" x2="21.5" y2="14.5" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-                  </svg>
-                ) : (
-                  <div className="relative h-5 w-5 flex items-center justify-center">
-                    <div 
-                      className="absolute w-2.5 h-2.5 rounded-full"
-                      style={{ 
-                        backgroundColor: status.phase === "liftoff" ? "#22c55e" : status.phase === "orbit" ? "#60a5fa" : "#fb7185",
-                        opacity: 0.9
-                      }}
-                    />
-                    {[...Array(8)].map((_, i) => (
-                      <div
-                        key={i}
-                        className="absolute"
-                        style={{
-                          width: '1.5px',
-                          height: '3px',
-                          backgroundColor: status.phase === "liftoff" ? "#22c55e" : status.phase === "orbit" ? "#60a5fa" : "#fb7185",
-                          opacity: 0.6,
-                          transform: `rotate(${i * 45}deg) translateY(-8px)`,
-                          transformOrigin: 'center center'
-                        }}
-                      />
-                    ))}
-                  </div>
-                )}
-                <div className="flex flex-col">
-                  <span className="text-xs text-muted-foreground uppercase tracking-wide">Market Status</span>
-                  <span className="text-base font-bold text-primary">{status.statusText}</span>
-                </div>
-              </div>
-
-              {/* Watchlist + Timer - Right */}
-              <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 justify-end">
+            {/* Market Status Bar */}
+            <div className="flex items-center gap-3 px-3 py-1.5 rounded-lg bg-black border border-border">
+              <div className={`h-2 w-2 rounded-full shrink-0 ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500" : status.phase === "orbit" ? "bg-blue-500" : status.phase === "reentry" ? "bg-rose-500" : "bg-primary"}`} />
+              <span className="text-xs font-semibold text-primary truncate" data-testid="text-market-status">{status.statusText}</span>
+              <span className="font-mono text-xs font-bold text-gray-300" data-testid="text-countdown">{localCountdown || status.timeRemaining}</span>
+              <div className="flex items-center gap-2 ml-auto shrink-0">
                 <Button
                   variant="ghost"
+                  size="sm"
                   onClick={() => setIsWatchlistOpen(true)}
-                  className="relative flex items-center gap-1.5 text-muted-foreground hover:text-primary px-2"
+                  className="flex items-center gap-1 px-2"
                   data-testid="button-watchlist-main"
                 >
-                  <Eye className="h-4 w-4" />
-                  <span className="text-xs font-semibold text-primary uppercase tracking-wide">Watchlist</span>
+                  <Eye className="h-3.5 w-3.5" />
+                  <span className="text-[10px] font-semibold uppercase hidden sm:inline">Watchlist</span>
                   {watchlist.length > 0 && (
                     <span className="h-4 w-4 rounded-full bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center">
                       {watchlist.length > 9 ? '9+' : watchlist.length}
                     </span>
                   )}
                 </Button>
-                <div className="w-px h-6 bg-slate-700/50" />
-                <div className="hidden sm:flex flex-col items-end">
-                  <span className="text-xs text-muted-foreground uppercase tracking-wide whitespace-nowrap">
-                    {status.phase === "closed" ? "Countdown" : "Time Left"}
-                  </span>
-                  <span className="font-mono text-base font-bold text-primary">{localCountdown || status.timeRemaining}</span>
-                </div>
-                <span className="sm:hidden font-mono text-sm font-bold text-primary">{localCountdown || status.timeRemaining}</span>
-                <button
-                  onClick={() => cyclePhaseMutation.mutate()}
-                  className="h-5 w-5 rounded-full flex-shrink-0 flex items-center justify-center hover:bg-slate-700 transition-colors"
-                  title="Cycle market phase (demo)"
-                  data-testid="button-cycle-phase"
-                >
-                  <div className={`h-2 w-2 rounded-full ${status.phase === "closed" ? "bg-slate-500" : status.phase === "liftoff" ? "bg-emerald-500" : status.phase === "orbit" ? "bg-blue-500" : status.phase === "reentry" ? "bg-rose-500" : "bg-primary"}`} />
-                </button>
               </div>
             </div>
 
@@ -511,117 +334,51 @@ export default function Dashboard() {
 
             <ApexPicks stocks={allStocks} onSelect={handleViewTechnicalPlay} />
 
-            <h2 className="text-sm font-bold text-white uppercase tracking-wide ml-4">Mission Packs</h2>
-            {/* Mission Control - Tab Style */}
-            <div className="bg-black rounded-lg border border-border overflow-hidden">
-              {/* Tab Headers */}
-              <div className="grid grid-cols-4 border-b border-gray-800">
-                {MISSIONS.map((mission, index) => {
-                  const isActive = selectedPack === mission.id;
-                  const isLast = index === MISSIONS.length - 1;
-                  
-                  return (
-                    <button
-                      key={mission.id}
-                      onClick={() => {
-                        setScanMode("mission");
-                        setSelectedPack(mission.id);
-                      }}
-                      className={`relative py-2.5 px-1 transition-all duration-300 border-b-2 ${
-                        isActive 
-                          ? `${mission.borderColor} bg-gray-900/80` 
-                          : 'border-transparent hover:bg-gray-900/40'
-                      } ${!isLast ? 'border-r border-r-gray-700' : ''}`}
-                      data-testid={`mission-tab-${mission.id}`}
-                    >
-                      <div className="flex flex-col items-center gap-0.5">
-                        <div className="flex items-center gap-1">
-                          <span className={`font-bold text-[10px] sm:text-xs tracking-wide whitespace-nowrap ${isActive ? 'text-white' : 'text-gray-400'}`}>
-                            {mission.label}
-                          </span>
-                        </div>
-                        <span className={`text-[8px] font-medium uppercase tracking-wide ${mission.colorClass}`}>
-                          {mission.riskLabel}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-              
-              {/* Mission Brief */}
-              <div className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-sm font-bold uppercase text-primary">Mission Brief</span>
-                </div>
-                {currentMission ? (
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-300">{currentMission.description}</p>
-                      <div className="flex items-center gap-4 mt-2">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-gray-500 text-xs">Best Time:</span>
-                          <span className={`text-xs font-medium ${isMissionOptimalTime(currentMission.bestTime, status.phase) ? 'text-emerald-400' : 'text-gray-400'}`}>
-                            {currentMission.bestTime}
-                          </span>
-                          {isMissionOptimalTime(currentMission.bestTime, status.phase) && (
-                            <span className="text-[10px] text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">ACTIVE NOW</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 mt-2" data-testid="mission-filter-details">
-                        {currentMission.filterDetails.map((f, i) => (
-                          <span key={i} className="text-[11px] text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded">
-                            {f}
-                          </span>
-                        ))}
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-2 italic">{currentMission.goal}</p>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-sm text-gray-500">Select a mission profile above to view details...</p>
-                )}
-              </div>
-            </div>
-              <FlightCommander 
-                insight={insight || null}
-                isLoading={isInsightLoading}
-                noMissionsAvailable={!!packHasNoStocks}
-                selectedPackName={currentMission?.label}
-                isAiScannerMode={false}
-                aiScannerReady={false}
-              />
-              
-              {/* Results Section */}
-              <div className="space-y-2 sm:space-y-4">
-                <div className="flex items-center justify-between mb-1">
-                  <h2 className="text-sm font-bold text-white uppercase tracking-wide ml-4">
-                    {currentMission?.label || "Mission"} Results
-                  </h2>
-                  <span className="text-sm text-muted-foreground">
-                    {filteredStocks.length + searchedStocks.length} stocks
-                  </span>
-                </div>
-                <StockTable
-                  stocks={[...searchedStocks, ...filteredStocks]}
-                  marketPhase={status.phase}
-                  watchlist={watchlistSymbols}
-                  onToggleWatchlist={handleToggleWatchlist}
-                  onSelect={handleViewTechnicalPlay}
-                  onViewTechnicalPlay={handleViewTechnicalPlay}
-                  onViewChart={handleViewChart}
-                  onRefresh={handleRefreshStocks}
-                  isLoading={isStocksLoading}
-                  isRefreshing={isStocksFetching && !isStocksLoading}
-                  isError={isStocksError}
-                  selectedPackName={currentMission?.label}
-                  selectedPackColor={currentMission?.borderColor.replace('border-', '')}
-                />
-              </div>
+            {/* Mission Tabs */}
+            <div className="grid grid-cols-4 bg-black rounded-lg border border-border overflow-hidden">
+              {MISSIONS.map((mission, index) => {
+                const isActive = selectedPack === mission.id;
+                const isLast = index === MISSIONS.length - 1;
+                
+                return (
+                  <button
+                    key={mission.id}
+                    onClick={() => {
+                      setSelectedPack(mission.id);
+                    }}
+                    className={`py-2 px-1 transition-all duration-200 border-b-2 ${
+                      isActive 
+                        ? `${mission.borderColor} bg-gray-900/80` 
+                        : 'border-transparent hover:bg-gray-900/40'
+                    } ${!isLast ? 'border-r border-r-gray-800' : ''}`}
+                    data-testid={`mission-tab-${mission.id}`}
+                  >
+                    <span className={`font-bold text-[10px] sm:text-xs tracking-wide ${isActive ? 'text-white' : 'text-gray-500'}`}>
+                      {mission.label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
+            {/* Results */}
+            <StockTable
+              stocks={[...searchedStocks, ...filteredStocks]}
+              marketPhase={status.phase}
+              watchlist={watchlistSymbols}
+              onToggleWatchlist={handleToggleWatchlist}
+              onSelect={handleViewTechnicalPlay}
+              onViewTechnicalPlay={handleViewTechnicalPlay}
+              onViewChart={handleViewChart}
+              onRefresh={handleRefreshStocks}
+              isLoading={isStocksLoading}
+              isRefreshing={isStocksFetching && !isStocksLoading}
+              isError={isStocksError}
+              selectedPackName={currentMission?.label}
+              selectedPackColor={currentMission?.borderColor.replace('border-', '')}
+            />
           </div>
+        </div>
       </main>
 
       <StockPreviewModal

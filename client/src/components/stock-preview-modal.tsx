@@ -188,12 +188,7 @@ export function StockPreviewModal({
               <p className="text-lg font-mono font-bold text-foreground" data-testid="preview-price">
                 ${stock.price.toFixed(2)}
               </p>
-              <div className="flex items-center justify-end gap-1">
-                {isPositive ? (
-                  <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
-                ) : (
-                  <TrendingDown className="h-3.5 w-3.5 text-red-500" />
-                )}
+              <div className="flex items-center justify-end">
                 <span 
                   className={`font-mono text-sm ${isPositive ? 'text-emerald-400' : 'text-red-500'}`}
                   data-testid="preview-change"

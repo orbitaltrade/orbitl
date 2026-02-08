@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { TrendingUp, TrendingDown, Zap, RefreshCw } from "lucide-react";
+import { Zap, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Stock } from "@shared/schema";
 
@@ -96,11 +96,6 @@ function ApexCard({
             ${stock.price.toFixed(2)}
           </span>
           <div className="flex items-center gap-0.5">
-            {isPositive ? (
-              <TrendingUp className="h-2.5 w-2.5 text-emerald-400" />
-            ) : (
-              <TrendingDown className="h-2.5 w-2.5 text-red-500" />
-            )}
             <span
               className={`font-mono text-[11px] font-semibold ${isPositive ? "text-emerald-400" : "text-red-500"}`}
               data-testid={`text-apex-change-${stock.symbol}`}

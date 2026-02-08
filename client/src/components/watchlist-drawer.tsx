@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, X, ArrowUp, ArrowDown, Trash2, ArrowUpDown } from "lucide-react";
+import { Eye, X, Trash2, ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -181,12 +181,7 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                           ${item.stock.price.toFixed(2)}
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            {isPositive ? (
-                              <ArrowUp className="h-3 w-3 text-emerald-500" />
-                            ) : (
-                              <ArrowDown className="h-3 w-3 text-red-500" />
-                            )}
+                          <div className="flex items-center justify-end">
                             <span className={`font-mono text-sm ${isPositive ? 'text-emerald-500' : 'text-red-500'}`}>
                               {isPositive ? '+' : ''}{item.stock.changePercent.toFixed(2)}%
                             </span>
@@ -194,12 +189,7 @@ export function WatchlistDrawer({ items, onRemove, onSelect, onViewSummary, onCl
                         </TableCell>
                         <TableCell className="text-right">
                           {item.stock.weeklyChangePercent !== undefined ? (
-                            <div className="flex items-center justify-end gap-1">
-                              {item.stock.weeklyChangePercent >= 0 ? (
-                                <ArrowUp className="h-3 w-3 text-emerald-500" />
-                              ) : (
-                                <ArrowDown className="h-3 w-3 text-red-500" />
-                              )}
+                            <div className="flex items-center justify-end">
                               <span className={`font-mono text-sm ${item.stock.weeklyChangePercent >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
                                 {item.stock.weeklyChangePercent >= 0 ? '+' : ''}{item.stock.weeklyChangePercent.toFixed(2)}%
                               </span>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, BarChart3, Eye, RefreshCw, Plus, Star } from "lucide-react";
+import { ArrowUpDown, ArrowUp, ArrowDown, BarChart3, Eye, RefreshCw, Plus, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Stock, MarketPhase } from "@shared/schema";
 
@@ -241,12 +241,7 @@ export function StockTable({
                       <span className="font-mono font-semibold text-white text-sm">${stock.price.toFixed(2)}</span>
                     </td>
                     <td className="px-2 py-2 text-right" data-testid={`text-change-${stock.symbol}`}>
-                      <div className="flex items-center justify-end gap-1">
-                        {isPositive ? (
-                          <TrendingUp className="h-3 w-3 text-emerald-400 shrink-0" />
-                        ) : (
-                          <TrendingDown className="h-3 w-3 text-red-500 shrink-0" />
-                        )}
+                      <div className="flex items-center justify-end">
                         <span className={`font-mono font-semibold text-sm ${isPositive ? "text-emerald-400" : "text-red-500"}`}>
                           {isPositive ? "+" : ""}{stock.changePercent.toFixed(2)}%
                         </span>

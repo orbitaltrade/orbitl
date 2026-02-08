@@ -337,7 +337,7 @@ export default function Dashboard() {
             {/* Mission Packs */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-widest text-gray-500 mb-2" data-testid="text-mission-packs-heading">Mission Packs</h2>
-              <div className={`grid grid-cols-4 bg-black border border-border overflow-hidden ${currentMission ? 'rounded-t-lg' : 'rounded-lg'}`}>
+              <div className={`grid grid-cols-3 bg-black border border-border overflow-hidden ${currentMission ? 'rounded-t-lg' : 'rounded-lg'}`}>
                 {MISSIONS.map((mission, index) => {
                   const isActive = selectedPack === mission.id;
                   const isLast = index === MISSIONS.length - 1;

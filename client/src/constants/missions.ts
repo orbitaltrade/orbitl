@@ -89,24 +89,4 @@ export const MISSIONS: Mission[] = [
       "Holding: Within 5% of HOD",
     ],
   },
-  {
-    id: "reentry",
-    label: "RE-ENTRY",
-    subtitle: "Dip Buy / Reversal",
-    riskLabel: "HIGH",
-    colorClass: "text-orange-400",
-    borderColor: "border-orange-500",
-    description: "Catching a stock that is cooling off for a second run or a bounce. You are catching a falling knife - trade carefully.",
-    goal: "Buy the VWAP dip (Oversold)",
-    bestTime: "10:30 AM - 3:00 PM ET",
-    criteria: {
-      maxChange: -5,
-    },
-    filterDetails: [
-      "Pullback: Down 10-15% from HOD",
-      "Floor: Price near VWAP",
-      "Trigger: RSI (5m) under 30",
-      "Logic: Betting on support hold",
-    ],
-  },
 ];

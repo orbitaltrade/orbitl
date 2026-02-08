@@ -509,7 +509,7 @@ export default function Dashboard() {
               placeholder="Search for Any Stock or Choose a Mission Pack"
             />
 
-            <ApexPicks stocks={allStocks} />
+            <ApexPicks stocks={allStocks} onSelect={handleViewTechnicalPlay} />
 
             <h2 className="text-sm font-bold text-white uppercase tracking-wide ml-4">Mission Packs</h2>
             {/* Mission Control - Tab Style */}

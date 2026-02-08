@@ -334,31 +334,54 @@ export default function Dashboard() {
 
             <ApexPicks stocks={allStocks} onSelect={handleViewTechnicalPlay} />
 
-            {/* Mission Tabs */}
-            <div className="grid grid-cols-4 bg-black rounded-lg border border-border overflow-hidden">
-              {MISSIONS.map((mission, index) => {
-                const isActive = selectedPack === mission.id;
-                const isLast = index === MISSIONS.length - 1;
-                
-                return (
-                  <button
-                    key={mission.id}
-                    onClick={() => {
-                      setSelectedPack(mission.id);
-                    }}
-                    className={`py-2 px-1 transition-all duration-200 border-b-2 ${
-                      isActive 
-                        ? `${mission.borderColor} bg-gray-900/80` 
-                        : 'border-transparent hover:bg-gray-900/40'
-                    } ${!isLast ? 'border-r border-r-gray-800' : ''}`}
-                    data-testid={`mission-tab-${mission.id}`}
-                  >
-                    <span className={`font-bold text-[10px] sm:text-xs tracking-wide ${isActive ? 'text-white' : 'text-gray-500'}`}>
-                      {mission.label}
-                    </span>
-                  </button>
-                );
-              })}
+            {/* Mission Packs */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-widest text-gray-500 mb-2" data-testid="text-mission-packs-heading">Mission Packs</h2>
+              <div className={`grid grid-cols-4 bg-black border border-border overflow-hidden ${currentMission ? 'rounded-t-lg' : 'rounded-lg'}`}>
+                {MISSIONS.map((mission, index) => {
+                  const isActive = selectedPack === mission.id;
+                  const isLast = index === MISSIONS.length - 1;
+                  
+                  return (
+                    <button
+                      key={mission.id}
+                      onClick={() => {
+                        setSelectedPack(prev => prev === mission.id ? null : mission.id);
+                      }}
+                      className={`py-2 px-1 transition-all duration-200 border-b-2 ${
+                        isActive 
+                          ? `${mission.borderColor} bg-gray-900/80` 
+                          : 'border-transparent hover:bg-gray-900/40'
+                      } ${!isLast ? 'border-r border-r-gray-800' : ''}`}
+                      data-testid={`mission-tab-${mission.id}`}
+                    >
+                      <span className={`font-bold text-[10px] sm:text-xs tracking-wide ${isActive ? 'text-white' : 'text-gray-500'}`}>
+                        {mission.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {currentMission && (
+                <div className="bg-black border border-t-0 border-border rounded-b-lg px-4 py-3 space-y-2" data-testid="mission-detail-panel">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-semibold text-white">{currentMission.subtitle}</span>
+                    <span className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                      currentMission.riskLabel === "EXTREME" ? "bg-red-500/15 text-red-400" :
+                      currentMission.riskLabel === "HIGH" ? "bg-red-500/10 text-red-300" :
+                      "bg-yellow-500/10 text-yellow-400"
+                    }`} data-testid="text-risk-level">{currentMission.riskLabel} RISK</span>
+                    <span className="text-[10px] text-gray-500 ml-auto hidden sm:inline">{currentMission.bestTime}</span>
+                  </div>
+                  <p className="text-xs text-gray-400 leading-relaxed">{currentMission.description}</p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {currentMission.filterDetails.map((detail, i) => (
+                      <span key={i} className="text-[10px] text-gray-500 bg-gray-900 px-2 py-0.5 rounded" data-testid={`filter-badge-${i}`}>{detail}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Results */}

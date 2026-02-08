@@ -1,10 +1,13 @@
 import { useMemo } from "react";
-import { TrendingUp, TrendingDown, Zap } from "lucide-react";
+import { TrendingUp, TrendingDown, Zap, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { Stock } from "@shared/schema";
 
 interface ApexPicksProps {
   stocks: Stock[];
   onSelect?: (stock: Stock) => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
 }
 
 function calculateApexScore(stock: Stock): number {
@@ -117,7 +120,7 @@ function ApexCard({
   );
 }
 
-export function ApexPicks({ stocks, onSelect }: ApexPicksProps) {
+export function ApexPicks({ stocks, onSelect, onRefresh, isRefreshing }: ApexPicksProps) {
   const { subTenPick, plusTenPick } = useMemo(() => {
     if (!stocks || stocks.length === 0) return { subTenPick: null, plusTenPick: null };
 
@@ -142,12 +145,26 @@ export function ApexPicks({ stocks, onSelect }: ApexPicksProps) {
 
   return (
     <div className="space-y-1.5">
-      <h2
-        className="text-sm font-bold text-white uppercase tracking-wide ml-4"
-        data-testid="heading-apex-picks"
-      >
-        Apex Super Picks
-      </h2>
+      <div className="flex items-center gap-2 ml-4">
+        <h2
+          className="text-sm font-bold text-white uppercase tracking-wide"
+          data-testid="heading-apex-picks"
+        >
+          Apex Super Picks
+        </h2>
+        {onRefresh && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            className="text-gray-500"
+            data-testid="button-refresh-apex"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+          </Button>
+        )}
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {subTenPick && (
           <ApexCard

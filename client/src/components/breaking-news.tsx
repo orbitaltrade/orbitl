@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUp, ArrowDown, Minus } from "lucide-react";
 
 interface NewsItem {
   symbol: string;
@@ -40,17 +39,12 @@ export function BreakingNews() {
           >
             {duplicatedNews.map((item, i) => (
               <span key={i} className="inline-flex items-center gap-3">
-                <span className="inline-flex items-center gap-1">
-                  {item.sentiment === "positive" ? (
-                    <ArrowUp className="h-4 w-4 text-emerald-500" />
-                  ) : item.sentiment === "negative" ? (
-                    <ArrowDown className="h-4 w-4 text-red-500" />
-                  ) : (
-                    <Minus className="h-4 w-4 text-muted-foreground" />
-                  )}
-                  <span className="font-mono font-bold text-primary" data-testid={`news-symbol-${item.symbol}-${i}`}>
-                    {item.symbol}
-                  </span>
+                <span className={`font-mono font-bold ${
+                  item.sentiment === "positive" ? "text-emerald-400" :
+                  item.sentiment === "negative" ? "text-red-400" :
+                  "text-primary"
+                }`} data-testid={`news-symbol-${item.symbol}-${i}`}>
+                  {item.symbol}
                 </span>
                 <a 
                   href={item.url} 

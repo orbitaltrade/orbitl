@@ -332,7 +332,7 @@ export default function Dashboard() {
               placeholder="Search for Any Stock or Choose a Mission Pack"
             />
 
-            <ApexPicks stocks={allStocks} onSelect={handleViewTechnicalPlay} onRefresh={handleRefreshStocks} isRefreshing={isStocksFetching && !isStocksLoading} />
+            <ApexPicks onSelect={handleViewTechnicalPlay} marketPhase={status.phase} />
 
             {/* Mission Packs */}
             <div>

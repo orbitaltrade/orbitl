@@ -1,13 +1,13 @@
-import { useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Zap, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Stock } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
+import type { Stock, MarketPhase } from "@shared/schema";
 
 interface ApexPicksProps {
-  stocks: Stock[];
   onSelect?: (stock: Stock) => void;
-  onRefresh?: () => void;
-  isRefreshing?: boolean;
+  marketPhase?: MarketPhase;
 }
 
 function calculateApexScore(stock: Stock): number {
@@ -115,7 +115,27 @@ function ApexCard({
   );
 }
 
-export function ApexPicks({ stocks, onSelect, onRefresh, isRefreshing }: ApexPicksProps) {
+export function ApexPicks({ onSelect, marketPhase }: ApexPicksProps) {
+  const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
+
+  const { data: stocks = [], isFetching, refetch } = useQuery<Stock[]>({
+    queryKey: ["/api/stocks", "apex-picks"],
+    queryFn: async () => {
+      const res = await fetch("/api/stocks");
+      if (!res.ok) throw new Error("Failed to fetch");
+      const data = await res.json();
+      setLastRefreshed(new Date());
+      return data;
+    },
+    refetchInterval: 60000,
+    staleTime: 30000,
+  });
+
+  const handleRefresh = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ["/api/stocks", "apex-picks"] });
+    refetch();
+  }, [refetch]);
+
   const { subTenPick, plusTenPick } = useMemo(() => {
     if (!stocks || stocks.length === 0) return { subTenPick: null, plusTenPick: null };
 
@@ -136,28 +156,56 @@ export function ApexPicks({ stocks, onSelect, onRefresh, isRefreshing }: ApexPic
     };
   }, [stocks]);
 
+  const isTooEarly = marketPhase === "fueling" || marketPhase === "closed";
+
+  if (isTooEarly) {
+    return (
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-2 ml-4">
+          <h2 className="text-sm font-bold text-white uppercase tracking-wide" data-testid="heading-apex-picks">
+            Apex Super Picks
+          </h2>
+        </div>
+        <div className="bg-black border border-border rounded-lg px-4 py-3">
+          <p className="text-xs text-gray-500" data-testid="text-apex-waiting">
+            {marketPhase === "closed"
+              ? "Market is closed. Super Picks will appear when the market opens."
+              : "Waiting for market open (9:30 AM ET) for reliable picks."}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (!subTenPick && !plusTenPick) return null;
+
+  const timeAgo = lastRefreshed
+    ? formatTimeAgo(lastRefreshed)
+    : null;
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center gap-2 ml-4">
+      <div className="flex items-center gap-2 ml-4 flex-wrap">
         <h2
           className="text-sm font-bold text-white uppercase tracking-wide"
           data-testid="heading-apex-picks"
         >
           Apex Super Picks
         </h2>
-        {onRefresh && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            className="text-gray-500"
-            data-testid="button-refresh-apex"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-          </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleRefresh}
+          disabled={isFetching}
+          className="text-gray-500"
+          data-testid="button-refresh-apex"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+        </Button>
+        {timeAgo && (
+          <span className="text-[10px] text-gray-600 ml-auto mr-1" data-testid="text-apex-last-updated">
+            Updated {timeAgo}
+          </span>
         )}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -180,4 +228,13 @@ export function ApexPicks({ stocks, onSelect, onRefresh, isRefreshing }: ApexPic
       </div>
     </div>
   );
+}
+
+function formatTimeAgo(date: Date): string {
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+  if (seconds < 10) return "just now";
+  if (seconds < 60) return `${seconds}s ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  return `${Math.floor(minutes / 60)}h ago`;
 }

@@ -156,9 +156,10 @@ export function ApexPicks({ onSelect, marketPhase }: ApexPicksProps) {
     };
   }, [stocks]);
 
-  const isTooEarly = marketPhase === "fueling" || marketPhase === "closed";
+  const isPreMarket = marketPhase === "fueling";
+  const isClosed = marketPhase === "closed";
 
-  if (isTooEarly) {
+  if (isClosed) {
     return (
       <div className="space-y-1.5">
         <div className="flex items-center gap-2 ml-4">
@@ -168,9 +169,7 @@ export function ApexPicks({ onSelect, marketPhase }: ApexPicksProps) {
         </div>
         <div className="bg-black border border-border rounded-lg px-4 py-3">
           <p className="text-xs text-gray-500" data-testid="text-apex-waiting">
-            {marketPhase === "closed"
-              ? "Market is closed. Super Picks will appear when the market opens."
-              : "Waiting for market open (9:30 AM ET) for reliable picks."}
+            Market is closed. Super Picks will appear during pre-market and trading hours.
           </p>
         </div>
       </div>
@@ -192,6 +191,11 @@ export function ApexPicks({ onSelect, marketPhase }: ApexPicksProps) {
         >
           Apex Super Picks
         </h2>
+        {isPreMarket && (
+          <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary" data-testid="text-apex-premarket">
+            Pre-Market
+          </span>
+        )}
         <Button
           variant="ghost"
           size="icon"

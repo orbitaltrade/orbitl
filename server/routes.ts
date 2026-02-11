@@ -286,11 +286,53 @@ Respond ONLY with valid JSON in this exact format:
 
       const stockNews = await finnhubService.fetchCompanyNews(symbol);
 
-      console.log(`[StockSummary] Generating AI summary for ${symbol} with ${stockNews.length} news items...`);
-      
-      const newsContext = stockNews.length > 0
-        ? stockNews.map(n => `- [${n.source}] ${n.headline}`).join('\n')
-        : 'No recent company-specific news found.';
+      let newsContext = '';
+      let newsSource = 'finnhub';
+
+      if (stockNews.length > 0) {
+        newsContext = stockNews.map(n => `- [${n.source}] ${n.headline}`).join('\n');
+        console.log(`[StockSummary] ${symbol}: Found ${stockNews.length} news items from Finnhub`);
+      } else if (process.env.GEMINI_API_KEY) {
+        console.log(`[StockSummary] ${symbol}: No Finnhub news, falling back to Gemini...`);
+        try {
+          const geminiResponse = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [{
+                    text: `What are the most recent news headlines and catalysts for the stock ${symbol} (${stock.name}) in the last 7 days? Focus on earnings, FDA approvals, partnerships, analyst upgrades/downgrades, insider activity, SEC filings, or any significant events. List 3-5 specific headlines with their sources. If you cannot find any recent news, say "No recent news found." Do not fabricate headlines.`
+                  }]
+                }],
+                generationConfig: {
+                  maxOutputTokens: 500,
+                  temperature: 0.3
+                }
+              })
+            }
+          );
+          if (geminiResponse.ok) {
+            const geminiData = await geminiResponse.json();
+            const geminiText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (geminiText && !geminiText.toLowerCase().includes('no recent news found')) {
+              newsContext = `[Via Gemini AI research]\n${geminiText}`;
+              newsSource = 'gemini';
+              console.log(`[StockSummary] ${symbol}: Got news context from Gemini`);
+            } else {
+              newsContext = 'No recent company-specific news found from any source.';
+              console.log(`[StockSummary] ${symbol}: Gemini also found no news`);
+            }
+          }
+        } catch (geminiError) {
+          console.error(`[StockSummary] Gemini fallback error for ${symbol}:`, geminiError);
+          newsContext = 'No recent company-specific news found.';
+        }
+      } else {
+        newsContext = 'No recent company-specific news found.';
+        console.log(`[StockSummary] ${symbol}: No Finnhub news, no Gemini key configured`);
+      }
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
@@ -335,7 +377,7 @@ Volume: ${stock.volume.toLocaleString()}
 Relative Volume: ${stock.relativeVolume}x
 Market Cap: $${(stock.marketCap / 1000000000).toFixed(2)}B
 
-RECENT NEWS FOR ${symbol}:
+RECENT NEWS FOR ${symbol} (source: ${newsSource}):
 ${newsContext}
 
 Based on the above data and news, explain the movement and provide trading levels.`
@@ -363,6 +405,7 @@ Based on the above data and news, explain the movement and provide trading level
         marketCap: stock.marketCap,
         ...aiSummary,
         news: stockNews.slice(0, 3),
+        newsSource,
         generatedAt: new Date().toISOString()
       });
     } catch (error) {

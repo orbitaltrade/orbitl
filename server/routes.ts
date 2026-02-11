@@ -270,6 +270,9 @@ Respond ONLY with valid JSON in this exact format:
     }
   });
 
+  const geminiCatalystCache = new Map<string, { text: string; timestamp: number }>();
+  const GEMINI_CACHE_TTL = 600000; // 10 minutes
+
   // AI-powered stock summary with movement analysis and targets
   app.get("/api/stock-summary/:symbol", async (req, res) => {
     try {
@@ -286,8 +289,12 @@ Respond ONLY with valid JSON in this exact format:
 
       let newsContext = 'No recent news found.';
 
-      if (process.env.GEMINI_API_KEY) {
-        console.log(`[StockSummary] ${symbol}: Fetching catalyst news from Gemini...`);
+      const cachedCatalyst = geminiCatalystCache.get(symbol);
+      if (cachedCatalyst && (Date.now() - cachedCatalyst.timestamp) < GEMINI_CACHE_TTL) {
+        newsContext = cachedCatalyst.text;
+        console.log(`[StockSummary] ${symbol}: Using cached Gemini catalyst`);
+      } else if (process.env.GEMINI_API_KEY) {
+        console.log(`[StockSummary] ${symbol}: Fetching catalyst news from Gemini with web search...`);
         try {
           const geminiResponse = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
@@ -297,11 +304,14 @@ Respond ONLY with valid JSON in this exact format:
               body: JSON.stringify({
                 contents: [{
                   parts: [{
-                    text: `What is the most recent news catalyst driving the stock ${symbol} (${stock.name}) right now? Focus on the last 1-3 days. Look for earnings reports, FDA decisions, analyst upgrades/downgrades, insider buying/selling, contract wins, partnerships, SEC filings, short squeeze activity, or sector-wide moves. Be specific with dates and sources. If there is truly no recent catalyst, say "No recent catalyst identified." Do not fabricate information.`
+                    text: `Search the web for the latest news about the stock ticker ${symbol} (${stock.name}). What happened today or in the last 1-3 days that is causing this stock to move? Look for earnings, analyst ratings, FDA news, contracts, mergers, insider trades, short squeeze setups, or any breaking news. Give me 2-4 specific headlines with dates and sources. Be factual and specific.`
                   }]
                 }],
+                tools: [{
+                  google_search: {}
+                }],
                 generationConfig: {
-                  maxOutputTokens: 400,
+                  maxOutputTokens: 500,
                   temperature: 0.2
                 }
               })
@@ -310,12 +320,21 @@ Respond ONLY with valid JSON in this exact format:
           if (geminiResponse.ok) {
             const geminiData = await geminiResponse.json();
             const geminiText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (geminiText && !geminiText.toLowerCase().includes('no recent catalyst identified')) {
+            console.log(`[StockSummary] ${symbol}: Gemini raw response: ${geminiText?.substring(0, 200)}...`);
+            if (geminiText && geminiText.length > 30 && 
+                !geminiText.toLowerCase().includes('no recent catalyst') &&
+                !geminiText.toLowerCase().includes('i cannot') &&
+                !geminiText.toLowerCase().includes('i don\'t have access') &&
+                !geminiText.toLowerCase().includes('unable to')) {
               newsContext = geminiText;
-              console.log(`[StockSummary] ${symbol}: Got catalyst from Gemini`);
+              geminiCatalystCache.set(symbol, { text: geminiText, timestamp: Date.now() });
+              console.log(`[StockSummary] ${symbol}: Got catalyst from Gemini (${geminiText.length} chars)`);
             } else {
-              console.log(`[StockSummary] ${symbol}: Gemini found no catalyst`);
+              console.log(`[StockSummary] ${symbol}: Gemini had no useful catalyst info`);
             }
+          } else {
+            const errorText = await geminiResponse.text();
+            console.error(`[StockSummary] ${symbol}: Gemini API error ${geminiResponse.status}: ${errorText.substring(0, 200)}`);
           }
         } catch (geminiError) {
           console.error(`[StockSummary] Gemini error for ${symbol}:`, geminiError);

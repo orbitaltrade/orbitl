@@ -284,29 +284,32 @@ Respond ONLY with valid JSON in this exact format:
         return res.status(404).json({ error: "Stock not found" });
       }
 
-      const allNews = await finnhubService.fetchMarketNews();
-      const stockNews = allNews.filter(n => n.symbol.toUpperCase() === symbol);
+      const stockNews = await finnhubService.fetchCompanyNews(symbol);
 
-      // Generate AI summary
-      console.log(`[StockSummary] Generating AI summary for ${symbol}...`);
+      console.log(`[StockSummary] Generating AI summary for ${symbol} with ${stockNews.length} news items...`);
       
+      const newsContext = stockNews.length > 0
+        ? stockNews.map(n => `- [${n.source}] ${n.headline}`).join('\n')
+        : 'No recent company-specific news found.';
+
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: `You are an expert stock analyst providing concise, actionable insights for day traders.
+            content: `You are an expert stock analyst for day traders. Your job is to explain WHY a stock is moving based on real news and data provided.
 
-Analyze the provided stock data and generate a comprehensive summary including:
-1. Why the stock is moving today (catalyst, news, market conditions)
-2. Key technical levels (support, resistance, targets)
-3. Trading recommendation (buy zones, risk levels)
-
-Be specific with price levels based on the current price. Keep it concise but actionable.
+CRITICAL RULES:
+- If news articles are provided, use them to explain the movement. Reference specific headlines.
+- If no news is available, say "No specific catalyst identified" and focus on technical price action.
+- NEVER fabricate news, earnings dates, or events that aren't in the provided data.
+- Be honest when you don't know why something is moving.
+- Price levels should be calculated from the current price (support ~2-5% below, resistance ~5-10% above).
+- Keep it concise and actionable for day traders.
 
 Respond ONLY with valid JSON in this exact format:
 {
-  "movementReason": "Brief explanation of why the stock is moving today",
+  "movementReason": "Specific explanation referencing actual news/data provided, or 'No specific catalyst identified - price action driven by...'",
   "sentiment": "bullish" | "bearish" | "neutral",
   "keyLevels": {
     "support": 0.00,
@@ -315,31 +318,31 @@ Respond ONLY with valid JSON in this exact format:
     "target2": 0.00,
     "stopLoss": 0.00
   },
-  "tradingInsight": "1-2 sentence trading recommendation",
+  "tradingInsight": "1-2 sentence actionable trading recommendation",
   "riskLevel": "LOW" | "MEDIUM" | "HIGH",
   "catalysts": ["catalyst1", "catalyst2"]
 }`
           },
           {
             role: "user",
-            content: `Analyze this stock:
+            content: `Analyze this stock and explain why it's moving:
 
 Symbol: ${stock.symbol}
 Name: ${stock.name}
 Current Price: $${stock.price.toFixed(2)}
-Change: ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%
+Today's Change: ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%
 Volume: ${stock.volume.toLocaleString()}
 Relative Volume: ${stock.relativeVolume}x
 Market Cap: $${(stock.marketCap / 1000000000).toFixed(2)}B
 
-Recent News:
-${stockNews.length > 0 ? stockNews.map(n => `- ${n.headline} (${n.sentiment})`).join('\n') : 'No specific news available'}
+RECENT NEWS FOR ${symbol}:
+${newsContext}
 
-Generate a trading summary with key levels and insights.`
+Based on the above data and news, explain the movement and provide trading levels.`
           }
         ],
         response_format: { type: "json_object" },
-        max_completion_tokens: 512
+        max_completion_tokens: 600
       });
 
       const content = completion.choices[0]?.message?.content;

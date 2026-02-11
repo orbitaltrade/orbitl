@@ -471,7 +471,7 @@ class FinnhubService {
   private newsCacheTime = 0;
   private readonly NEWS_CACHE_TTL = 300000; // 5 minutes
 
-  private async fetchCompanyNews(symbol: string): Promise<Array<{
+  async fetchCompanyNews(symbol: string): Promise<Array<{
     symbol: string;
     headline: string;
     source: string;

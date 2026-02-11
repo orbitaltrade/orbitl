@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, TrendingUp, TrendingDown, Target, Shield, AlertTriangle, Loader2, Newspaper, Plus, Check } from "lucide-react";
+import { ExternalLink, TrendingUp, TrendingDown, Target, Shield, AlertTriangle, Loader2, Plus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -26,13 +26,6 @@ interface StockSummary {
   tradingInsight: string;
   riskLevel: "LOW" | "MEDIUM" | "HIGH";
   catalysts: string[];
-  news: Array<{
-    symbol: string;
-    headline: string;
-    source: string;
-    url: string;
-    sentiment: string;
-  }>;
   generatedAt: string;
 }
 
@@ -181,30 +174,6 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
                   </div>
                 )}
 
-                {summary.news && summary.news.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Newspaper className="h-4 w-4 text-muted-foreground" />
-                      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                        Related News
-                      </h3>
-                    </div>
-                    <div className="space-y-1.5">
-                      {summary.news.map((item, i) => (
-                        <a 
-                          key={i}
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="block text-xs text-muted-foreground hover:text-foreground transition-colors truncate"
-                          data-testid={`summary-news-${i}`}
-                        >
-                          {item.headline}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </>
             ) : (
               <div className="flex flex-col items-center justify-center h-full gap-2 py-8">

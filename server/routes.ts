@@ -284,16 +284,10 @@ Respond ONLY with valid JSON in this exact format:
         return res.status(404).json({ error: "Stock not found" });
       }
 
-      const stockNews = await finnhubService.fetchCompanyNews(symbol);
+      let newsContext = 'No recent news found.';
 
-      let newsContext = '';
-      let newsSource = 'finnhub';
-
-      if (stockNews.length > 0) {
-        newsContext = stockNews.map(n => `- [${n.source}] ${n.headline}`).join('\n');
-        console.log(`[StockSummary] ${symbol}: Found ${stockNews.length} news items from Finnhub`);
-      } else if (process.env.GEMINI_API_KEY) {
-        console.log(`[StockSummary] ${symbol}: No Finnhub news, falling back to Gemini...`);
+      if (process.env.GEMINI_API_KEY) {
+        console.log(`[StockSummary] ${symbol}: Fetching catalyst news from Gemini...`);
         try {
           const geminiResponse = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
@@ -303,12 +297,12 @@ Respond ONLY with valid JSON in this exact format:
               body: JSON.stringify({
                 contents: [{
                   parts: [{
-                    text: `What are the most recent news headlines and catalysts for the stock ${symbol} (${stock.name}) in the last 7 days? Focus on earnings, FDA approvals, partnerships, analyst upgrades/downgrades, insider activity, SEC filings, or any significant events. List 3-5 specific headlines with their sources. If you cannot find any recent news, say "No recent news found." Do not fabricate headlines.`
+                    text: `What is the most recent news catalyst driving the stock ${symbol} (${stock.name}) right now? Focus on the last 1-3 days. Look for earnings reports, FDA decisions, analyst upgrades/downgrades, insider buying/selling, contract wins, partnerships, SEC filings, short squeeze activity, or sector-wide moves. Be specific with dates and sources. If there is truly no recent catalyst, say "No recent catalyst identified." Do not fabricate information.`
                   }]
                 }],
                 generationConfig: {
-                  maxOutputTokens: 500,
-                  temperature: 0.3
+                  maxOutputTokens: 400,
+                  temperature: 0.2
                 }
               })
             }
@@ -316,22 +310,18 @@ Respond ONLY with valid JSON in this exact format:
           if (geminiResponse.ok) {
             const geminiData = await geminiResponse.json();
             const geminiText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (geminiText && !geminiText.toLowerCase().includes('no recent news found')) {
-              newsContext = `[Via Gemini AI research]\n${geminiText}`;
-              newsSource = 'gemini';
-              console.log(`[StockSummary] ${symbol}: Got news context from Gemini`);
+            if (geminiText && !geminiText.toLowerCase().includes('no recent catalyst identified')) {
+              newsContext = geminiText;
+              console.log(`[StockSummary] ${symbol}: Got catalyst from Gemini`);
             } else {
-              newsContext = 'No recent company-specific news found from any source.';
-              console.log(`[StockSummary] ${symbol}: Gemini also found no news`);
+              console.log(`[StockSummary] ${symbol}: Gemini found no catalyst`);
             }
           }
         } catch (geminiError) {
-          console.error(`[StockSummary] Gemini fallback error for ${symbol}:`, geminiError);
-          newsContext = 'No recent company-specific news found.';
+          console.error(`[StockSummary] Gemini error for ${symbol}:`, geminiError);
         }
       } else {
-        newsContext = 'No recent company-specific news found.';
-        console.log(`[StockSummary] ${symbol}: No Finnhub news, no Gemini key configured`);
+        console.log(`[StockSummary] ${symbol}: No Gemini key configured`);
       }
 
       const completion = await openai.chat.completions.create({
@@ -377,7 +367,7 @@ Volume: ${stock.volume.toLocaleString()}
 Relative Volume: ${stock.relativeVolume}x
 Market Cap: $${(stock.marketCap / 1000000000).toFixed(2)}B
 
-RECENT NEWS FOR ${symbol} (source: ${newsSource}):
+RECENT CATALYST INFO FOR ${symbol}:
 ${newsContext}
 
 Based on the above data and news, explain the movement and provide trading levels.`
@@ -404,8 +394,6 @@ Based on the above data and news, explain the movement and provide trading level
         relativeVolume: stock.relativeVolume,
         marketCap: stock.marketCap,
         ...aiSummary,
-        news: stockNews.slice(0, 3),
-        newsSource,
         generatedAt: new Date().toISOString()
       });
     } catch (error) {

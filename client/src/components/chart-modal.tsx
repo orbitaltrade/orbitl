@@ -17,11 +17,16 @@ interface StockSummary {
   movementReason: string;
   sentiment: "bullish" | "bearish" | "neutral";
   keyLevels: {
-    support: number;
-    resistance: number;
-    target1: number;
-    target2: number;
-    stopLoss: number;
+    support1: number;
+    support2: number;
+    resistance1: number;
+    resistance2: number;
+    pivotPoint: number;
+    prevDayHigh: number;
+    prevDayLow: number;
+    sma20: number;
+    vwap: number;
+    atr: number;
   };
   tradingInsight: string;
   riskLevel: "LOW" | "MEDIUM" | "HIGH";
@@ -148,27 +153,46 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
                       <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                         Key Levels
                       </h3>
+                      <span className="text-[10px] text-muted-foreground">(Pivot Points + TA)</span>
                     </div>
-                    <div className="grid grid-cols-5 gap-2" data-testid="key-levels-grid">
-                      <div className="text-center p-2 rounded bg-red-500/10 border border-red-500/20">
-                        <div className="text-[10px] uppercase text-red-400 font-medium">Stop</div>
-                        <div className="text-sm font-mono text-red-400" data-testid="level-stop">${summary.keyLevels.stopLoss.toFixed(2)}</div>
+                    <div className="grid grid-cols-5 gap-1.5" data-testid="key-levels-grid">
+                      <div className="text-center p-1.5 rounded bg-red-500/10 border border-red-500/20">
+                        <div className="text-[9px] uppercase text-red-400 font-medium">S2</div>
+                        <div className="text-xs font-mono text-red-400" data-testid="level-s2">${summary.keyLevels.support2.toFixed(2)}</div>
                       </div>
-                      <div className="text-center p-2 rounded bg-yellow-500/10 border border-yellow-500/20">
-                        <div className="text-[10px] uppercase text-yellow-400 font-medium">Support</div>
-                        <div className="text-sm font-mono text-yellow-400" data-testid="level-support">${summary.keyLevels.support.toFixed(2)}</div>
+                      <div className="text-center p-1.5 rounded bg-yellow-500/10 border border-yellow-500/20">
+                        <div className="text-[9px] uppercase text-yellow-400 font-medium">S1</div>
+                        <div className="text-xs font-mono text-yellow-400" data-testid="level-s1">${summary.keyLevels.support1.toFixed(2)}</div>
                       </div>
-                      <div className="text-center p-2 rounded bg-blue-500/10 border border-blue-500/20">
-                        <div className="text-[10px] uppercase text-blue-400 font-medium">Resist</div>
-                        <div className="text-sm font-mono text-blue-400" data-testid="level-resistance">${summary.keyLevels.resistance.toFixed(2)}</div>
+                      <div className="text-center p-1.5 rounded bg-gray-500/10 border border-gray-500/20">
+                        <div className="text-[9px] uppercase text-gray-400 font-medium">Pivot</div>
+                        <div className="text-xs font-mono text-gray-300" data-testid="level-pivot">${summary.keyLevels.pivotPoint.toFixed(2)}</div>
                       </div>
-                      <div className="text-center p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
-                        <div className="text-[10px] uppercase text-emerald-400 font-medium">Target 1</div>
-                        <div className="text-sm font-mono text-emerald-400" data-testid="level-target1">${summary.keyLevels.target1.toFixed(2)}</div>
+                      <div className="text-center p-1.5 rounded bg-blue-500/10 border border-blue-500/20">
+                        <div className="text-[9px] uppercase text-blue-400 font-medium">R1</div>
+                        <div className="text-xs font-mono text-blue-400" data-testid="level-r1">${summary.keyLevels.resistance1.toFixed(2)}</div>
                       </div>
-                      <div className="text-center p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
-                        <div className="text-[10px] uppercase text-emerald-400 font-medium">Target 2</div>
-                        <div className="text-sm font-mono text-emerald-400" data-testid="level-target2">${summary.keyLevels.target2.toFixed(2)}</div>
+                      <div className="text-center p-1.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                        <div className="text-[9px] uppercase text-emerald-400 font-medium">R2</div>
+                        <div className="text-xs font-mono text-emerald-400" data-testid="level-r2">${summary.keyLevels.resistance2.toFixed(2)}</div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5" data-testid="ta-indicators-grid">
+                      <div className="text-center p-1.5 rounded bg-gray-800/50 border border-gray-700/30">
+                        <div className="text-[9px] uppercase text-muted-foreground font-medium">VWAP</div>
+                        <div className="text-xs font-mono text-foreground" data-testid="level-vwap">${summary.keyLevels.vwap.toFixed(2)}</div>
+                      </div>
+                      <div className="text-center p-1.5 rounded bg-gray-800/50 border border-gray-700/30">
+                        <div className="text-[9px] uppercase text-muted-foreground font-medium">SMA 20</div>
+                        <div className="text-xs font-mono text-foreground" data-testid="level-sma20">${summary.keyLevels.sma20.toFixed(2)}</div>
+                      </div>
+                      <div className="text-center p-1.5 rounded bg-gray-800/50 border border-gray-700/30">
+                        <div className="text-[9px] uppercase text-muted-foreground font-medium">Prev High</div>
+                        <div className="text-xs font-mono text-foreground" data-testid="level-prevhigh">${summary.keyLevels.prevDayHigh.toFixed(2)}</div>
+                      </div>
+                      <div className="text-center p-1.5 rounded bg-gray-800/50 border border-gray-700/30">
+                        <div className="text-[9px] uppercase text-muted-foreground font-medium">ATR (14)</div>
+                        <div className="text-xs font-mono text-foreground" data-testid="level-atr">${summary.keyLevels.atr.toFixed(2)}</div>
                       </div>
                     </div>
                   </div>

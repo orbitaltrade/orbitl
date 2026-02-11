@@ -582,6 +582,88 @@ class FinnhubService {
     return found.slice(0, 3);
   }
 
+  async fetchCandles(symbol: string, resolution: string = 'D', days: number = 30): Promise<{
+    o: number[]; h: number[]; l: number[]; c: number[]; v: number[]; t: number[];
+  } | null> {
+    if (!this.apiKey) return null;
+    try {
+      const to = Math.floor(Date.now() / 1000);
+      const from = to - days * 24 * 60 * 60;
+      const url = `https://finnhub.io/api/v1/stock/candle?symbol=${symbol}&resolution=${resolution}&from=${from}&to=${to}&token=${this.apiKey}`;
+      const response = await fetch(url);
+      if (!response.ok) return null;
+      const data = await response.json();
+      if (data.s === 'no_data' || !data.c || data.c.length === 0) return null;
+      return { o: data.o, h: data.h, l: data.l, c: data.c, v: data.v, t: data.t };
+    } catch (error) {
+      console.error(`[Finnhub] Candle fetch error for ${symbol}:`, error);
+      return null;
+    }
+  }
+
+  calculateTechnicalLevels(candles: { o: number[]; h: number[]; l: number[]; c: number[]; v: number[]; t: number[] }, currentPrice: number): {
+    pivotPoint: number;
+    support1: number;
+    support2: number;
+    resistance1: number;
+    resistance2: number;
+    prevDayHigh: number;
+    prevDayLow: number;
+    sma20: number;
+    vwap: number;
+    atr: number;
+  } {
+    const len = candles.c.length;
+    const prevIdx = len >= 2 ? len - 2 : len - 1;
+    const prevHigh = candles.h[prevIdx];
+    const prevLow = candles.l[prevIdx];
+    const prevClose = candles.c[prevIdx];
+
+    const pp = (prevHigh + prevLow + prevClose) / 3;
+    const r1 = 2 * pp - prevLow;
+    const s1 = 2 * pp - prevHigh;
+    const r2 = pp + (prevHigh - prevLow);
+    const s2 = pp - (prevHigh - prevLow);
+
+    const sma20Period = Math.min(20, len);
+    const sma20 = candles.c.slice(len - sma20Period).reduce((a, b) => a + b, 0) / sma20Period;
+
+    let vwapNum = 0;
+    let vwapDen = 0;
+    const vwapPeriod = Math.min(5, len);
+    for (let i = len - vwapPeriod; i < len; i++) {
+      const typical = (candles.h[i] + candles.l[i] + candles.c[i]) / 3;
+      vwapNum += typical * candles.v[i];
+      vwapDen += candles.v[i];
+    }
+    const vwap = vwapDen > 0 ? vwapNum / vwapDen : currentPrice;
+
+    const atrPeriod = Math.min(14, len - 1);
+    let atrSum = 0;
+    for (let i = len - atrPeriod; i < len; i++) {
+      const tr = Math.max(
+        candles.h[i] - candles.l[i],
+        Math.abs(candles.h[i] - candles.c[Math.max(0, i - 1)]),
+        Math.abs(candles.l[i] - candles.c[Math.max(0, i - 1)])
+      );
+      atrSum += tr;
+    }
+    const atr = atrSum / atrPeriod;
+
+    return {
+      pivotPoint: parseFloat(pp.toFixed(2)),
+      support1: parseFloat(s1.toFixed(2)),
+      support2: parseFloat(s2.toFixed(2)),
+      resistance1: parseFloat(r1.toFixed(2)),
+      resistance2: parseFloat(r2.toFixed(2)),
+      prevDayHigh: parseFloat(prevHigh.toFixed(2)),
+      prevDayLow: parseFloat(prevLow.toFixed(2)),
+      sma20: parseFloat(sma20.toFixed(2)),
+      vwap: parseFloat(vwap.toFixed(2)),
+      atr: parseFloat(atr.toFixed(2)),
+    };
+  }
+
   private analyzeSentiment(headline: string): "positive" | "negative" | "neutral" {
     const lower = headline.toLowerCase();
     const positiveWords = ["surge", "soar", "jump", "rally", "gain", "rise", "beat", "upgrade", "bullish", "record", "high", "growth", "profit", "win"];

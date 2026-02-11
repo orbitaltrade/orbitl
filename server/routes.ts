@@ -379,26 +379,41 @@ Respond ONLY with valid JSON in this exact format:
       const hasRealNews = newsContext !== 'No recent news found.';
       console.log(`[StockSummary] ${symbol}: Sending to AI with news=${hasRealNews}, context preview: ${newsContext.substring(0, 150)}`);
 
+      const candles = await finnhubService.fetchCandles(symbol);
+      let technicalLevels: any = null;
+      let taContext = '';
+      if (candles) {
+        technicalLevels = finnhubService.calculateTechnicalLevels(candles, stock.price);
+        taContext = `
+TECHNICAL LEVELS (calculated from real price data):
+- Pivot Point: $${technicalLevels.pivotPoint}
+- Support 1 (S1): $${technicalLevels.support1} | Support 2 (S2): $${technicalLevels.support2}
+- Resistance 1 (R1): $${technicalLevels.resistance1} | Resistance 2 (R2): $${technicalLevels.resistance2}
+- Previous Day High: $${technicalLevels.prevDayHigh} | Previous Day Low: $${technicalLevels.prevDayLow}
+- 20-Day SMA: $${technicalLevels.sma20} | VWAP: $${technicalLevels.vwap}
+- ATR (14): $${technicalLevels.atr}`;
+        console.log(`[StockSummary] ${symbol}: Calculated real TA levels - PP:${technicalLevels.pivotPoint} S1:${technicalLevels.support1} R1:${technicalLevels.resistance1}`);
+      }
+
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: `You are a stock analyst. Explain why a stock is moving using the NEWS HEADLINES provided. 
+            content: `You are a stock analyst. Explain why a stock is moving using the NEWS HEADLINES provided.
 
 RULES:
 1. NEWS IS PROVIDED BELOW - you MUST read and reference the specific headlines in your movementReason.
 2. The "catalysts" array MUST contain at least 1 item summarizing the key driver from the news.
 3. The "movementReason" MUST mention what the news says - do NOT say "no catalyst identified" when news headlines are provided.
 4. Only say "No specific catalyst identified" if the news section literally says "No recent news found."
-5. Calculate support ~2-5% below current price, resistance ~5-10% above.
+5. Real technical levels are provided - reference them in your tradingInsight (e.g. "Watch S1 at $X for support, R1 at $Y for resistance").
 
 Respond with JSON:
 {
   "movementReason": "string - MUST reference the provided news headlines",
   "sentiment": "bullish" | "bearish" | "neutral",
-  "keyLevels": { "support": 0, "resistance": 0, "target1": 0, "target2": 0, "stopLoss": 0 },
-  "tradingInsight": "1-2 sentence trading recommendation referencing the key price levels (support, resistance, targets)",
+  "tradingInsight": "1-2 sentence trading recommendation referencing the real technical levels provided",
   "riskLevel": "LOW" | "MEDIUM" | "HIGH",
   "catalysts": ["at least one catalyst from the news"]
 }`
@@ -409,11 +424,11 @@ Respond with JSON:
 Price: $${stock.price.toFixed(2)} | Change: ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%
 Volume: ${stock.volume.toLocaleString()} | Relative Volume: ${stock.relativeVolume}x
 Market Cap: $${(stock.marketCap / 1000000000).toFixed(2)}B
-
+${taContext}
 NEWS HEADLINES FOR ${symbol}:
 ${newsContext}
 
-Using the news above, explain what is driving this stock's movement today.`
+Using the news and technical levels above, explain the movement and give actionable trading advice.`
           }
         ],
         response_format: { type: "json_object" },
@@ -426,6 +441,30 @@ Using the news above, explain what is driving this stock's movement today.`
       }
 
       const aiSummary = JSON.parse(content);
+
+      const keyLevels = technicalLevels ? {
+        support1: technicalLevels.support1,
+        support2: technicalLevels.support2,
+        resistance1: technicalLevels.resistance1,
+        resistance2: technicalLevels.resistance2,
+        pivotPoint: technicalLevels.pivotPoint,
+        prevDayHigh: technicalLevels.prevDayHigh,
+        prevDayLow: technicalLevels.prevDayLow,
+        sma20: technicalLevels.sma20,
+        vwap: technicalLevels.vwap,
+        atr: technicalLevels.atr,
+      } : {
+        support1: parseFloat((stock.price * 0.97).toFixed(2)),
+        support2: parseFloat((stock.price * 0.94).toFixed(2)),
+        resistance1: parseFloat((stock.price * 1.05).toFixed(2)),
+        resistance2: parseFloat((stock.price * 1.10).toFixed(2)),
+        pivotPoint: stock.price,
+        prevDayHigh: stock.price,
+        prevDayLow: stock.price,
+        sma20: stock.price,
+        vwap: stock.price,
+        atr: parseFloat((stock.price * 0.03).toFixed(2)),
+      };
       
       res.json({
         symbol: stock.symbol,
@@ -436,7 +475,12 @@ Using the news above, explain what is driving this stock's movement today.`
         volume: stock.volume,
         relativeVolume: stock.relativeVolume,
         marketCap: stock.marketCap,
-        ...aiSummary,
+        movementReason: aiSummary.movementReason,
+        sentiment: aiSummary.sentiment,
+        tradingInsight: aiSummary.tradingInsight,
+        riskLevel: aiSummary.riskLevel,
+        catalysts: aiSummary.catalysts,
+        keyLevels,
         generatedAt: new Date().toISOString()
       });
     } catch (error) {

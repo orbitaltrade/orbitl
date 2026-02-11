@@ -398,7 +398,7 @@ Respond with JSON:
   "movementReason": "string - MUST reference the provided news headlines",
   "sentiment": "bullish" | "bearish" | "neutral",
   "keyLevels": { "support": 0, "resistance": 0, "target1": 0, "target2": 0, "stopLoss": 0 },
-  "tradingInsight": "1-2 sentence trading recommendation",
+  "tradingInsight": "1-2 sentence trading recommendation referencing the key price levels (support, resistance, targets)",
   "riskLevel": "LOW" | "MEDIUM" | "HIGH",
   "catalysts": ["at least one catalyst from the news"]
 }`

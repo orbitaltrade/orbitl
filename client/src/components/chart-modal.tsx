@@ -141,6 +141,39 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
                   </p>
                 </div>
 
+                {summary.keyLevels && (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Target className="h-4 w-4 text-primary" />
+                      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                        Key Levels
+                      </h3>
+                    </div>
+                    <div className="grid grid-cols-5 gap-2" data-testid="key-levels-grid">
+                      <div className="text-center p-2 rounded bg-red-500/10 border border-red-500/20">
+                        <div className="text-[10px] uppercase text-red-400 font-medium">Stop</div>
+                        <div className="text-sm font-mono text-red-400" data-testid="level-stop">${summary.keyLevels.stopLoss.toFixed(2)}</div>
+                      </div>
+                      <div className="text-center p-2 rounded bg-yellow-500/10 border border-yellow-500/20">
+                        <div className="text-[10px] uppercase text-yellow-400 font-medium">Support</div>
+                        <div className="text-sm font-mono text-yellow-400" data-testid="level-support">${summary.keyLevels.support.toFixed(2)}</div>
+                      </div>
+                      <div className="text-center p-2 rounded bg-blue-500/10 border border-blue-500/20">
+                        <div className="text-[10px] uppercase text-blue-400 font-medium">Resist</div>
+                        <div className="text-sm font-mono text-blue-400" data-testid="level-resistance">${summary.keyLevels.resistance.toFixed(2)}</div>
+                      </div>
+                      <div className="text-center p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
+                        <div className="text-[10px] uppercase text-emerald-400 font-medium">Target 1</div>
+                        <div className="text-sm font-mono text-emerald-400" data-testid="level-target1">${summary.keyLevels.target1.toFixed(2)}</div>
+                      </div>
+                      <div className="text-center p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
+                        <div className="text-[10px] uppercase text-emerald-400 font-medium">Target 2</div>
+                        <div className="text-sm font-mono text-emerald-400" data-testid="level-target2">${summary.keyLevels.target2.toFixed(2)}</div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Shield className="h-4 w-4 text-blue-400" />

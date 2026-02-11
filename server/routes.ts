@@ -292,104 +292,128 @@ Respond ONLY with valid JSON in this exact format:
       const cachedCatalyst = geminiCatalystCache.get(symbol);
       if (cachedCatalyst && (Date.now() - cachedCatalyst.timestamp) < GEMINI_CACHE_TTL) {
         newsContext = cachedCatalyst.text;
-        console.log(`[StockSummary] ${symbol}: Using cached Gemini catalyst`);
-      } else if (process.env.GEMINI_API_KEY) {
-        console.log(`[StockSummary] ${symbol}: Fetching catalyst news from Gemini with web search...`);
-        try {
-          const geminiResponse = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{
-                  parts: [{
-                    text: `Search the web for the latest news about the stock ticker ${symbol} (${stock.name}). What happened today or in the last 1-3 days that is causing this stock to move? Look for earnings, analyst ratings, FDA news, contracts, mergers, insider trades, short squeeze setups, or any breaking news. Give me 2-4 specific headlines with dates and sources. Be factual and specific.`
-                  }]
-                }],
-                tools: [{
-                  google_search: {}
-                }],
-                generationConfig: {
-                  maxOutputTokens: 500,
-                  temperature: 0.2
-                }
-              })
-            }
-          );
-          if (geminiResponse.ok) {
-            const geminiData = await geminiResponse.json();
-            const geminiText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
-            console.log(`[StockSummary] ${symbol}: Gemini raw response: ${geminiText?.substring(0, 200)}...`);
-            if (geminiText && geminiText.length > 30 && 
-                !geminiText.toLowerCase().includes('no recent catalyst') &&
-                !geminiText.toLowerCase().includes('i cannot') &&
-                !geminiText.toLowerCase().includes('i don\'t have access') &&
-                !geminiText.toLowerCase().includes('unable to')) {
-              newsContext = geminiText;
-              geminiCatalystCache.set(symbol, { text: geminiText, timestamp: Date.now() });
-              console.log(`[StockSummary] ${symbol}: Got catalyst from Gemini (${geminiText.length} chars)`);
-            } else {
-              console.log(`[StockSummary] ${symbol}: Gemini had no useful catalyst info`);
-            }
-          } else {
-            const errorText = await geminiResponse.text();
-            console.error(`[StockSummary] ${symbol}: Gemini API error ${geminiResponse.status}: ${errorText.substring(0, 200)}`);
-          }
-        } catch (geminiError) {
-          console.error(`[StockSummary] Gemini error for ${symbol}:`, geminiError);
-        }
+        console.log(`[StockSummary] ${symbol}: Using cached catalyst`);
       } else {
-        console.log(`[StockSummary] ${symbol}: No Gemini key configured`);
+        // Try multiple news sources for catalyst info
+        let gotNews = false;
+
+        // Source 1: Finnhub company news (free, reliable for larger stocks)
+        try {
+          const finnhubNews = await finnhubService.fetchCompanyNews(symbol);
+          if (finnhubNews.length > 0) {
+            newsContext = finnhubNews.map(n => `- [${n.source}] ${n.headline}`).join('\n');
+            geminiCatalystCache.set(symbol, { text: newsContext, timestamp: Date.now() });
+            gotNews = true;
+            console.log(`[StockSummary] ${symbol}: Got ${finnhubNews.length} news items from Finnhub`);
+          }
+        } catch (e) {
+          console.log(`[StockSummary] ${symbol}: Finnhub news fetch failed`);
+        }
+
+        // Source 2: Yahoo Finance RSS (free, no API key needed, good coverage)
+        if (!gotNews) {
+          try {
+            const yahooUrl = `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${symbol}&region=US&lang=en-US`;
+            const yahooResponse = await fetch(yahooUrl, {
+              headers: { 'User-Agent': 'Mozilla/5.0' }
+            });
+            if (yahooResponse.ok) {
+              const rssText = await yahooResponse.text();
+              const titleMatches = [...rssText.matchAll(/<item>[\s\S]*?<title><!\[CDATA\[(.*?)\]\]><\/title>/g)];
+              const titles = titleMatches.slice(0, 4).map(m => m[1]).filter(t => t.length > 15);
+              if (titles.length > 0) {
+                newsContext = titles.map(t => `- [Yahoo Finance] ${t}`).join('\n');
+                geminiCatalystCache.set(symbol, { text: newsContext, timestamp: Date.now() });
+                gotNews = true;
+                console.log(`[StockSummary] ${symbol}: Got ${titles.length} headlines from Yahoo RSS`);
+              }
+            }
+          } catch (e) {
+            console.log(`[StockSummary] ${symbol}: Yahoo RSS failed`);
+          }
+        }
+
+        // Source 3: Gemini AI (if available and quota not exceeded)
+        if (!gotNews && process.env.GEMINI_API_KEY) {
+          try {
+            console.log(`[StockSummary] ${symbol}: Trying Gemini for catalyst...`);
+            const geminiResponse = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{
+                    parts: [{
+                      text: `What is the latest news or catalyst for stock ${symbol} (${stock.name})? It moved ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(1)}% today. Give 2-3 specific reasons. Be concise.`
+                    }]
+                  }],
+                  generationConfig: { maxOutputTokens: 300, temperature: 0.3 }
+                })
+              }
+            );
+            if (geminiResponse.ok) {
+              const geminiData = await geminiResponse.json();
+              const geminiText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (geminiText && geminiText.length > 30 &&
+                  !geminiText.toLowerCase().includes('i cannot') &&
+                  !geminiText.toLowerCase().includes('i don\'t have access')) {
+                newsContext = geminiText;
+                geminiCatalystCache.set(symbol, { text: newsContext, timestamp: Date.now() });
+                gotNews = true;
+                console.log(`[StockSummary] ${symbol}: Got catalyst from Gemini (${geminiText.length} chars)`);
+              }
+            } else {
+              console.log(`[StockSummary] ${symbol}: Gemini API error ${geminiResponse.status}`);
+            }
+          } catch (e) {
+            console.log(`[StockSummary] ${symbol}: Gemini failed`);
+          }
+        }
+
+        if (!gotNews) {
+          console.log(`[StockSummary] ${symbol}: No catalyst found from any source`);
+        }
       }
+
+      const hasRealNews = newsContext !== 'No recent news found.';
+      console.log(`[StockSummary] ${symbol}: Sending to AI with news=${hasRealNews}, context preview: ${newsContext.substring(0, 150)}`);
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: `You are an expert stock analyst for day traders. Your job is to explain WHY a stock is moving based on real news and data provided.
+            content: `You are a stock analyst. Explain why a stock is moving using the NEWS HEADLINES provided. 
 
-CRITICAL RULES:
-- If news articles are provided, use them to explain the movement. Reference specific headlines.
-- If no news is available, say "No specific catalyst identified" and focus on technical price action.
-- NEVER fabricate news, earnings dates, or events that aren't in the provided data.
-- Be honest when you don't know why something is moving.
-- Price levels should be calculated from the current price (support ~2-5% below, resistance ~5-10% above).
-- Keep it concise and actionable for day traders.
+RULES:
+1. NEWS IS PROVIDED BELOW - you MUST read and reference the specific headlines in your movementReason.
+2. The "catalysts" array MUST contain at least 1 item summarizing the key driver from the news.
+3. The "movementReason" MUST mention what the news says - do NOT say "no catalyst identified" when news headlines are provided.
+4. Only say "No specific catalyst identified" if the news section literally says "No recent news found."
+5. Calculate support ~2-5% below current price, resistance ~5-10% above.
 
-Respond ONLY with valid JSON in this exact format:
+Respond with JSON:
 {
-  "movementReason": "Specific explanation referencing actual news/data provided, or 'No specific catalyst identified - price action driven by...'",
+  "movementReason": "string - MUST reference the provided news headlines",
   "sentiment": "bullish" | "bearish" | "neutral",
-  "keyLevels": {
-    "support": 0.00,
-    "resistance": 0.00,
-    "target1": 0.00,
-    "target2": 0.00,
-    "stopLoss": 0.00
-  },
-  "tradingInsight": "1-2 sentence actionable trading recommendation",
+  "keyLevels": { "support": 0, "resistance": 0, "target1": 0, "target2": 0, "stopLoss": 0 },
+  "tradingInsight": "1-2 sentence trading recommendation",
   "riskLevel": "LOW" | "MEDIUM" | "HIGH",
-  "catalysts": ["catalyst1", "catalyst2"]
+  "catalysts": ["at least one catalyst from the news"]
 }`
           },
           {
             role: "user",
-            content: `Analyze this stock and explain why it's moving:
-
-Symbol: ${stock.symbol}
-Name: ${stock.name}
-Current Price: $${stock.price.toFixed(2)}
-Today's Change: ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%
-Volume: ${stock.volume.toLocaleString()}
-Relative Volume: ${stock.relativeVolume}x
+            content: `Stock: ${stock.symbol} (${stock.name})
+Price: $${stock.price.toFixed(2)} | Change: ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%
+Volume: ${stock.volume.toLocaleString()} | Relative Volume: ${stock.relativeVolume}x
 Market Cap: $${(stock.marketCap / 1000000000).toFixed(2)}B
 
-RECENT CATALYST INFO FOR ${symbol}:
+NEWS HEADLINES FOR ${symbol}:
 ${newsContext}
 
-Based on the above data and news, explain the movement and provide trading levels.`
+Using the news above, explain what is driving this stock's movement today.`
           }
         ],
         response_format: { type: "json_object" },

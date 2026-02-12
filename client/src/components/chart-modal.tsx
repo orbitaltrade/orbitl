@@ -177,7 +177,7 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
                         <div className="text-xs font-mono text-emerald-400" data-testid="level-r2">${summary.keyLevels.resistance2.toFixed(2)}</div>
                       </div>
                     </div>
-                    <div className="grid grid-cols-4 gap-1.5" data-testid="ta-indicators-grid">
+                    <div className="grid grid-cols-5 gap-1.5" data-testid="ta-indicators-grid">
                       <div className="text-center p-1.5 rounded bg-gray-800/50 border border-gray-700/30">
                         <div className="text-[9px] uppercase text-muted-foreground font-medium">VWAP</div>
                         <div className="text-xs font-mono text-foreground" data-testid="level-vwap">${summary.keyLevels.vwap.toFixed(2)}</div>
@@ -187,11 +187,15 @@ export function ChartModal({ stock, isOpen, onClose, mode = "summary", onToggleW
                         <div className="text-xs font-mono text-foreground" data-testid="level-sma20">${summary.keyLevels.sma20.toFixed(2)}</div>
                       </div>
                       <div className="text-center p-1.5 rounded bg-gray-800/50 border border-gray-700/30">
-                        <div className="text-[9px] uppercase text-muted-foreground font-medium">Prev High</div>
+                        <div className="text-[9px] uppercase text-muted-foreground font-medium">Day High</div>
                         <div className="text-xs font-mono text-foreground" data-testid="level-prevhigh">${summary.keyLevels.prevDayHigh.toFixed(2)}</div>
                       </div>
                       <div className="text-center p-1.5 rounded bg-gray-800/50 border border-gray-700/30">
-                        <div className="text-[9px] uppercase text-muted-foreground font-medium">ATR (14)</div>
+                        <div className="text-[9px] uppercase text-muted-foreground font-medium">Day Low</div>
+                        <div className="text-xs font-mono text-foreground" data-testid="level-prevlow">${summary.keyLevels.prevDayLow.toFixed(2)}</div>
+                      </div>
+                      <div className="text-center p-1.5 rounded bg-gray-800/50 border border-gray-700/30">
+                        <div className="text-[9px] uppercase text-muted-foreground font-medium">ATR</div>
                         <div className="text-xs font-mono text-foreground" data-testid="level-atr">${summary.keyLevels.atr.toFixed(2)}</div>
                       </div>
                     </div>

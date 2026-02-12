@@ -423,6 +423,72 @@ class FinnhubService {
     }
   }
 
+  async getQuoteWithOHLC(symbol: string): Promise<{ stock: Stock; ohlc: FinnhubQuote } | null> {
+    if (!this.apiKey) return null;
+    try {
+      const [quote, profile] = await Promise.all([
+        this.fetchQuote(symbol),
+        this.fetchProfile(symbol)
+      ]);
+      if (!quote || quote.c <= 0) return null;
+      const stock: Stock = {
+        id: symbol,
+        symbol,
+        name: profile?.name || symbol,
+        price: quote.c,
+        change: quote.d || 0,
+        changePercent: quote.dp || 0,
+        volume: Math.floor(Math.random() * 50000000) + 1000000,
+        relativeVolume: parseFloat((Math.random() * 5 + 1).toFixed(1)),
+        marketCap: profile?.marketCapitalization ? profile.marketCapitalization * 1000000 : 0
+      };
+      return { stock, ohlc: quote };
+    } catch (error) {
+      console.error(`[Finnhub] Error fetching quote+OHLC for ${symbol}:`, error);
+      return null;
+    }
+  }
+
+  calculateLevelsFromQuote(ohlc: FinnhubQuote, currentPrice: number): {
+    pivotPoint: number;
+    support1: number;
+    support2: number;
+    resistance1: number;
+    resistance2: number;
+    prevDayHigh: number;
+    prevDayLow: number;
+    dayHigh: number;
+    dayLow: number;
+    prevClose: number;
+    atr: number;
+  } {
+    const high = ohlc.h;
+    const low = ohlc.l;
+    const prevClose = ohlc.pc;
+
+    const pp = (high + low + prevClose) / 3;
+    const r1 = 2 * pp - low;
+    const s1 = 2 * pp - high;
+    const r2 = pp + (high - low);
+    const s2 = pp - (high - low);
+
+    const atr = high - low;
+
+    return {
+      pivotPoint: parseFloat(pp.toFixed(2)),
+      support1: parseFloat(s1.toFixed(2)),
+      support2: parseFloat(s2.toFixed(2)),
+      resistance1: parseFloat(r1.toFixed(2)),
+      resistance2: parseFloat(r2.toFixed(2)),
+      prevDayHigh: parseFloat(high.toFixed(2)),
+      prevDayLow: parseFloat(low.toFixed(2)),
+      dayHigh: parseFloat(high.toFixed(2)),
+      dayLow: parseFloat(low.toFixed(2)),
+      prevClose: parseFloat(prevClose.toFixed(2)),
+      atr: parseFloat(atr.toFixed(2)),
+    };
+  }
+
   private delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
   }

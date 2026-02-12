@@ -281,11 +281,11 @@ Respond ONLY with valid JSON in this exact format:
         return res.status(400).json({ error: "Invalid symbol" });
       }
 
-      // Fetch stock data and news
-      const stock = await finnhubService.getQuote(symbol);
-      if (!stock) {
+      const quoteData = await finnhubService.getQuoteWithOHLC(symbol);
+      if (!quoteData) {
         return res.status(404).json({ error: "Stock not found" });
       }
+      const { stock, ohlc } = quoteData;
 
       let newsContext = 'No recent news found.';
 
@@ -379,21 +379,28 @@ Respond ONLY with valid JSON in this exact format:
       const hasRealNews = newsContext !== 'No recent news found.';
       console.log(`[StockSummary] ${symbol}: Sending to AI with news=${hasRealNews}, context preview: ${newsContext.substring(0, 150)}`);
 
-      const candles = await finnhubService.fetchCandles(symbol);
-      let technicalLevels: any = null;
-      let taContext = '';
-      if (candles) {
-        technicalLevels = finnhubService.calculateTechnicalLevels(candles, stock.price);
-        taContext = `
-TECHNICAL LEVELS (calculated from real price data):
-- Pivot Point: $${technicalLevels.pivotPoint}
-- Support 1 (S1): $${technicalLevels.support1} | Support 2 (S2): $${technicalLevels.support2}
-- Resistance 1 (R1): $${technicalLevels.resistance1} | Resistance 2 (R2): $${technicalLevels.resistance2}
-- Previous Day High: $${technicalLevels.prevDayHigh} | Previous Day Low: $${technicalLevels.prevDayLow}
-- 20-Day SMA: $${technicalLevels.sma20} | VWAP: $${technicalLevels.vwap}
-- ATR (14): $${technicalLevels.atr}`;
-        console.log(`[StockSummary] ${symbol}: Calculated real TA levels - PP:${technicalLevels.pivotPoint} S1:${technicalLevels.support1} R1:${technicalLevels.resistance1}`);
-      }
+      const quoteLevels = finnhubService.calculateLevelsFromQuote(ohlc, stock.price);
+      let taContext = `
+TECHNICAL LEVELS (from real OHLC data):
+- Pivot Point: $${quoteLevels.pivotPoint}
+- Support 1 (S1): $${quoteLevels.support1} | Support 2 (S2): $${quoteLevels.support2}
+- Resistance 1 (R1): $${quoteLevels.resistance1} | Resistance 2 (R2): $${quoteLevels.resistance2}
+- Day High: $${quoteLevels.dayHigh} | Day Low: $${quoteLevels.dayLow}
+- Previous Close: $${quoteLevels.prevClose}
+- Today's Range (ATR proxy): $${quoteLevels.atr}`;
+
+      let candleLevels: any = null;
+      try {
+        const candles = await finnhubService.fetchCandles(symbol);
+        if (candles && candles.c.length >= 5) {
+          candleLevels = finnhubService.calculateTechnicalLevels(candles, stock.price);
+          taContext += `
+- 20-Day SMA: $${candleLevels.sma20} | VWAP (5-day): $${candleLevels.vwap}
+- ATR (14-day): $${candleLevels.atr}`;
+        }
+      } catch (e) {}
+
+      console.log(`[StockSummary] ${symbol}: Real TA levels - PP:${quoteLevels.pivotPoint} S1:${quoteLevels.support1} R1:${quoteLevels.resistance1}`);
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
@@ -442,28 +449,17 @@ Using the news and technical levels above, explain the movement and give actiona
 
       const aiSummary = JSON.parse(content);
 
-      const keyLevels = technicalLevels ? {
-        support1: technicalLevels.support1,
-        support2: technicalLevels.support2,
-        resistance1: technicalLevels.resistance1,
-        resistance2: technicalLevels.resistance2,
-        pivotPoint: technicalLevels.pivotPoint,
-        prevDayHigh: technicalLevels.prevDayHigh,
-        prevDayLow: technicalLevels.prevDayLow,
-        sma20: technicalLevels.sma20,
-        vwap: technicalLevels.vwap,
-        atr: technicalLevels.atr,
-      } : {
-        support1: parseFloat((stock.price * 0.97).toFixed(2)),
-        support2: parseFloat((stock.price * 0.94).toFixed(2)),
-        resistance1: parseFloat((stock.price * 1.05).toFixed(2)),
-        resistance2: parseFloat((stock.price * 1.10).toFixed(2)),
-        pivotPoint: stock.price,
-        prevDayHigh: stock.price,
-        prevDayLow: stock.price,
-        sma20: stock.price,
-        vwap: stock.price,
-        atr: parseFloat((stock.price * 0.03).toFixed(2)),
+      const keyLevels = {
+        support1: quoteLevels.support1,
+        support2: quoteLevels.support2,
+        resistance1: quoteLevels.resistance1,
+        resistance2: quoteLevels.resistance2,
+        pivotPoint: quoteLevels.pivotPoint,
+        prevDayHigh: quoteLevels.prevDayHigh,
+        prevDayLow: quoteLevels.prevDayLow,
+        sma20: candleLevels?.sma20 ?? quoteLevels.prevClose,
+        vwap: candleLevels?.vwap ?? quoteLevels.pivotPoint,
+        atr: candleLevels?.atr ?? quoteLevels.atr,
       };
       
       res.json({

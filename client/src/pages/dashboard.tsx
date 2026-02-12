@@ -9,11 +9,9 @@ import { StockPreviewModal } from "@/components/stock-preview-modal";
 import { BreakingNews } from "@/components/breaking-news";
 import { SettingsModal } from "@/components/settings-modal";
 import { ChartModal } from "@/components/chart-modal";
-import { UpgradeModal, UpgradeBanner } from "@/components/upgrade-modal";
 import { Button } from "@/components/ui/button";
 import { Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useSubscription } from "@/hooks/use-subscription";
 import { useLiveData } from "@/hooks/use-live-data";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { MISSIONS, type Mission, type MissionCriteria } from "@/constants/missions";
@@ -24,11 +22,8 @@ import type {
 } from "@shared/schema";
 
 
-const FREE_STOCK_LIMIT = 3;
-
 export default function Dashboard() {
   const { toast } = useToast();
-  const { isPro } = useSubscription();
   const { isLive, lastUpdate } = useLiveData();
   const [selectedPack, setSelectedPack] = useState<string | null>(null);
   const [previewStock, setPreviewStock] = useState<Stock | null>(null);
@@ -37,30 +32,8 @@ export default function Dashboard() {
   const [currentTime, setCurrentTime] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isWatchlistOpen, setIsWatchlistOpen] = useState(false);
-  const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
   const [searchedStocks, setSearchedStocks] = useState<Stock[]>([]);
   const [localCountdown, setLocalCountdown] = useState<string | null>(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const payment = params.get("payment");
-    if (payment === "success") {
-      toast({
-        title: "Welcome to ASCEND Pro!",
-        description: "You now have full access to all stocks and features.",
-        duration: 5000,
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/subscription/status"] });
-      window.history.replaceState({}, "", window.location.pathname);
-    } else if (payment === "canceled") {
-      toast({
-        title: "Payment Canceled",
-        description: "No charges were made. You can upgrade anytime.",
-        duration: 3000,
-      });
-      window.history.replaceState({}, "", window.location.pathname);
-    }
-  }, []);
 
   useEffect(() => {
     const updateTime = () => {
@@ -409,33 +382,21 @@ export default function Dashboard() {
             </div>
 
             {/* Results */}
-            {(() => {
-              const allDisplayStocks = [...searchedStocks, ...filteredStocks];
-              const visibleStocks = isPro ? allDisplayStocks : allDisplayStocks.slice(0, FREE_STOCK_LIMIT);
-              const hasMore = !isPro && allDisplayStocks.length > FREE_STOCK_LIMIT;
-              return (
-                <>
-                  <StockTable
-                    stocks={visibleStocks}
-                    marketPhase={status.phase}
-                    watchlist={watchlistSymbols}
-                    onToggleWatchlist={handleToggleWatchlist}
-                    onSelect={handleViewTechnicalPlay}
-                    onViewTechnicalPlay={handleViewTechnicalPlay}
-                    onViewChart={handleViewChart}
-                    onRefresh={handleRefreshStocks}
-                    isLoading={isStocksLoading}
-                    isRefreshing={isStocksFetching && !isStocksLoading}
-                    isError={isStocksError}
-                    selectedPackName={currentMission?.label}
-                    selectedPackColor={currentMission?.borderColor.replace('border-', '')}
-                  />
-                  {hasMore && (
-                    <UpgradeBanner onUpgrade={() => setIsUpgradeOpen(true)} />
-                  )}
-                </>
-              );
-            })()}
+            <StockTable
+              stocks={[...searchedStocks, ...filteredStocks]}
+              marketPhase={status.phase}
+              watchlist={watchlistSymbols}
+              onToggleWatchlist={handleToggleWatchlist}
+              onSelect={handleViewTechnicalPlay}
+              onViewTechnicalPlay={handleViewTechnicalPlay}
+              onViewChart={handleViewChart}
+              onRefresh={handleRefreshStocks}
+              isLoading={isStocksLoading}
+              isRefreshing={isStocksFetching && !isStocksLoading}
+              isError={isStocksError}
+              selectedPackName={currentMission?.label}
+              selectedPackColor={currentMission?.borderColor.replace('border-', '')}
+            />
           </div>
         </div>
       </main>
@@ -479,10 +440,6 @@ export default function Dashboard() {
         isPending={addToWatchlistMutation.isPending}
       />
 
-      <UpgradeModal
-        isOpen={isUpgradeOpen}
-        onClose={() => setIsUpgradeOpen(false)}
-      />
     </div>
   );
 }

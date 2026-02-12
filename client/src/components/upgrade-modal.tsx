@@ -1,8 +1,7 @@
-import { Lock, Zap, BarChart3, Brain, Star, LogIn } from "lucide-react";
+import { Lock, Zap, BarChart3, Brain, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSubscription } from "@/hooks/use-subscription";
-import { useAuth } from "@/hooks/use-auth";
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -11,7 +10,6 @@ interface UpgradeModalProps {
 
 export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
   const { checkout, isCheckingOut } = useSubscription();
-  const { isAuthenticated } = useAuth();
 
   if (!isOpen) return null;
 
@@ -67,25 +65,14 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
             <p className="text-xs text-muted-foreground mt-1">Cancel anytime. No commitment.</p>
           </div>
 
-          {isAuthenticated ? (
-            <Button
-              className="w-full"
-              onClick={() => checkout()}
-              disabled={isCheckingOut}
-              data-testid="button-upgrade-checkout"
-            >
-              {isCheckingOut ? "Redirecting..." : "Upgrade to Pro"}
-            </Button>
-          ) : (
-            <Button
-              className="w-full"
-              onClick={() => window.location.href = "/api/login"}
-              data-testid="button-upgrade-login"
-            >
-              <LogIn className="h-4 w-4 mr-2" />
-              Sign In to Upgrade
-            </Button>
-          )}
+          <Button
+            className="w-full"
+            onClick={() => checkout()}
+            disabled={isCheckingOut}
+            data-testid="button-upgrade-checkout"
+          >
+            {isCheckingOut ? "Redirecting..." : "Upgrade to Pro"}
+          </Button>
 
           <button
             onClick={onClose}

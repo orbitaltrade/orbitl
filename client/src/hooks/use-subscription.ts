@@ -1,6 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { useAuth } from "./use-auth";
 
 interface SubscriptionStatus {
   status: string;
@@ -9,11 +8,8 @@ interface SubscriptionStatus {
 }
 
 export function useSubscription() {
-  const { isAuthenticated } = useAuth();
-
   const { data, isLoading } = useQuery<SubscriptionStatus>({
     queryKey: ["/api/subscription/status"],
-    enabled: isAuthenticated,
     staleTime: 1000 * 60 * 5,
     retry: false,
   });

@@ -13,7 +13,6 @@ import { UpgradeModal, UpgradeBanner } from "@/components/upgrade-modal";
 import { Button } from "@/components/ui/button";
 import { Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useLiveData } from "@/hooks/use-live-data";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -29,7 +28,6 @@ const FREE_STOCK_LIMIT = 3;
 
 export default function Dashboard() {
   const { toast } = useToast();
-  const { isAuthenticated } = useAuth();
   const { isPro } = useSubscription();
   const { isLive, lastUpdate } = useLiveData();
   const [selectedPack, setSelectedPack] = useState<string | null>(null);

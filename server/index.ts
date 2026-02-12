@@ -4,6 +4,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
+import { registerStripeRoutes } from "./stripe";
 
 const app = express();
 
@@ -68,6 +69,7 @@ app.use((req, res, next) => {
   // Setup auth BEFORE registering other routes
   await setupAuth(app);
   registerAuthRoutes(app);
+  registerStripeRoutes(app);
   
   await registerRoutes(httpServer, app);
 

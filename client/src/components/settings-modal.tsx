@@ -1,9 +1,10 @@
-import { X, Bell, User, LogOut, LogIn, Clock, Volume2, VolumeX, Check } from "lucide-react";
+import { X, Bell, User, LogOut, LogIn, Clock, Volume2, VolumeX, Check, Zap, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/use-auth";
+import { useSubscription } from "@/hooks/use-subscription";
 import { useToast } from "@/hooks/use-toast";
 import { useMarketAlerts } from "@/hooks/use-market-alerts";
 
@@ -24,6 +25,7 @@ const ALERT_TIMES = [
 
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const { user, isAuthenticated, isLoading } = useAuth();
+  const { isPro, checkout, isCheckingOut, openPortal, isOpeningPortal } = useSubscription();
   const { toast } = useToast();
   const { 
     settings, 
@@ -127,6 +129,52 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               </div>
             )}
           </div>
+
+          {isAuthenticated && (
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                <Zap className="h-4 w-4" />
+                Subscription
+              </h3>
+              <div className="flex items-center justify-between rounded-lg bg-black/20 border border-border/30 p-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-medium text-foreground">
+                      {isPro ? "ASCEND Pro" : "Free Plan"}
+                    </p>
+                    <Badge variant={isPro ? "default" : "outline"} className={isPro ? "bg-primary text-primary-foreground" : ""}>
+                      {isPro ? "Active" : "Limited"}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {isPro ? "Unlimited access to all features" : "Viewing top 3 stocks only"}
+                  </p>
+                </div>
+                {isPro ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openPortal()}
+                    disabled={isOpeningPortal}
+                    data-testid="button-manage-subscription"
+                  >
+                    <CreditCard className="h-4 w-4 mr-2" />
+                    {isOpeningPortal ? "Loading..." : "Manage"}
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    onClick={() => checkout()}
+                    disabled={isCheckingOut}
+                    data-testid="button-upgrade-settings"
+                  >
+                    <Zap className="h-4 w-4 mr-2" />
+                    {isCheckingOut ? "Loading..." : "Upgrade"}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="space-y-4">
             <div className="flex items-center justify-between">

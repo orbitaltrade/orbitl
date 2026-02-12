@@ -145,7 +145,7 @@ export function useMarketAlerts(): UseMarketAlertsReturn {
           }
 
           if ("Notification" in window && Notification.permission === "granted") {
-            new Notification("ORBITL Market Alert", {
+            new Notification("ASCEND Market Alert", {
               body: `Market opens in ${alertTime} minute${alertTime === "1" ? "" : "s"}!`,
               icon: "/favicon.ico",
             });

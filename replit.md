@@ -1,8 +1,8 @@
-# ORBITL: Stock Trade Finder
+# ASCEND: Stock Trade Finder
 
 ## Overview
 
-ORBITL is a professional-grade stock trade finder and analysis dashboard. The core focus is helping traders find high-probability setups and know their exact entry, stop loss, and target levels FAST.
+ASCEND is a professional-grade stock trade finder and analysis dashboard. The core focus is helping traders find high-probability setups and know their exact entry, stop loss, and target levels FAST.
 
 The application features a sleek black-and-gold aesthetic with time-based market phases (Fueling, Liftoff, Orbit, Closed), curated "Mission Packs" for pre-built trading strategies, AI-powered stock scanning, watchlist management, Technical Play analysis with entry/stop/target levels, and live TradingView charts. This is a pure analysis tool - no simulated trading.
 

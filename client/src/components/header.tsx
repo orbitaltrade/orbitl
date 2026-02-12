@@ -23,7 +23,7 @@ export function Header({ currentTime, onOpenSettings, onOpenWatchlist, watchlist
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-luxury" data-testid="text-app-title">
-                <span className="text-gold-gradient">ORBITL</span>
+                <span className="text-gold-gradient">ASCEND</span>
               </h1>
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground" data-testid="text-app-subtitle">TRADE LAUNCHER</p>
             </div>

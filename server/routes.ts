@@ -162,7 +162,7 @@ export async function registerRoutes(
 
       console.log("[Moonshots] Calling Kimi API...");
       const completion = await kimi.chat.completions.create({
-        model: "kimi-k2-0905",
+        model: "moonshot-v1-8k",
         messages: [
           {
             role: "system",
@@ -344,7 +344,7 @@ Respond ONLY with valid JSON in this exact format:
                 'Authorization': `Bearer ${process.env.KIMI_API_KEY}`
               },
               body: JSON.stringify({
-                model: 'kimi-k2-0905',
+                model: 'moonshot-v1-8k',
                 messages: [{
                   role: 'user',
                   content: `Search for the latest news about stock ticker ${symbol} (${stock.name}). It moved ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(1)}% today. What are the 2-3 specific catalysts or news headlines driving this move? Be concise, list each as a bullet point with the source.`
@@ -409,7 +409,7 @@ TECHNICAL LEVELS (from real OHLC data):
       console.log(`[StockSummary] ${symbol}: Real TA levels - PP:${quoteLevels.pivotPoint} S1:${quoteLevels.support1} R1:${quoteLevels.resistance1}`);
 
       const completion = await kimi.chat.completions.create({
-        model: "kimi-k2-0905",
+        model: "moonshot-v1-8k",
         messages: [
           {
             role: "system",
@@ -675,7 +675,7 @@ Based on technical momentum, volume patterns, and market sentiment, provide a 1-
 IMPORTANT: Be realistic and conservative. This is for educational/simulation purposes only.`;
 
       const response = await kimi.chat.completions.create({
-        model: "kimi-k2-0905",
+        model: "moonshot-v1-8k",
         messages: [{ role: "user", content: prompt }],
         response_format: { type: "json_object" },
         max_tokens: 500,
@@ -778,7 +778,7 @@ Volume: ${stock.volume.toLocaleString()}
 Provide a 1-2 sentence insight about this stock's current momentum and what traders should watch for. Be concise and actionable. Do NOT include any prefix like "Quick Take:" - just provide the insight directly.`;
 
       const response = await kimi.chat.completions.create({
-        model: "kimi-k2-0905",
+        model: "moonshot-v1-8k",
         messages: [{ role: "user", content: prompt }],
         max_tokens: 150,
         temperature: 0.7,

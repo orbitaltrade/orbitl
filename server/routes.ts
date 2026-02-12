@@ -333,41 +333,47 @@ Respond ONLY with valid JSON in this exact format:
           }
         }
 
-        // Source 3: Gemini AI (if available and quota not exceeded)
-        if (!gotNews && process.env.GEMINI_API_KEY) {
+        // Source 3: Kimi AI with web search (real-time news via built-in search)
+        if (!gotNews && process.env.KIMI_API_KEY) {
           try {
-            console.log(`[StockSummary] ${symbol}: Trying Gemini for catalyst...`);
-            const geminiResponse = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: [{
-                    parts: [{
-                      text: `What is the latest news or catalyst for stock ${symbol} (${stock.name})? It moved ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(1)}% today. Give 2-3 specific reasons. Be concise.`
-                    }]
-                  }],
-                  generationConfig: { maxOutputTokens: 300, temperature: 0.3 }
-                })
-              }
-            );
-            if (geminiResponse.ok) {
-              const geminiData = await geminiResponse.json();
-              const geminiText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (geminiText && geminiText.length > 30 &&
-                  !geminiText.toLowerCase().includes('i cannot') &&
-                  !geminiText.toLowerCase().includes('i don\'t have access')) {
-                newsContext = geminiText;
+            console.log(`[StockSummary] ${symbol}: Trying Kimi web search for catalyst...`);
+            const kimiResponse = await fetch('https://api.moonshot.ai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${process.env.KIMI_API_KEY}`
+              },
+              body: JSON.stringify({
+                model: 'kimi-k2-0905',
+                messages: [{
+                  role: 'user',
+                  content: `Search for the latest news about stock ticker ${symbol} (${stock.name}). It moved ${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(1)}% today. What are the 2-3 specific catalysts or news headlines driving this move? Be concise, list each as a bullet point with the source.`
+                }],
+                tools: [{
+                  type: 'builtin_function',
+                  function: { name: '$web_search' }
+                }],
+                max_tokens: 400,
+                temperature: 0.3
+              })
+            });
+            if (kimiResponse.ok) {
+              const kimiData = await kimiResponse.json();
+              const kimiText = kimiData?.choices?.[0]?.message?.content;
+              if (kimiText && kimiText.length > 30 &&
+                  !kimiText.toLowerCase().includes('i cannot') &&
+                  !kimiText.toLowerCase().includes('i don\'t have access')) {
+                newsContext = kimiText;
                 geminiCatalystCache.set(symbol, { text: newsContext, timestamp: Date.now() });
                 gotNews = true;
-                console.log(`[StockSummary] ${symbol}: Got catalyst from Gemini (${geminiText.length} chars)`);
+                console.log(`[StockSummary] ${symbol}: Got catalyst from Kimi (${kimiText.length} chars)`);
               }
             } else {
-              console.log(`[StockSummary] ${symbol}: Gemini API error ${geminiResponse.status}`);
+              const errText = await kimiResponse.text();
+              console.log(`[StockSummary] ${symbol}: Kimi API error ${kimiResponse.status}: ${errText.substring(0, 100)}`);
             }
           } catch (e) {
-            console.log(`[StockSummary] ${symbol}: Gemini failed`);
+            console.log(`[StockSummary] ${symbol}: Kimi failed`);
           }
         }
 

@@ -7,9 +7,9 @@ import { finnhubService } from "./finnhub";
 import { finvizService } from "./finviz";
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+const kimi = new OpenAI({
+  apiKey: process.env.KIMI_API_KEY || "placeholder",
+  baseURL: "https://api.moonshot.ai/v1",
 });
 
 // Initialize Finnhub API key from environment
@@ -160,9 +160,9 @@ export async function registerRoutes(
         volume: s.volume
       }));
 
-      console.log("[Moonshots] Calling OpenAI API...");
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+      console.log("[Moonshots] Calling Kimi API...");
+      const completion = await kimi.chat.completions.create({
+        model: "kimi-k2-0905",
         messages: [
           {
             role: "system",
@@ -211,10 +211,10 @@ Respond ONLY with valid JSON in this exact format:
           }
         ],
         response_format: { type: "json_object" },
-        max_completion_tokens: 1024
+        max_tokens: 1024
       });
 
-      console.log("[Moonshots] OpenAI API response received");
+      console.log("[Moonshots] Kimi API response received");
       const content = completion.choices[0]?.message?.content;
       if (!content) {
         throw new Error("No response from AI");
@@ -408,8 +408,8 @@ TECHNICAL LEVELS (from real OHLC data):
 
       console.log(`[StockSummary] ${symbol}: Real TA levels - PP:${quoteLevels.pivotPoint} S1:${quoteLevels.support1} R1:${quoteLevels.resistance1}`);
 
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+      const completion = await kimi.chat.completions.create({
+        model: "kimi-k2-0905",
         messages: [
           {
             role: "system",
@@ -445,7 +445,7 @@ Using the news and technical levels above, explain the movement and give actiona
           }
         ],
         response_format: { type: "json_object" },
-        max_completion_tokens: 600
+        max_tokens: 600
       });
 
       const content = completion.choices[0]?.message?.content;
@@ -674,8 +674,8 @@ Based on technical momentum, volume patterns, and market sentiment, provide a 1-
 
 IMPORTANT: Be realistic and conservative. This is for educational/simulation purposes only.`;
 
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+      const response = await kimi.chat.completions.create({
+        model: "kimi-k2-0905",
         messages: [{ role: "user", content: prompt }],
         response_format: { type: "json_object" },
         max_tokens: 500,
@@ -777,8 +777,8 @@ Volume: ${stock.volume.toLocaleString()}
 
 Provide a 1-2 sentence insight about this stock's current momentum and what traders should watch for. Be concise and actionable. Do NOT include any prefix like "Quick Take:" - just provide the insight directly.`;
 
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+      const response = await kimi.chat.completions.create({
+        model: "kimi-k2-0905",
         messages: [{ role: "user", content: prompt }],
         max_tokens: 150,
         temperature: 0.7,

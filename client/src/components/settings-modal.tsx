@@ -1,8 +1,9 @@
-import { X, Bell, Clock, Volume2, VolumeX, Check } from "lucide-react";
+import { X, Bell, User, LogOut, LogIn, Clock, Volume2, VolumeX, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useMarketAlerts } from "@/hooks/use-market-alerts";
 
@@ -22,6 +23,7 @@ const ALERT_TIMES = [
 ];
 
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
+  const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
   const { 
     settings, 
@@ -69,6 +71,63 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         </div>
 
         <div className="p-4 space-y-6">
+          <div className="space-y-4">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+              <User className="h-4 w-4" />
+              Account
+            </h3>
+            
+            {isLoading ? (
+              <div className="animate-pulse h-16 bg-muted/20 rounded-lg" />
+            ) : isAuthenticated && user ? (
+              <div className="flex items-center justify-between rounded-lg bg-black/20 border border-border/30 p-4">
+                <div className="flex items-center gap-3">
+                  {user.profileImageUrl ? (
+                    <img 
+                      src={user.profileImageUrl} 
+                      alt="Profile" 
+                      className="h-10 w-10 rounded-full"
+                    />
+                  ) : (
+                    <div className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center">
+                      <User className="h-5 w-5 text-primary" />
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-medium text-foreground">
+                      {user.firstName} {user.lastName}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{user.email}</p>
+                  </div>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => window.location.href = "/api/logout"}
+                  data-testid="button-logout"
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Logout
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between rounded-lg bg-black/20 border border-border/30 p-4">
+                <p className="text-sm text-muted-foreground">
+                  Sign in to save your watchlist
+                </p>
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => window.location.href = "/api/login"}
+                  data-testid="button-login"
+                >
+                  <LogIn className="h-4 w-4 mr-2" />
+                  Sign In
+                </Button>
+              </div>
+            )}
+          </div>
+
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-2">

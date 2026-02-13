@@ -45,4 +45,3 @@ integrations = ["javascript_log_in_with_replit:2.0.0", "javascript_openai_ai_int
 [userenv]
 
 [userenv.shared]
-RAILWAY_DB_URL = "postgresql://postgres:zIogOmgEfKKOKoulfKLbCexctLLCMjjx@metro.proxy.rlwy.net:49678/railway"

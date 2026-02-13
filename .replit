@@ -41,3 +41,8 @@ waitForPort = 5000
 
 [agent]
 integrations = ["javascript_log_in_with_replit:2.0.0", "javascript_openai_ai_integrations:2.0.0", "github:1.0.0", "javascript_stripe:1.0.0"]
+
+[userenv]
+
+[userenv.shared]
+RAILWAY_DB_URL = "postgresql://postgres:zIogOmgEfKKOKoulfKLbCexctLLCMjjx@metro.proxy.rlwy.net:49678/railway"
